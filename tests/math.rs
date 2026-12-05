@@ -43,8 +43,8 @@ fn line(v: &[Inline], out: &mut String) {
 fn blocks(bs: &[Block], out: &mut String) {
     for b in bs {
         match b {
-            Block::Para(v) | Block::Text(v) | Block::Heading(_, v, _) => line(v, out),
-            Block::Math(t) => {
+            Block::Para(v, _) | Block::Text(v, _) | Block::Heading(_, v, _, _) => line(v, out),
+            Block::Math(t, _) => {
                 let s = format!("⟦$${t}$$⟧");
                 out.push_str(&s.split_whitespace().collect::<Vec<_>>().join(" "));
                 out.push('\n');
@@ -89,7 +89,7 @@ fn native_math_against_golden() {
 #[test]
 fn inline_html_splits_math() {
     let d = doc::parse("Inline: $a<b$ and $x<y>z$ end.\n");
-    let Block::Para(v) = &d.blocks[0] else { panic!("not a paragraph") };
+    let Block::Para(v, _) = &d.blocks[0] else { panic!("not a paragraph") };
     let math: Vec<_> = v.iter().filter_map(|i| if let Inline::Math(t, _) = i { Some(t.as_str()) } else { None }).collect();
     assert_eq!(math, ["$a<b$"]);
     let text: String = v.iter().filter_map(|i| if let Inline::Text(t, _) = i { Some(t.as_str()) } else { None }).collect();

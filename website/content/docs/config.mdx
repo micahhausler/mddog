@@ -12,6 +12,7 @@ This is a config with every key at its default value:
 ```toml title="~/.config/mddog/config.toml"
 theme = "light:github-light,dark:github-dark"
 copy_on_select = false
+line_numbers = false
 callouts = "github"
 open_links = "auto"
 # link_click = "Cmd-click" # unset: your terminal's own click
@@ -65,6 +66,16 @@ When viewing a Markdown file in mddog, you can select text by dragging it with t
 By default, `copy_on_select` is `false`: selecting text only highlights it, and `Cmd-c` (`Super-c` on Linux) copies it.
 
 When it's `true`, mddog copies the text as soon as you select it. Some terminals, such as iTerm2, keep `Cmd-c` for themselves, so this option is a good workaround there. See [Compatibility](/docs/compatibility).
+
+## `line_numbers`
+
+mddog can show, left of the page, the line of the Markdown file that each row starts on. Headings, paragraphs, list items, table rows, and code lines each get their own number. A row that only wraps on screen has none, and neither do blank lines between blocks, the fences around code, or a table's `|---|` row.
+
+By default, `line_numbers` is `false`, and pressing `L` shows or hides the numbers until you quit.
+
+When it's `true`, mddog starts with the numbers shown. The file list's preview takes this value too, since it has no `L` key. The Claude Code pane and `mdd --render` never show the numbers.
+
+The numbers are never selected, copied, or matched by a search. A wide window shows them in its left margin, and a narrow one moves the page right to make room.
 
 ## `callouts`
 

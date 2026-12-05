@@ -13,6 +13,8 @@ pub struct Config {
     pub theme: ThemeSpec,
     /// Releasing a drag or double-click selection copies it.
     pub copy_on_select: bool,
+    /// The viewer starts with source line numbers shown.
+    pub line_numbers: bool,
     #[serde(deserialize_with = "callouts_or_default")]
     pub callouts: Callouts,
     pub max_width: MaxWidth,
@@ -41,6 +43,7 @@ impl Default for Config {
         Config {
             theme,
             copy_on_select: false,
+            line_numbers: false,
             callouts: Callouts::Github,
             open_links: OpenLinks::Auto,
             link_click: None,
@@ -712,10 +715,10 @@ mod tests {
 
     #[test]
     fn full() {
-        let c = parse("theme = \"github-dark\"\ncopy_on_select = true\ncallouts = \"obsidian\"\n").unwrap();
+        let c = parse("theme = \"github-dark\"\ncopy_on_select = true\nline_numbers = true\ncallouts = \"obsidian\"\n").unwrap();
         assert_eq!(c.theme, ThemeSpec::One(Source::Builtin(theme::builtin("github-dark").unwrap())));
         assert_eq!((c.themes.light.name.as_str(), c.themes.dark), ("github-dark", None));
-        assert!(c.copy_on_select);
+        assert!(c.copy_on_select && c.line_numbers);
         assert_eq!(c.callouts, Callouts::Obsidian);
     }
 

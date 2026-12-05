@@ -20,7 +20,7 @@ fn show(v: &[Inline]) -> String {
 
 fn para(src: &str) -> String {
     let d = doc::parse(src);
-    let Some(Block::Para(v)) = d.blocks.first() else { panic!("{src:?} is not a paragraph") };
+    let Some(Block::Para(v, _)) = d.blocks.first() else { panic!("{src:?} is not a paragraph") };
     show(v)
 }
 
@@ -85,7 +85,7 @@ fn a_ruby_in_a_table_cell_never_splits() {
 #[test]
 fn a_spaced_ruby_heading_keeps_its_slug_and_text() {
     let d = doc::parse("# <ruby>foo bar<rt>x</rt></ruby>\n");
-    let Some(Block::Heading(_, _, id)) = d.blocks.first() else { panic!("not a heading") };
+    let Some(Block::Heading(_, _, id, _)) = d.blocks.first() else { panic!("not a heading") };
     assert_eq!(id, "foo-bar");
     assert_eq!(page("<ruby>foo bar<rt>x</rt></ruby>\n").search("foo bar", None).len(), 1);
 }

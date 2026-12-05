@@ -60,7 +60,7 @@ The command line. It parses the options, checks the file before it takes the ter
 
 The renderer. It turns Markdown into pixels and knows nothing about terminals. Its parts, in pipeline order:
 
-- `doc`: Markdown to a `Doc`, with pulldown-cmark plus a small reader for the raw HTML that Markdown files use. A `Doc` is a tree of `Block`s, and each top-level block keeps its source lines. `doc/dollars.rs` finds math with GitHub's rules before the parser runs.
+- `doc`: Markdown to a `Doc`, with pulldown-cmark plus a small reader for the raw HTML that Markdown files use. A `Doc` is a tree of `Block`s, and each top-level block keeps its source lines. Each paragraph, heading, list item, table row, code block, rule and display math also keeps the line it starts on, which the line-number gutter shows. `doc/dollars.rs` finds math with GitHub's rules before the parser runs.
 - `highlight`: code to colored token runs, the way GitHub does it. tree-sitter covers a few languages, and TextMate grammars from starry-night (in `assets/textmate/`, deflated by `build.rs`) cover the rest.
 - `math`: a TeX parser and box layout, with glyphs from the STIX fonts.
 - `mermaid`: Mermaid source to a bitmap, through mermaid-rs-renderer and resvg. No browser and no script.
@@ -73,7 +73,7 @@ The renderer. It turns Markdown into pixels and knows nothing about terminals. I
 - `theme`: flattens a `theme::Theme` into the fields that layout reads, and picks the `Look` (GitHub or Obsidian) where the two looks draw a part differently.
 - `engine`: `Engine`, the one object that the viewer and headless mode call.
 
-`Engine` is the API boundary of the renderer. It owns the fonts, the theme, the `Doc`, the images, the `Page`, and the overlay. Its main calls are `load`, `resize`, `rescale`, `snapshot`, and then one group each for search, selection, hover and presses, wide blocks, diagrams, and late images. The file also defines the types those calls take and return, such as `Layout`, `Press`, and `Select`.
+`Engine` is the API boundary of the renderer. It owns the fonts, the theme, the `Doc`, the images, the `Page`, and the overlay. Its main calls are `load`, `resize`, `rescale`, `snapshot`, the `set_wrap` and `set_gutter` switches, and then one group each for search, selection, hover and presses, wide blocks, diagrams, and late images. The file also defines the types those calls take and return, such as `Layout`, `Press`, and `Select`.
 
 **Architecture invariant:** `render` does not use `viewer`, `term`, `headless`, or `config`. It reads `theme` for the token types, `tmp` for one file-owner check, and `trace` for timing marks. The caller passes in everything else: the source, the theme, the width, the scale, the font smoothing flag, and the callouts rule. The one exception is the home and cache folders: `remote` and `media` read `HOME`, and `remote` reads `MDDOG_CACHE_DIR` and `XDG_CACHE_HOME`.
 

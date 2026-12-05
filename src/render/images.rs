@@ -128,7 +128,7 @@ pub fn sources(blocks: &[Block], out: &mut Vec<String>) {
     }
     let mut inls = |is: &[Inline]| imgs(is, out);
     crate::render::doc::walk_shown(blocks, &mut |b| match b {
-        Block::Para(is) | Block::Text(is) | Block::Heading(_, is, _) | Block::Details { summary: is, .. } => inls(is),
+        Block::Para(is, _) | Block::Text(is, _) | Block::Heading(_, is, _, _) | Block::Details { summary: is, .. } => inls(is),
         Block::Table { head, rows, .. } => head.iter().chain(rows.iter().flatten()).for_each(|c| inls(c)),
         _ => {}
     });

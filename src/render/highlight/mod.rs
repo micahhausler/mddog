@@ -104,7 +104,7 @@ fn worker() -> mpsc::Sender<Job> {
 
 fn code_blocks(blocks: &[Block], out: &mut Vec<(String, String)>) {
     crate::render::doc::walk_shown(blocks, &mut |b| {
-        if let Block::Code { lang, text } = b {
+        if let Block::Code { lang, text, .. } = b {
             out.push((lang.clone(), code_text(text)));
         }
     });

@@ -123,17 +123,22 @@ pub enum Align {
 pub struct ListItem {
     pub task: Option<bool>,
     pub blocks: Vec<Block>,
+    /// The 1-based source line of its marker, or 0 when it has none.
+    pub line: u32,
 }
 
+/// A block's `u32` is the 1-based source line it starts on, or 0 when it has none.
 #[derive(Clone, Debug)]
 pub enum Block {
-    Para(Vec<Inline>),
+    Para(Vec<Inline>, u32),
     /// Text that sits in a raw HTML block outside any `<p>`. HTML draws it as a line box with no margin, so no gap follows it.
-    Text(Vec<Inline>),
-    Heading(u8, Vec<Inline>, String),
+    Text(Vec<Inline>, u32),
+    Heading(u8, Vec<Inline>, String, u32),
     Code {
         lang: String,
         text: String,
+        /// The line of its first content line, after any fence, or the fence line when it is empty.
+        line: u32,
     },
     Quote(Vec<Block>),
     /// A GitHub alert, or an Obsidian callout.
@@ -144,6 +149,7 @@ pub enum Block {
         /// A callout with a fold marker: whether it starts open, and its toggle id, shared with `<details>`.
         fold: Option<(bool, usize)>,
         body: Vec<Block>,
+        line: u32,
     },
     List {
         start: Option<u64>,
@@ -154,15 +160,20 @@ pub enum Block {
         aligns: Vec<Option<Align>>,
         head: Vec<Vec<Inline>>,
         rows: Vec<Vec<Vec<Inline>>>,
+        /// The line of each drawn row, the head first when it has one.
+        lines: Vec<u32>,
     },
-    Rule,
-    Math(String),
-    Mermaid(String),
+    Rule(u32),
+    /// Display math and the line of its `$$` or fence.
+    Math(String, u32),
+    /// A diagram's source and its first content line, or its fence line when it is empty.
+    Mermaid(String, u32),
     Details {
         summary: Vec<Inline>,
         open: bool,
         body: Vec<Block>,
         id: usize,
+        line: u32,
     },
     Align(Align, Vec<Block>),
     Footnotes(Vec<(usize, String, Vec<Block>)>),
@@ -187,6 +198,8 @@ pub struct Doc {
     pub links: Vec<String>,
     /// The 1-based source lines of each top-level block, where it has them.
     pub lines: Vec<Option<(u32, u32)>>,
+    /// How many lines the source has.
+    pub line_count: u32,
 }
 
 enum FrameKind {
@@ -211,10 +224,12 @@ struct Frame {
     marker: Option<Marker>,
     /// A quote's first source line after `>` and one space, which Obsidian matches its callout marker against.
     head: Option<String>,
+    /// The source line an item, heading, quote or `<details>` starts on.
+    line: u32,
 }
 
 fn frame(kind: FrameKind) -> Frame {
-    Frame { kind, blocks: vec![], summary: vec![], task: None, loose: false, items: vec![], marker: None, head: None }
+    Frame { kind, blocks: vec![], summary: vec![], task: None, loose: false, items: vec![], marker: None, head: None, line: 0 }
 }
 
 /// An alert's `[!KIND]` marker as the source has it.
@@ -258,14 +273,15 @@ fn only_comments(h: &str) -> bool {
 
 /// GitHub draws an alert only at the top level and with a body. Anywhere else it is a quote that starts with
 /// the literal marker.
-fn demote(kind: Alert, marker: Option<Marker>, mut blocks: Vec<Block>) -> Block {
+fn demote(kind: Alert, marker: Option<Marker>, mut blocks: Vec<Block>, line: u32) -> Block {
     let m = marker.unwrap_or_else(|| Marker { text: format!("[!{}]", kind.title().to_uppercase()), hard: false, joins: false, body: false });
     let text = Inline::Text(m.text, Marks::default());
     match blocks.first_mut() {
-        Some(Block::Para(v)) if m.joins => {
+        Some(Block::Para(v, at)) if m.joins => {
             v.splice(0..0, [text, if m.hard { Inline::Hard } else { Inline::Soft }]);
+            *at = line;
         }
-        _ => blocks.insert(0, Block::Para(vec![text])),
+        _ => blocks.insert(0, Block::Para(vec![text], line)),
     }
     Block::Quote(blocks)
 }
@@ -275,6 +291,7 @@ struct TableBuilder {
     head: Vec<Vec<Inline>>,
     rows: Vec<Vec<Vec<Inline>>>,
     row: Vec<Vec<Inline>>,
+    lines: Vec<u32>,
 }
 
 #[derive(Default)]
@@ -298,7 +315,8 @@ struct Builder {
     /// The link depth a paragraph started at: GitHub closes an `<a>` left open inside it at its end.
     para_links: usize,
     links: Vec<String>,
-    code: Option<(String, String)>,
+    /// A code block's language, text and first content line.
+    code: Option<(String, String, u32)>,
     table: Option<TableBuilder>,
     foot_order: Vec<String>,
     foots: HashMap<String, Vec<Block>>,
@@ -316,6 +334,10 @@ struct Builder {
     picture: Option<Pic>,
     /// Where an image hidden by its mode fragment was, so the break that joined it goes too.
     hid_at: Option<usize>,
+    /// The source line of the event being read.
+    at: u32,
+    /// The source line the pending inline content started on.
+    inl_at: u32,
 }
 
 /// A `<picture>`'s choice so far.
@@ -381,7 +403,7 @@ impl Builder {
         let v = finish_inlines(v, &mut self.links);
         if v.iter().any(|i| !matches!(i, Inline::Text(t, _) if t.trim().is_empty()) && !matches!(i, Inline::Soft)) {
             let in_p = matches!(self.stack.last().map(|f| &f.kind), Some(FrameKind::Align(_, n)) if n == "p");
-            self.push_block(if self.raw && !in_p { Block::Text(v) } else { Block::Para(v) });
+            self.push_block(if self.raw && !in_p { Block::Text(v, self.inl_at) } else { Block::Para(v, self.inl_at) });
         }
     }
 
@@ -467,9 +489,9 @@ impl Builder {
                 };
                 Block::Align(a, blocks)
             }
-            FrameKind::Details { open, id } => Block::Details { summary: f.summary, open, body: blocks, id },
+            FrameKind::Details { open, id } => Block::Details { summary: f.summary, open, body: blocks, id, line: f.line },
             FrameKind::Quote(k) => match (k, self.callouts) {
-                (_, Callouts::Obsidian) => self.callout(f.head.as_deref(), blocks).unwrap_or_else(Block::Quote),
+                (_, Callouts::Obsidian) => self.callout(f.head.as_deref(), blocks, f.line).unwrap_or_else(Block::Quote),
                 (None, Callouts::Github) => Block::Quote(blocks),
                 (Some(k), Callouts::Github) => {
                     let k = match k {
@@ -480,14 +502,14 @@ impl Builder {
                         BlockQuoteKind::Caution => Alert::Caution,
                     };
                     let body = f.marker.as_ref().map_or(!blocks.is_empty(), |m| m.body);
-                    if matches!(self.top().kind, FrameKind::Root) && body { Block::Alert { kind: k, title: None, fold: None, body: blocks } } else { demote(k, f.marker, blocks) }
+                    if matches!(self.top().kind, FrameKind::Root) && body { Block::Alert { kind: k, title: None, fold: None, body: blocks, line: f.line } } else { demote(k, f.marker, blocks, f.line) }
                 }
             },
             FrameKind::Heading(l, id) => {
                 let v = std::mem::take(&mut self.inl);
                 let v = finish_inlines(v, &mut self.links);
                 let id = if id.is_empty() { slug(&plain(&v)) } else { id };
-                Block::Heading(l, v, id)
+                Block::Heading(l, v, id, f.line)
             }
             _ => {
                 for b in blocks {
@@ -534,7 +556,7 @@ impl Builder {
                 self.flush();
                 self.details_n += 1;
                 let id = self.details_n;
-                self.stack.push(frame(FrameKind::Details { open: attr("open").is_some(), id }));
+                self.stack.push(Frame { line: self.at, ..frame(FrameKind::Details { open: attr("open").is_some(), id }) });
             }
             "summary" => {
                 self.flush();
@@ -563,12 +585,12 @@ impl Builder {
                     self.stack.push(frame(FrameKind::Align(Some(a), name.to_string())));
                 }
                 let l = name[1..].parse().unwrap_or(1);
-                self.stack.push(frame(FrameKind::Heading(l, String::new())));
+                self.stack.push(Frame { line: self.at, ..frame(FrameKind::Heading(l, String::new())) });
             }
             "br" => self.inl.push(Inline::Hard),
             "hr" => {
                 self.flush();
-                self.push_block(Block::Rule);
+                self.push_block(Block::Rule(self.at));
             }
             "img" => {
                 let mut src = attr("src").unwrap_or_default();
@@ -1115,9 +1137,14 @@ pub fn parse_for(src: &str, callouts: Callouts, dark: bool) -> Doc {
         dark,
         picture: None,
         hid_at: None,
+        at: 0,
+        inl_at: 0,
     };
     let mut meta = None;
-    let starts: Vec<usize> = std::iter::once(0).chain(src.match_indices('\n').map(|(i, _)| i + 1)).collect();
+    // A line ends at `\n`, or at a `\r` with no `\n` after it.
+    let bytes = src.as_bytes();
+    let ends = bytes.iter().enumerate().filter(|&(i, &c)| c == b'\n' || c == b'\r' && bytes.get(i + 1) != Some(&b'\n'));
+    let starts: Vec<usize> = std::iter::once(0).chain(ends.map(|(i, _)| i + 1)).collect();
     let line = |off: usize| starts.partition_point(|&s| s <= off) as u32;
     let mut lines: Vec<Option<(u32, u32)>> = vec![];
     let mut cur: Option<(u32, u32)> = None;
@@ -1146,6 +1173,11 @@ pub fn parse_for(src: &str, callouts: Callouts, dark: bool) -> Doc {
         }
         let opens_alert = matches!(ev, Event::Start(Tag::BlockQuote(Some(_))));
         let opens_quote = callouts == Callouts::Obsidian && matches!(ev, Event::Start(Tag::BlockQuote(_)));
+        let rule = top && matches!(ev, Event::Rule);
+        b.at = line(range.start);
+        if b.inl.is_empty() {
+            b.inl_at = b.at;
+        }
         b.event(ev, &mut meta);
         if opens_quote {
             let i = b.stack.len() - 1;
@@ -1155,6 +1187,13 @@ pub fn parse_for(src: &str, callouts: Callouts, dark: bool) -> Doc {
             let i = b.stack.len() - 1;
             b.stack[i].marker = Some(m);
             alert = Some((i, range.start + end));
+        }
+        // A rule is pushed by its own event, so it takes its own lines.
+        if rule {
+            while b.stack[0].blocks.len() > lines.len() + 1 {
+                lines.push(cur);
+            }
+            cur = next;
         }
         while b.stack[0].blocks.len() > lines.len() {
             lines.push(cur);
@@ -1187,7 +1226,7 @@ pub fn parse_for(src: &str, callouts: Callouts, dark: bool) -> Doc {
         lines.push(None);
     }
     display_paras(&mut root.blocks);
-    Doc { blocks: root.blocks, links: b.links, lines }
+    Doc { blocks: root.blocks, links: b.links, lines, line_count: line(src.len().saturating_sub(1)) }
 }
 
 /// Front matter's events and where the rest starts. Only at the top, as on GitHub.
@@ -1220,10 +1259,10 @@ impl Builder {
     /// quote's first source line, `head`, starts `[!kind]`, an optional `+` or `-` follows, then a space or the
     /// line's end. It matches the raw line, so an escaped or entity-encoded marker stays text and Markdown in
     /// the kind is part of it. The rest of that line is the title.
-    fn callout(&mut self, head: Option<&str>, mut blocks: Vec<Block>) -> Result<Block, Vec<Block>> {
+    fn callout(&mut self, head: Option<&str>, mut blocks: Vec<Block>, line: u32) -> Result<Block, Vec<Block>> {
         let Some((word, fold, _)) = head.and_then(|h| callout_marker(h, true)) else { return Err(blocks) };
-        let Some((i, end)) = blocks.first().and_then(|b| if let Block::Para(v) = b { parsed_marker_end(v, fold.is_some()) } else { None }) else { return Err(blocks) };
-        let Block::Para(mut inl) = blocks.remove(0) else { unreachable!() };
+        let Some((i, end)) = blocks.first().and_then(|b| if let Block::Para(v, _) = b { parsed_marker_end(v, fold.is_some()) } else { None }) else { return Err(blocks) };
+        let Block::Para(mut inl, at) = blocks.remove(0) else { unreachable!() };
         let Inline::Text(t, m) = &inl[i] else { unreachable!() };
         let rest = Inline::Text(t[end..].to_string(), *m);
         inl.splice(..=i, [rest]);
@@ -1238,13 +1277,13 @@ impl Builder {
             title = vec![Inline::Text(t, Marks::default())];
         }
         if !after.is_empty() {
-            blocks.insert(0, Block::Para(after));
+            blocks.insert(0, Block::Para(after, at + 1));
         }
         let fold = fold.map(|open| {
             self.details_n += 1;
             (open, self.details_n)
         });
-        Ok(Block::Alert { kind: Alert::obsidian(&word), title: Some(title), fold, body: blocks })
+        Ok(Block::Alert { kind: Alert::obsidian(&word), title: Some(title), fold, body: blocks, line })
     }
 }
 
@@ -1327,7 +1366,7 @@ fn trim_inlines(mut v: Vec<Inline>) -> Vec<Inline> {
 fn display_paras(bs: &mut [Block]) {
     for b in bs.iter_mut() {
         match b {
-            Block::Para(v) => {
+            Block::Para(v, line) => {
                 let plain = v.iter().all(|i| match i {
                     Inline::Text(_, st) | Inline::Math(_, st) => *st == Marks::default(),
                     Inline::Soft | Inline::Hard => true,
@@ -1348,7 +1387,7 @@ fn display_paras(bs: &mut [Block]) {
                     && !inner.trim().is_empty()
                     && !inner.contains("$$")
                 {
-                    *b = Block::Math(inner.to_string());
+                    *b = Block::Math(inner.to_string(), *line);
                 }
             }
             Block::Quote(c) | Block::Alert { body: c, .. } | Block::Align(_, c) | Block::Details { body: c, .. } => display_paras(c),
@@ -1382,12 +1421,14 @@ impl Builder {
                 Event::Text(t) => yaml.push_str(&t),
                 // GitHub shows front matter as a table of its top-level keys.
                 Event::End(TagEnd::MetadataBlock(_)) => {
-                    let rows: Vec<Vec<Vec<Inline>>> =
-                        front_matter_rows(yaml).into_iter().map(|(k, v)| vec![vec![Inline::Text(k, Marks { bold: true, ..Marks::default() })], vec![Inline::Text(v, Marks::default())]]).collect();
+                    let (lines, rows): (Vec<u32>, Vec<Vec<Vec<Inline>>>) = front_matter_rows(yaml)
+                        .into_iter()
+                        .map(|(i, k, v)| (b.at + 1 + i, vec![vec![Inline::Text(k, Marks { bold: true, ..Marks::default() })], vec![Inline::Text(v, Marks::default())]]))
+                        .unzip();
                     *meta = None;
                     if !rows.is_empty() {
                         // Its keys are `th` cells, which browsers center.
-                        b.push_block(Block::Table { aligns: vec![Some(Align::Center), Some(Align::Left)], head: vec![], rows });
+                        b.push_block(Block::Table { aligns: vec![Some(Align::Center), Some(Align::Left)], head: vec![], rows, lines });
                     }
                 }
                 _ => {}
@@ -1408,11 +1449,11 @@ impl Builder {
                 }
                 Tag::Heading { level, .. } => {
                     b.flush();
-                    b.stack.push(frame(FrameKind::Heading(heading_level(level), String::new())));
+                    b.stack.push(Frame { line: b.at, ..frame(FrameKind::Heading(heading_level(level), String::new())) });
                 }
                 Tag::BlockQuote(k) => {
                     b.flush();
-                    b.stack.push(frame(FrameKind::Quote(k)));
+                    b.stack.push(Frame { line: b.at, ..frame(FrameKind::Quote(k)) });
                 }
                 Tag::CodeBlock(k) => {
                     b.flush();
@@ -1420,7 +1461,7 @@ impl Builder {
                         CodeBlockKind::Fenced(l) => l.split_whitespace().next().unwrap_or("").to_string(),
                         _ => String::new(),
                     };
-                    b.code = Some((lang, String::new()));
+                    b.code = Some((lang, String::new(), 0));
                 }
                 Tag::HtmlBlock => {
                     b.flush();
@@ -1431,7 +1472,7 @@ impl Builder {
                 }
                 Tag::Item => {
                     b.flush();
-                    b.stack.push(frame(FrameKind::Item));
+                    b.stack.push(Frame { line: b.at, ..frame(FrameKind::Item) });
                 }
                 Tag::FootnoteDefinition(l) => {
                     b.flush();
@@ -1448,9 +1489,13 @@ impl Builder {
                             pulldown_cmark::Alignment::None => None,
                         })
                         .collect();
-                    b.table = Some(TableBuilder { aligns: a, head: vec![], rows: vec![], row: vec![] });
+                    b.table = Some(TableBuilder { aligns: a, head: vec![], rows: vec![], row: vec![], lines: vec![] });
                 }
-                Tag::TableHead | Tag::TableRow => {}
+                Tag::TableHead | Tag::TableRow => {
+                    if let Some(t) = &mut b.table {
+                        t.lines.push(b.at);
+                    }
+                }
                 Tag::TableCell => {
                     b.inl.clear();
                     b.hid_at = None;
@@ -1488,14 +1533,15 @@ impl Builder {
                     b.close_frame();
                 }
                 TagEnd::CodeBlock => {
-                    if let Some((lang, mut text)) = b.code.take() {
+                    if let Some((lang, mut text, line)) = b.code.take() {
                         if text.ends_with('\n') {
                             text.pop();
                         }
+                        let line = if line == 0 { b.at } else { line };
                         let blk = match lang.as_str() {
-                            "math" => Block::Math(text.trim_end_matches('\n').to_string()),
-                            "mermaid" => Block::Mermaid(text),
-                            _ => Block::Code { lang, text },
+                            "math" => Block::Math(text.trim_end_matches('\n').to_string(), b.at),
+                            "mermaid" => Block::Mermaid(text, line),
+                            _ => Block::Code { lang, text, line },
                         };
                         b.push_block(blk);
                     }
@@ -1520,7 +1566,7 @@ impl Builder {
                     b.close_html_frames();
                     let f = b.pop_frame();
                     let loose = f.loose;
-                    let item = ListItem { task: f.task, blocks: f.blocks };
+                    let item = ListItem { task: f.task, blocks: f.blocks, line: f.line };
                     let l = b.top();
                     l.items.push(item);
                     l.loose |= loose;
@@ -1535,7 +1581,7 @@ impl Builder {
                 }
                 TagEnd::Table => {
                     if let Some(t) = b.table.take() {
-                        b.push_block(Block::Table { aligns: t.aligns, head: t.head, rows: t.rows });
+                        b.push_block(Block::Table { aligns: t.aligns, head: t.head, rows: t.rows, lines: t.lines });
                     }
                 }
                 TagEnd::TableHead => {
@@ -1572,7 +1618,10 @@ impl Builder {
                 _ => {}
             },
             Event::Text(s) => {
-                if let Some((_, t)) = &mut b.code {
+                if let Some((_, t, l)) = &mut b.code {
+                    if *l == 0 {
+                        *l = b.at;
+                    }
                     t.push_str(&s);
                 } else if let Some((_, alt, _)) = &mut b.in_image {
                     alt.push_str(&s);
@@ -1612,7 +1661,7 @@ impl Builder {
             Event::HardBreak => b.inl.push(Inline::Hard),
             Event::Rule => {
                 b.flush();
-                b.push_block(Block::Rule);
+                b.push_block(Block::Rule(b.at));
             }
             Event::TaskListMarker(c) => {
                 if let Some(f) = b.stack.last_mut() {
@@ -1635,16 +1684,202 @@ fn heading_level(l: HeadingLevel) -> u8 {
 }
 
 /// The top-level `key: value` lines of YAML front matter, without its `---` lines, as GitHub's table shows them.
-pub fn front_matter_rows(yaml: &str) -> Vec<(String, String)> {
+/// Each comes with its 0-based line in `yaml`.
+pub fn front_matter_rows(yaml: &str) -> Vec<(u32, String, String)> {
     let mut rows = Vec::new();
-    for line in yaml.lines().take_while(|l| l.trim_end() != "---") {
+    for (i, line) in yaml.lines().enumerate().take_while(|(_, l)| l.trim_end() != "---") {
         let Some((k, v)) = line.split_once(':') else { continue };
         if k.starts_with([' ', '\t', '-', '#']) || k.trim().is_empty() {
             continue;
         }
         let v = v.trim();
         let v = v.strip_prefix('"').and_then(|x| x.strip_suffix('"')).or_else(|| v.strip_prefix('\'').and_then(|x| x.strip_suffix('\''))).unwrap_or(v);
-        rows.push((k.trim().to_string(), v.to_string()));
+        rows.push((i as u32, k.trim().to_string(), v.to_string()));
     }
     rows
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Block, Callouts, parse, parse_with, walk_shown};
+
+    /// Each shown block's kind and line, parents first. A list gives its items' lines, and a table its rows'.
+    fn lines(src: &str) -> Vec<(&'static str, Vec<u32>)> {
+        let d = parse(src);
+        let mut out = vec![];
+        walk_shown(&d.blocks, &mut |b| match b {
+            Block::Para(_, l) | Block::Text(_, l) => out.push(("p", vec![*l])),
+            Block::Heading(.., l) => out.push(("h", vec![*l])),
+            Block::Code { line, .. } => out.push(("code", vec![*line])),
+            Block::List { items, .. } => out.push(("list", items.iter().map(|i| i.line).collect())),
+            Block::Table { lines, .. } => out.push(("table", lines.clone())),
+            Block::Alert { line, .. } => out.push(("alert", vec![*line])),
+            Block::Details { line, .. } => out.push(("details", vec![*line])),
+            Block::Mermaid(_, l) => out.push(("mermaid", vec![*l])),
+            Block::Rule(l) => out.push(("rule", vec![*l])),
+            Block::Math(_, l) => out.push(("math", vec![*l])),
+            _ => {}
+        });
+        out
+    }
+
+    #[test]
+    fn rules_math_and_empty_fences_keep_their_lines() {
+        let src = "text\n\n---\n\n> <hr>\n>\n> $$\n> x\n> $$\n\n- a\n\n  ```math\n  y\n  ```\n\n  ```\n  ```\n\n$$z$$\n";
+        let want = [("p", vec![1]), ("rule", vec![3]), ("rule", vec![5]), ("math", vec![7]), ("list", vec![11]), ("p", vec![11]), ("math", vec![13]), ("code", vec![17]), ("math", vec![20])];
+        assert_eq!(lines(src), want);
+    }
+
+    #[test]
+    fn a_lone_cr_ends_a_line() {
+        let src = "# T\n\npara\n\n- a\n- b\n";
+        let cr = src.replace('\n', "\r");
+        assert_eq!(lines(&cr), lines(src));
+        assert_eq!(parse(&cr).line_count, 6);
+        assert_eq!(parse(&cr).lines, [Some((1, 1)), Some((3, 3)), Some((5, 6))]);
+    }
+
+    #[test]
+    fn a_callout_s_body_starts_on_the_line_after_its_title() {
+        let d = parse_with(
+            "text
+
+> [!tip] Title
+> body
+> more
+>
+> > [!note]
+> > deep
+",
+            Callouts::Obsidian,
+        );
+        let mut out = vec![];
+        walk_shown(&d.blocks, &mut |b| match b {
+            Block::Alert { line, .. } => out.push(("alert", *line)),
+            Block::Para(_, l) => out.push(("p", *l)),
+            _ => {}
+        });
+        assert_eq!(out, [("p", 1), ("alert", 3), ("p", 4), ("alert", 7), ("p", 8)]);
+    }
+
+    #[test]
+    fn a_nested_alert_s_marker_keeps_the_quote_s_line() {
+        assert_eq!(
+            lines(
+                "- item
+
+  > [!NOTE]
+  > joined
+
+  > [!TIP]
+  >
+  > apart
+"
+            ),
+            [("list", vec![1]), ("p", vec![1]), ("p", vec![3]), ("p", vec![6]), ("p", vec![8])]
+        );
+        assert_eq!(
+            lines(
+                "> [!NOTE]
+> body
+"
+            ),
+            [("alert", vec![1]), ("p", vec![2])]
+        );
+    }
+
+    #[test]
+    fn details_and_diagrams_keep_their_lines() {
+        assert_eq!(
+            lines(
+                "- item
+
+  <details open><summary>More</summary>
+
+  inside
+
+  </details>
+"
+            ),
+            [("list", vec![1]), ("p", vec![1]), ("details", vec![3]), ("p", vec![5])]
+        );
+        assert_eq!(
+            lines(
+                "text
+
+```mermaid
+graph TD
+```
+"
+            ),
+            [("p", vec![1]), ("mermaid", vec![4])]
+        );
+    }
+
+    #[test]
+    fn a_rule_takes_its_own_lines() {
+        assert_eq!(
+            parse(
+                "one
+two
+
+---
+
+after
+"
+            )
+            .lines,
+            [Some((1, 2)), Some((4, 4)), Some((6, 6))]
+        );
+    }
+
+    #[test]
+    fn list_items_keep_their_own_source_lines() {
+        assert_eq!(
+            lines("- a\n- b\n  - c\n  - d\n\n1. e\n"),
+            [("list", vec![1, 2]), ("p", vec![1]), ("p", vec![2]), ("list", vec![3, 4]), ("p", vec![3]), ("p", vec![4]), ("list", vec![6]), ("p", vec![6])]
+        );
+    }
+
+    #[test]
+    fn table_rows_keep_their_lines_without_the_delimiter_row() {
+        assert_eq!(lines("intro\n\n| a | b |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n"), [("p", vec![1]), ("table", vec![3, 5, 6])]);
+    }
+
+    #[test]
+    fn code_starts_on_its_first_content_line_not_the_fence() {
+        assert_eq!(lines("text\n\n```sh\nmdd a.md\n```\n\n- item\n\n  ```\n  x\n  ```\n"), [("p", vec![1]), ("code", vec![4]), ("list", vec![7]), ("p", vec![7]), ("code", vec![10])]);
+    }
+
+    #[test]
+    fn indented_code_starts_on_its_first_line() {
+        assert_eq!(lines("text\n\n    one\n    two\n"), [("p", vec![1]), ("code", vec![3])]);
+    }
+
+    #[test]
+    fn a_soft_wrapped_paragraph_keeps_its_first_line() {
+        assert_eq!(lines("# Title\n\none\ntwo\nthree\n\nfour\n\nSetext\n===\n"), [("h", vec![1]), ("p", vec![3]), ("p", vec![7]), ("h", vec![9])]);
+    }
+
+    #[test]
+    fn paragraphs_in_a_quote_and_a_loose_item_keep_their_own_lines() {
+        assert_eq!(lines("> one\n>\n> two\n\n- a\n\n  b\n"), [("p", vec![1]), ("p", vec![3]), ("list", vec![5]), ("p", vec![5]), ("p", vec![7])]);
+    }
+
+    #[test]
+    fn front_matter_rows_keep_their_key_lines() {
+        assert_eq!(lines("---\ntitle: x\ntags:\n  - a\ndate: today\n---\n\ntext\n"), [("table", vec![2, 3, 5]), ("p", vec![8])]);
+    }
+
+    #[test]
+    fn math_before_a_list_does_not_shift_its_lines() {
+        assert_eq!(lines("$$\na_b * c_d\n$$\n\n- one $x_1$\n- two\n"), [("math", vec![1]), ("list", vec![5, 6]), ("p", vec![5]), ("p", vec![6])]);
+    }
+
+    #[test]
+    fn crlf_source_counts_lines_like_lf() {
+        let src = "# T\n\npara\n\n- a\n- b\n";
+        assert_eq!(lines(&src.replace('\n', "\r\n")), lines(src));
+        assert_eq!((parse(src).line_count, parse(&src.replace('\n', "\r\n")).line_count, parse("a\nb").line_count, parse("").line_count), (6, 6, 2, 1));
+    }
 }

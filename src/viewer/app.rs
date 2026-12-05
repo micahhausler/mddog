@@ -155,6 +155,7 @@ pub enum Action {
     Current(usize),
     ToggleToc,
     ToggleWrap,
+    ToggleGutter,
     ScrollCode(u16, u16, i32),
     ScrollView(i32),
     Notice(String),
@@ -195,6 +196,8 @@ pub struct App {
     toc_grab: Option<u32>,
     pub entries: Vec<Entry>,
     pub wrap: bool,
+    /// Source line numbers are shown.
+    pub gutter: bool,
     pub help: bool,
     pub help_top: u32,
     pub expanded: bool,
@@ -349,8 +352,13 @@ impl App {
         }
     }
 
+    /// An app that starts with the line numbers shown or hidden.
+    pub fn with_gutter(on: bool) -> App {
+        App { gutter: on, ..App::default() }
+    }
+
     pub fn replace(&mut self, mut next: App) -> App {
-        (next.wrap, next.toc_visible, next.themes) = (self.wrap, self.toc_visible, self.themes.take());
+        (next.wrap, next.gutter, next.toc_visible, next.themes) = (self.wrap, self.gutter, self.toc_visible, self.themes.take());
         std::mem::replace(self, next)
     }
 
@@ -717,6 +725,11 @@ impl App {
                 self.wrap = !self.wrap;
                 let note = if self.wrap { "Long code lines now wrap" } else { "Long code lines now scroll sideways: h l or Shift+wheel" };
                 vec![Action::ToggleWrap, Action::Notice(note.into())]
+            }
+            Key::Char('L') => {
+                self.gutter = !self.gutter;
+                let note = if self.gutter { "Line numbers shown" } else { "Line numbers hidden" };
+                vec![Action::ToggleGutter, Action::Notice(note.into())]
             }
             Key::Char('0') => {
                 self.reverse = !self.reverse;
@@ -1817,6 +1830,23 @@ mod tests {
     }
 
     #[test]
+    fn n01_line_numbers_toggle() {
+        let mut a = app(100, 20);
+        a.scroll = 7;
+        assert!(!a.gutter);
+        assert_eq!(a.handle(Key::Char('L')), vec![Action::ToggleGutter, Action::Notice("Line numbers shown".into())]);
+        assert!(a.gutter);
+        assert_eq!(a.scroll, 7);
+        assert_eq!(a.handle(Key::Char('L')), vec![Action::ToggleGutter, Action::Notice("Line numbers hidden".into())]);
+        assert!(!a.gutter);
+        a.handle(Key::Char('/'));
+        a.handle(Key::Char('L'));
+        assert!(!a.gutter);
+        assert_eq!(a.prompt.as_deref(), Some("L"));
+        assert!(App::with_gutter(true).gutter);
+    }
+
+    #[test]
     fn w02_side_wheel() {
         let mut a = app(100, 20);
         a.scroll = 7;
@@ -2243,9 +2273,10 @@ mod tests {
 
     fn fingerprint(a: &App) -> String {
         format!(
-            "{} {} {} {} {:?} {} {} {} {:?} {:?} {} {:?} {}",
+            "{} {} {} {} {} {:?} {} {} {} {:?} {:?} {} {:?} {}",
             a.scroll,
             a.wrap,
+            a.gutter,
             a.toc_visible,
             a.toc_offset,
             a.prompt,
@@ -2321,11 +2352,12 @@ mod tests {
     fn replace_keeps_settings_across_files() {
         let mut a = app(100, 20);
         a.wrap = true;
+        a.gutter = true;
         a.toc_visible = true;
         a.open_themes(vec!["a".into(), "b".into()], 1);
         a.show_notice("old", OnClick::Hints);
         let old = a.replace(App::default());
-        assert!(a.wrap && a.toc_visible && a.themes.is_some() && a.notice.is_none());
+        assert!(a.wrap && a.gutter && a.toc_visible && a.themes.is_some() && a.notice.is_none());
         assert!(old.notice.is_some() && old.themes.is_none());
         a.set_back_file(true);
         assert_eq!(a.handle(Key::Backspace), vec![Action::BackFile]);

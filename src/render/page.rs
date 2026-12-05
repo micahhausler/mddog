@@ -184,6 +184,8 @@ pub struct Page {
     pub toggles: Vec<(f32, f32, f32, f32, usize)>,
     /// Pending remote images: layout asks, the viewer fetches.
     pub wanted: Vec<String>,
+    /// Each numbered row: its 1-based source line and its baseline (device px).
+    pub numbers: Vec<(u32, f32)>,
 }
 
 impl Page {

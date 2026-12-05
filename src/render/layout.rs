@@ -20,6 +20,8 @@ pub struct Opts {
     pub wrap_code: bool,
     /// Details blocks the user toggled (by id).
     pub toggled: HashSet<usize>,
+    /// Draw each row's source line number left of the column.
+    pub gutter: bool,
 }
 
 #[derive(Clone)]
@@ -93,6 +95,8 @@ pub struct Layouter<'a> {
     fresh_anchors: Vec<String>,
     prev_char: Option<char>,
     open_dash: bool,
+    /// The source line the next row drawn starts, or 0.
+    pend: u32,
 }
 
 /// The box behind a run of inline text.
@@ -148,6 +152,19 @@ pub fn place_bar(page: &mut Page, di: usize, zoom: Option<(f32, f32)>) {
 /// The page's margin, in CSS pixels. The loading skeleton draws its lines inside it too.
 pub const PAD: f32 = 24.0;
 
+/// The line numbers' size, the gap from them to the column, and the least room left of them, in CSS pixels.
+const GUTTER_SIZE: f32 = 12.0;
+const GUTTER_GAP: f32 = 16.0;
+const GUTTER_EDGE: f32 = 8.0;
+
+/// The column's left edge and width once the gutter has `need` to its left.
+fn make_room(mx: f32, w: f32, need: f32, min_w: f32) -> (f32, f32) {
+    if mx >= need {
+        return (mx, w);
+    }
+    (need, (w - (need - mx)).max(min_w))
+}
+
 /// The anchor id prefixes of a footnote and of the place that cites it, as GitHub writes them.
 const NOTE: &str = "fn-";
 const BACK: &str = "fnref-";
@@ -173,23 +190,41 @@ pub fn layout(fonts: &mut Fonts, th: &Theme, o: &Opts, doc: &Doc, images: &mut I
         fresh_anchors: vec![],
         prev_char: None,
         open_dash: false,
+        pend: 0,
     };
     l.page.urls = doc.links.clone();
     l.page.w = o.width;
     let s = l.s;
     let col = o.width.min(o.max_width);
-    let mx = ((o.width - col) / 2.0).floor() + PAD * s;
+    let (mut mx, mut w) = (((o.width - col) / 2.0).floor() + PAD * s, (col - 2.0 * PAD * s).max(40.0 * s));
     let mut y = PAD * s;
-    let w = (col - 2.0 * PAD * s).max(40.0 * s);
+    let nf = FontKey::new(GUTTER_SIZE * s, MONO | TABULAR);
+    if o.gutter {
+        let digits = doc.line_count.max(1).ilog10() + 1;
+        let need = digits as f32 * l.fonts.measure(nf, "0") + (GUTTER_GAP + GUTTER_EDGE) * s;
+        (mx, w) = make_room(mx, w, need, 40.0 * s);
+    }
     for (i, b) in doc.blocks.iter().enumerate() {
         if i > 0 {
             y += l.gap(&doc.blocks[i - 1], b, false);
         }
         let (top, tx) = (y, l.page.text.len());
+        let src = doc.lines.get(i).copied().flatten();
+        l.mark(src.map_or(0, |(a, _)| a));
         l.block(b, mx, w, &mut y, false);
+        l.pend = 0;
         l.nl();
-        if let Some(Some((a, e))) = doc.lines.get(i) {
-            l.page.blocks.push(SrcBlock { start: *a, end: *e, top, h: y - top, tx: (tx, l.page.text.len()) });
+        if let Some((a, e)) = src {
+            l.page.blocks.push(SrcBlock { start: a, end: e, top, h: y - top, tx: (tx, l.page.text.len()) });
+        }
+    }
+    if o.gutter {
+        let (asc, desc) = l.fonts.ascent_descent(nf);
+        let right = mx - GUTTER_GAP * s;
+        for (n, base) in l.page.numbers.clone() {
+            let label = n.to_string();
+            let tw = l.fonts.measure(nf, &label);
+            l.push(right - tw, base - asc, tw, asc + desc, Kind::Text { s: label, f: nf, color: th.fg_muted, under: false, strike: false, asc, tx: NO_TEXT });
         }
     }
     l.page.h = y + th.page_bottom * s;
@@ -200,6 +235,28 @@ impl<'a> Layouter<'a> {
     fn push(&mut self, x: f32, y: f32, w: f32, h: f32, k: Kind) -> usize {
         self.page.items.push(Item { x, y, w, h, clip: self.clip, k });
         self.page.items.len() - 1
+    }
+
+    /// Sets the source line of the next row drawn. The latest mark wins.
+    fn mark(&mut self, line: u32) {
+        if line > 0 {
+            self.pend = line;
+        }
+    }
+
+    /// Numbers the row whose baseline is `base` with the marked line, once.
+    fn take(&mut self, base: f32) {
+        let line = std::mem::take(&mut self.pend);
+        if line > 0 && self.page.numbers.last().is_none_or(|n| n.0 != line) {
+            self.page.numbers.push((line, base));
+        }
+    }
+
+    /// The baseline of a body text line whose top is `top`.
+    fn body_base(&mut self, top: f32) -> f32 {
+        let tc = self.base_tc();
+        let (asc, desc) = self.fonts.ascent_descent(FontKey::new(tc.size, 0));
+        top + (tc.size * tc.lh - (asc + desc)) / 2.0 + asc
     }
 
     fn rect(&mut self, x: f32, y: f32, w: f32, h: f32, fill: Rgb, radius: f32) -> usize {
@@ -234,19 +291,19 @@ impl<'a> Layouter<'a> {
     fn gap(&self, prev: &Block, next: &Block, tight: bool) -> f32 {
         let s = self.s;
         let (prev, next) = (edge(prev, <[Block]>::last), edge(next, <[Block]>::first));
-        if tight && matches!(prev, Block::Para(_)) && matches!(next, Block::List { .. }) {
+        if tight && matches!(prev, Block::Para(..)) && matches!(next, Block::List { .. }) {
             return 0.0;
         }
-        if tight && matches!(prev, Block::List { .. }) && matches!(next, Block::Para(_)) {
+        if tight && matches!(prev, Block::List { .. }) && matches!(next, Block::Para(..)) {
             return 0.0;
         }
         // Obsidian sets no margin on a list item's paragraphs, loose or not.
         // A heading or rule counts the 16 on its own margin, so it keeps it.
-        if tight && self.th.tight_items && matches!(prev, Block::Para(_)) && !matches!(next, Block::Heading(..) | Block::Rule) {
+        if tight && self.th.tight_items && matches!(prev, Block::Para(..)) && !matches!(next, Block::Heading(..) | Block::Rule) {
             return 0.0;
         }
         // Headings and rules add their own margin above, which the 16 counts toward.
-        if matches!(prev, Block::Text(_)) && !matches!(next, Block::Heading(..) | Block::Rule) {
+        if matches!(prev, Block::Text(..)) && !matches!(next, Block::Heading(..) | Block::Rule) {
             return 0.0;
         }
         16.0 * s
@@ -280,11 +337,12 @@ impl<'a> Layouter<'a> {
     fn block_inner(&mut self, b: &Block, x: f32, w: f32, y: &mut f32, tight: bool) {
         let s = self.s;
         match b {
-            Block::Para(v) | Block::Text(v) => {
+            Block::Para(v, line) | Block::Text(v, line) => {
+                self.mark(*line);
                 let tc = self.base_tc();
                 self.inlines(v, x, w, y, &tc);
             }
-            Block::Heading(l, v, id) => {
+            Block::Heading(l, v, id, line) => {
                 let first = *y <= PAD * s + 0.5;
                 if !first {
                     // The gap before it gives 16 of its margin.
@@ -297,6 +355,7 @@ impl<'a> Layouter<'a> {
                     TextStyle { size: 16.0 * s * em, color, bits: weight(self.th.heading_weight[lv]), lh: self.th.heading_line_height[lv], align: self.align, track: self.th.heading_tracking[lv] };
                 self.page.anchors.entry(id.clone()).or_insert(*y);
                 let y0 = *y;
+                self.mark(*line);
                 self.inlines(v, x, w, y, &tc);
                 if f32::from(*l) <= self.th.heading_rule {
                     *y += 0.3 * tc.size;
@@ -309,11 +368,14 @@ impl<'a> Layouter<'a> {
                 // The gaps around it give 16 of each margin.
                 let (m, rw) = ((self.th.rule_margin - 16.0) * s, self.th.rule_width * s);
                 *y += m;
+                let lh = self.fsize * s * self.th.line_height;
+                let base = self.body_base(*y + (rw - lh) / 2.0);
+                self.take(base);
                 self.rect(x, *y, w, rw, self.th.rule, 0.0);
                 *y += rw + m;
                 self.page.text.push('\n');
             }
-            Block::Code { lang, text } => self.code(lang, text, x, w, y),
+            Block::Code { lang, text, line } => self.code(lang, text, *line, x, w, y),
             Block::Quote(bs) => {
                 let [bw, gap] = self.th.quote_indent.map(|v| v * s);
                 let bar = self.rect(x, *y, bw, 0.0, self.th.quote_bar, 0.0);
@@ -326,7 +388,7 @@ impl<'a> Layouter<'a> {
             }
             Block::Alert { .. } => self.alert(b, x, w, y),
             Block::List { start, items, tight } => self.list(*start, items, *tight, x, w, y),
-            Block::Table { aligns, head, rows } => self.table(aligns, head, rows, x, w, y),
+            Block::Table { aligns, head, rows, lines } => self.table(aligns, head, rows, lines, x, w, y),
             Block::Math(tex) => {
                 let size = 16.0 * s * 1.15;
                 let mb = math::layout(self.fonts, tex, size, true);
@@ -340,12 +402,13 @@ impl<'a> Layouter<'a> {
                     self.page.hscroll.push(HScroll { x, y: *y, w, h: h + 2.0 * pad + 12.0 * s, max: mb.w - w, bar_y: *y + h + 2.0 * pad + 4.0 * s });
                     self.clip = self.page.hscroll.len() as u16;
                 }
+                self.take(by + mb.asc);
                 self.emit_math(&mb, bx, by + mb.asc, self.th.text, true);
                 self.clip = old_clip;
                 *y += h + 2.0 * pad + if scroll { 12.0 * s } else { 0.0 };
             }
-            Block::Mermaid(src) => self.mermaid(src, x, w, y),
-            Block::Details { summary, open, body, id } => {
+            Block::Mermaid(src, line) => self.mermaid(src, *line, x, w, y),
+            Block::Details { summary, open, body, id, line } => {
                 let is_open = *open != self.o.toggled.contains(id);
                 let obs = self.th.look == Look::Obsidian;
                 let tc = TextStyle { size: 16.0 * s, color: self.th.text, bits: if self.th.summary_bold { BOLD } else { 0 }, lh: 1.5, align: Align::Left, track: 0.0 };
@@ -364,6 +427,7 @@ impl<'a> Layouter<'a> {
                     let ty = if is_open { ty - 2.0 * s } else { ty - 4.0 * s };
                     self.push(tx, ty, 8.0 * s, 8.0 * s, Kind::Poly { pts, color: c, width: 1.0, fill: true });
                 }
+                self.mark(*line);
                 self.inlines(summary, x + ind, w - ind, y, &tc);
                 if summary.is_empty() {
                     let tc2 = tc.clone();
@@ -396,11 +460,11 @@ impl<'a> Layouter<'a> {
                         self.page.urls.push(back);
                         self.page.urls.len() as u32
                     };
-                    if let Some(Block::Para(p) | Block::Text(p)) = bl.last_mut() {
+                    if let Some(Block::Para(p, _) | Block::Text(p, _)) = bl.last_mut() {
                         p.push(Inline::Text(" ↩".into(), Marks { link: id, ..Marks::default() }));
                     }
                     self.page.anchors.entry(format!("{NOTE}{label}")).or_insert(*y);
-                    let item = ListItem { task: None, blocks: bl };
+                    let item = ListItem { task: None, blocks: bl, line: 0 };
                     self.list(Some(*n as u64), &[item], true, x, w, y);
                     *y += self.th.footnote_gap * s;
                 }
@@ -418,7 +482,7 @@ impl<'a> Layouter<'a> {
 
     /// A GitHub alert, or an Obsidian callout with its own title and maybe a fold.
     fn alert(&mut self, b: &Block, x: f32, w: f32, y: &mut f32) {
-        let Block::Alert { kind: k, title, fold, body: bs } = b else { return };
+        let Block::Alert { kind: k, title, fold, body: bs, line } = b else { return };
         let (k, fold, title) = (*k, *fold, title.as_deref());
         let s = self.s;
         let col = self.th.alerts.get(k as usize).copied().unwrap_or_else(|| obsidian_color(k, self.th.dark));
@@ -466,6 +530,7 @@ impl<'a> Layouter<'a> {
         // A folding callout keeps room for its arrow after the title.
         let fw = if fold.is_some() { 2.0 * r + 4.0 * s } else { 0.0 };
         let first = self.page.items.len();
+        self.mark(*line);
         self.inlines(title, tx, tw - fw, y, &tc);
         if let Some((_, id)) = fold {
             // Obsidian's chevron sits 4 px after the title's box, on its first line: after the drawn title, code
@@ -514,6 +579,7 @@ impl<'a> Layouter<'a> {
             let lh = tc.size * tc.lh;
             let base = y0 + (lh - (asc + desc)) / 2.0 + asc;
             let cx = x + ind;
+            self.mark(it.line);
             match (it.task, start) {
                 (Some(c), _) => match th.checkbox {
                     // Obsidian's box: 16 px, a faint border, 24 px left of the text and 0.3 em down. A done one is
@@ -582,6 +648,7 @@ impl<'a> Layouter<'a> {
                 (self.ink, self.struck) = (th.task_done, true);
             }
             if it.blocks.is_empty() {
+                self.take(base);
                 *y += lh;
             } else {
                 self.blocks(&it.blocks, cx, w - ind, y, tight || th.tight_items);
@@ -596,7 +663,8 @@ impl<'a> Layouter<'a> {
         self.list_depth -= 1;
     }
 
-    fn code(&mut self, lang: &str, text: &str, x: f32, w: f32, y: &mut f32) {
+    #[allow(clippy::too_many_arguments)]
+    fn code(&mut self, lang: &str, text: &str, src: u32, x: f32, w: f32, y: &mut f32) {
         let s = self.s;
         let [pad_y, pad] = self.th.pre_padding.map(|v| v * s);
         let size = 16.0 * self.th.code_size * s;
@@ -659,6 +727,12 @@ impl<'a> Layouter<'a> {
             let line = lines[*li];
             let top = ty0 + ri as f32 * lh;
             let base = top + (lh - (asc + desc)) / 2.0;
+            if *bs == 0 {
+                if src > 0 {
+                    self.pend = src + *li as u32;
+                }
+                self.take(base + asc);
+            }
             let mut col = 0usize;
             let mut cursor = *bs;
             let mut spans: Vec<(usize, usize, TokenKind)> = vec![];
@@ -699,10 +773,10 @@ impl<'a> Layouter<'a> {
     /// A Mermaid diagram as GitHub's page shows it: no frame, 16 px above and below, centered at its own
     /// size, or shrunk to the width less 48 px with a zoom bar under it. Copy and expand buttons sit at its top
     /// right.
-    fn mermaid(&mut self, src: &str, x: f32, w: f32, y: &mut f32) {
+    fn mermaid(&mut self, src: &str, line: u32, x: f32, w: f32, y: &mut f32) {
         let s = self.s;
         let Some(tree) = crate::render::mermaid::tree(src, self.th) else {
-            self.code("", src, x, w, y);
+            self.code("", src, line, x, w, y);
             return;
         };
         let (w0, h0) = (tree.size().width(), tree.size().height());
@@ -714,10 +788,14 @@ impl<'a> Layouter<'a> {
         let (dw, dh) = ((w0 * fit).round().max(1.0), (h0 * fit).round().max(1.0));
         let (dx, top) = (if zooms || self.th.diagram_left { x } else { x + ((w - dw) / 2.0).round() }, y0 + pad);
         let Some(bmp) = render_view(&tree, dw as u32, dh as u32, fit, 0.0, 0.0) else {
-            self.code("", src, x, w, y);
+            self.code("", src, line, x, w, y);
             return;
         };
         let bmp = Rc::new(bmp);
+        // The diagram stands for its fence line.
+        self.mark(line.saturating_sub(1));
+        let base = self.body_base(top);
+        self.take(base);
         let item = self.push(dx, top, dw, dh, Kind::Img(bmp.clone()));
         let di = self.page.diagrams.len();
         self.page.copies.push(src.to_string());
@@ -772,7 +850,8 @@ impl<'a> Layouter<'a> {
         }
     }
 
-    fn table(&mut self, aligns: &[Option<Align>], head: &[Vec<Inline>], rows: &[Vec<Vec<Inline>>], x: f32, w: f32, y: &mut f32) {
+    #[allow(clippy::too_many_arguments)]
+    fn table(&mut self, aligns: &[Option<Align>], head: &[Vec<Inline>], rows: &[Vec<Vec<Inline>>], lines: &[u32], x: f32, w: f32, y: &mut f32) {
         let s = self.s;
         let ncol = head.len().max(rows.iter().map(std::vec::Vec::len).max().unwrap_or(0));
         if ncol == 0 {
@@ -842,7 +921,8 @@ impl<'a> Layouter<'a> {
         let mut top = 0f32;
         let nrows = rows.len() + 1;
         // Front matter's table has no head row.
-        for ri in usize::from(head.is_empty())..nrows {
+        for (k, ri) in (usize::from(head.is_empty())..nrows).enumerate() {
+            self.mark(lines.get(k).copied().unwrap_or(0));
             let (cells, tc, hdr) = if ri == 0 { (head, &tch, true) } else { (&rows[ri - 1][..], &tcn, false) };
             let bgi = if self.th.table_stripes && !hdr && ri % 2 == 0 { Some(self.rect(x, snap(y0 + top), tw, 0.0, self.th.alt_bg, 0.0)) } else { None };
             self.rect(x, snap(y0 + top), tw, line, bc, 0.0);
@@ -854,17 +934,18 @@ impl<'a> Layouter<'a> {
                 let mut t2 = tc.clone();
                 t2.align = aligns.get(c).copied().flatten().unwrap_or(if hdr && self.th.look == Look::Github { Align::Center } else { Align::Left });
                 self.pend_space = false;
-                let (items, links, anchors) = (self.page.items.len(), self.page.links.len(), self.fresh_anchors.len());
+                let (items, links, anchors, numbers) = (self.page.items.len(), self.page.links.len(), self.fresh_anchors.len(), self.page.numbers.len());
                 self.inlines(cell, x + cum[c] + padx, cw - bw - 2.0 * padx, &mut ty, &t2);
                 self.page.text.push(if c + 1 < ncol { '\t' } else { '\n' });
-                laid.push((items, links, anchors, ty - ty0));
+                laid.push((items, links, anchors, numbers, ty - ty0));
             }
-            let content = laid.iter().map(|l| l.3).fold(0.0, f32::max);
-            for (k, &(items, links, anchors, h)) in laid.iter().enumerate() {
-                let end = laid.get(k + 1).map_or((self.page.items.len(), self.page.links.len(), self.fresh_anchors.len()), |n| (n.0, n.1, n.2));
+            let content = laid.iter().map(|l| l.4).fold(0.0, f32::max);
+            for (k, &(items, links, anchors, numbers, h)) in laid.iter().enumerate() {
+                let end = laid.get(k + 1).map_or((self.page.items.len(), self.page.links.len(), self.fresh_anchors.len(), self.page.numbers.len()), |n| (n.0, n.1, n.2, n.3));
                 let dy = (content - h) / 2.0;
                 if dy > 0.0 {
                     self.page.items[items..end.0].iter_mut().for_each(|it| it.y += dy);
+                    self.page.numbers[numbers..end.3].iter_mut().for_each(|n| n.1 += dy);
                     self.page.links[links..end.1].iter_mut().for_each(|l| l.y += dy);
                     for key in &self.fresh_anchors[anchors..end.2] {
                         if let Some(y) = self.page.anchors.get_mut(key) {
@@ -1303,6 +1384,8 @@ impl<'a> Layouter<'a> {
             Align::Left => x,
         };
         let base = *y + up;
+        // A tall row, such as an image's, has its number at its top.
+        self.take(if up + down > 2.0 * lh { *y + asc + half } else { base });
         let mut bg_run: Option<(Bg, f32, f32, FontKey, usize)> = None;
         let mut link_run: Option<(u32, f32, f32)> = None;
         for (i, a) in line.iter().enumerate() {
@@ -1522,6 +1605,13 @@ mod tests {
         assert_eq!([1, 4, 9, 14, 40, 3999].map(super::roman), ["i", "iv", "ix", "xiv", "xl", "mmmcmxcix"]);
         assert_eq!([0, 4000, 999_999_999].map(super::roman), ["0", "4000", "999999999"]);
         assert_eq!([1, 26, 27, 52, 703].map(super::alpha), ["a", "z", "aa", "az", "aaa"]);
+    }
+
+    #[test]
+    fn the_gutter_takes_the_margin_before_the_column() {
+        assert_eq!(super::make_room(300.0, 800.0, 40.0, 40.0), (300.0, 800.0));
+        assert_eq!(super::make_room(24.0, 800.0, 40.0, 40.0), (40.0, 784.0));
+        assert_eq!(super::make_room(24.0, 50.0, 40.0, 40.0), (40.0, 40.0));
     }
 
     #[test]

@@ -74,7 +74,7 @@ fn every_word_obsidian_knows() {
         let mut title = word.to_string();
         title[..1].make_ascii_uppercase();
         assert_eq!(head(&b), (kind, title, None), "{word}");
-        assert!(matches!(body(&b), [Block::Para(p)] if text(p) == "body"), "{word}: {:?}", body(&b));
+        assert!(matches!(body(&b), [Block::Para(p, _)] if text(p) == "body"), "{word}: {:?}", body(&b));
     }
 }
 
@@ -92,7 +92,7 @@ fn the_kind_ignores_case_and_the_title_is_the_word() {
 fn the_first_line_is_the_title() {
     let b = one("> [!important] My title\n> with title\n");
     assert_eq!(head(&b), (Alert::Tip, "My title".into(), None));
-    assert!(matches!(body(&b), [Block::Para(p)] if text(p) == "with title"));
+    assert!(matches!(body(&b), [Block::Para(p, _)] if text(p) == "with title"));
     let b = one("> [!note] only title\n");
     assert_eq!(head(&b), (Alert::Note, "only title".into(), None));
     assert!(body(&b).is_empty());
@@ -103,7 +103,7 @@ fn the_first_line_is_the_title() {
     // Two trailing spaces make a hard break, which ends the title the same way.
     let b = one("> [!note] T  \n> x\n");
     assert_eq!(head(&b).1, "T");
-    assert!(matches!(body(&b), [Block::Para(p)] if text(p) == "x"));
+    assert!(matches!(body(&b), [Block::Para(p, _)] if text(p) == "x"));
 }
 
 #[test]
@@ -124,7 +124,7 @@ fn fold_markers() {
 fn callouts_nest_in_obsidian() {
     let b = one("> [!note]\n> outer\n>\n> > [!warning]\n> > nested\n");
     assert_eq!(head(&b).0, Alert::Note);
-    assert!(matches!(body(&b), [Block::Para(_), w] if head(w) == (Alert::Warning, "Warning".into(), None)), "{:?}", body(&b));
+    assert!(matches!(body(&b), [Block::Para(..), w] if head(w) == (Alert::Warning, "Warning".into(), None)), "{:?}", body(&b));
     let d = parse_with("- item\n\n  > [!tip]\n  > in list\n", Callouts::Obsidian);
     let Block::List { items, .. } = &d.blocks[0] else { panic!("{:?}", d.blocks) };
     assert_eq!(head(&items[0].blocks[1]).0, Alert::Tip);

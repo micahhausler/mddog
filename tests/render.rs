@@ -55,6 +55,23 @@ fn one_screen_at_the_scroll_clamped_to_the_end() {
 }
 
 #[test]
+fn render_never_shows_line_numbers() {
+    let d = dir("gutter");
+    let file = d.join("doc.md");
+    std::fs::write(&file, "# one\n\ntext\n").unwrap();
+    let out = d.join("out.png");
+    let o = out.to_str().unwrap();
+    let args = ["--render", o, "--cols", "60", "--rows", "10"];
+    bound(&mdd(&args, &file));
+    let plain = png(&out);
+    std::fs::create_dir_all(d.join("mddog")).unwrap();
+    std::fs::write(d.join("mddog/config.toml"), "line_numbers = true\n").unwrap();
+    bound(&mdd(&args, &file));
+    assert_eq!(png(&out), plain);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn a_short_page_fills_the_screen_and_cannot_scroll() {
     let d = dir("short");
     let file = d.join("doc.md");

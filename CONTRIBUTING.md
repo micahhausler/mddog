@@ -30,7 +30,7 @@ The pty tests need a `/dev/shm` bigger than Docker's 64 MB default, so pass `--s
 | File | Covers |
 |---|---|
 | `tests/help.rs` | `mdd` in a pty: startup and the file list, keys, resize and font zoom, tile alignment, links, copy, the pointer shape, signals, the editor, Ctrl-z, and session resume |
-| `tests/engine.rs` | the engine's typed answers: wide-block scroll and restore, button indices after a relayout, an empty file, search, select and hover, diagram expand and collapse, and raw HTML |
+| `tests/engine.rs` | the engine's typed answers: wide-block scroll and restore, button indices after a relayout, an empty file, search, select and hover, diagram expand and collapse, raw HTML, and source line numbers |
 | `tests/search.rs` | search, links, anchors, selection, hover, presses, copy buttons, Mermaid buttons, and wide blocks, through the engine calls the viewer makes |
 | `tests/math.rs` | the parser's math against `tests/math.golden`, and the TeX layout of commands taken from those files |
 | `tests/headless.rs` | `--headless` end to end, and the plugin's fixture of its output |

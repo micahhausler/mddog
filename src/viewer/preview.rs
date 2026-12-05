@@ -147,6 +147,7 @@ fn draw(engine: &mut Option<Engine>, job: &Job) -> Option<Vec<(u32, Shm)>> {
         let e = Engine::new(css_w, job.scale, job.smooth);
         e.set_offline(true);
         e.set_still(true);
+        e.set_gutter(crate::config::get().line_numbers);
         e
     });
     e.set_display_p3(job.display_p3);

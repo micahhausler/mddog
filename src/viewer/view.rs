@@ -414,6 +414,7 @@ fn start(file: PathBuf, stdin: bool, list: Option<PathBuf>) -> i32 {
     }
     let first_scale = if cfg!(target_os = "macos") { screen::SCALE_GUESS } else { screen::display_scale() };
     let engine = Engine::new(800.0, first_scale, config::font_smoothing());
+    engine.set_gutter(config::get().line_numbers);
     trace::mark("engine created");
     engine.set_display_p3(probe.display_p3());
     match probe.dark {
@@ -471,7 +472,7 @@ fn start(file: PathBuf, stdin: bool, list: Option<PathBuf>) -> i32 {
         last_event: Instant::now(),
         src: String::new(),
         stamp: Vec::new(),
-        app: App::default(),
+        app: App::with_gutter(config::get().line_numbers),
         layout: Layout::default(),
         matches: vec![],
         drag: None,
@@ -917,6 +918,11 @@ impl Viewer {
             }
             Action::ToggleWrap => {
                 self.engine.set_wrap(self.app.wrap);
+                self.relayout();
+                false
+            }
+            Action::ToggleGutter => {
+                self.engine.set_gutter(self.app.gutter);
                 self.relayout();
                 false
             }

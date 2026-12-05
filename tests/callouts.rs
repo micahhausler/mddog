@@ -10,7 +10,7 @@ use std::path::Path;
 
 /// For a quote whose first paragraph starts with `[!`: that paragraph's first line, and whether more lines follow.
 fn marker(blocks: &[Block]) -> String {
-    let Some(Block::Para(v)) = blocks.first() else { return String::new() };
+    let Some(Block::Para(v, _)) = blocks.first() else { return String::new() };
     let end = v.iter().position(|i| matches!(i, Inline::Soft | Inline::Hard));
     let line: String = v[..end.unwrap_or(v.len())].iter().map(|i| if let Inline::Text(t, _) = i { t.as_str() } else { "" }).collect();
     if !line.starts_with("[!") {
@@ -112,7 +112,7 @@ fn a_demoted_marker_keeps_a_hard_break() {
     let Some(Block::List { items, .. }) = d.blocks.first() else { panic!("not a list") };
     let first = |i: usize| match &items[i].blocks[..] {
         [Block::Quote(q)] => match &q[..] {
-            [Block::Para(v), ..] => v[..2].to_vec(),
+            [Block::Para(v, _), ..] => v[..2].to_vec(),
             _ => panic!("item {i}'s quote has no paragraph"),
         },
         _ => panic!("item {i} is not a quote"),

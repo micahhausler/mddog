@@ -33,6 +33,8 @@ pub struct Layout {
     pub texts: Vec<String>,
     pub headings: Vec<(u8, String, f64)>,
     pub height: f64,
+    /// Each numbered row: its 1-based source line and its baseline.
+    pub numbers: Vec<(u32, f64)>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -91,6 +93,7 @@ struct State {
     doc: Option<Doc>,
     images: Images,
     wrap: bool,
+    gutter: bool,
     toggled: HashSet<usize>,
     /// Zoomed diagrams, by index.
     views: HashMap<usize, View>,
@@ -135,6 +138,7 @@ impl Engine {
             doc: None,
             images: Images::new(".".into()),
             wrap: false,
+            gutter: false,
             toggled: HashSet::new(),
             views: HashMap::new(),
             pan: None,
@@ -204,6 +208,7 @@ impl Engine {
             max_width: (self.max_width.get() * self.scale.get()) as f32,
             wrap_code: st.wrap,
             toggled: st.toggled.clone(),
+            gutter: st.gutter,
         };
         let before = st.page.diagrams.len();
         let State { fonts, th, images, .. } = st;
@@ -454,6 +459,7 @@ impl Engine {
             texts: p.blocks.iter().map(|b| p.text_str(b.tx.0, b.tx.1.min(b.tx.0 + 200))).collect(),
             headings: p.heads.iter().map(|h| (h.level, h.text.clone(), f64::from(h.y) / s)).collect(),
             height: f64::from(p.h) / s,
+            numbers: p.numbers.iter().map(|&(n, base)| (n, f64::from(base) / s)).collect(),
         }
     }
 
@@ -727,6 +733,16 @@ impl Engine {
     pub fn set_wrap(&self, wrap: bool) {
         let mut st = self.st.borrow_mut();
         st.wrap = wrap;
+        self.relayout(&mut st);
+    }
+
+    /// Shows or hides the source line numbers.
+    pub fn set_gutter(&self, on: bool) {
+        let mut st = self.st.borrow_mut();
+        if st.gutter == on {
+            return;
+        }
+        st.gutter = on;
         self.relayout(&mut st);
     }
 

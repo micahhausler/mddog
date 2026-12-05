@@ -163,7 +163,7 @@ fn a_selection_spans_inline_code_and_bold() {
 fn loose_html_text_has_no_margin() {
     use mddog::render::doc::{Block, parse};
     let d = parse("<script>x</script>\n<p>Para.</p>\n<iframe></iframe>\n\nAfter.\n");
-    let kinds: Vec<_> = d.blocks.iter().map(|b| matches!(b, Block::Text(_))).collect();
+    let kinds: Vec<_> = d.blocks.iter().map(|b| matches!(b, Block::Text(..))).collect();
     assert_eq!(kinds, [true, false, true, false], "Text, Para, Text, Para");
     let p = |s: &str| engine(s).layout().height;
     // The loose line and the paragraph under it sit as close as two lines of one paragraph.
@@ -192,10 +192,10 @@ fn a_heading_takes_its_align_attribute() {
     use mddog::render::doc::{Align, Block};
     for (attr, want) in [("center", Align::Center), ("right", Align::Right)] {
         let blocks = mddog::render::doc::parse(&format!("<h1 align=\"{attr}\">\n  Title\n</h1>\n\nafter\n")).blocks;
-        assert!(matches!(&blocks[..], [Block::Align(a, inner), Block::Para(_)] if *a == want && matches!(&inner[..], [Block::Heading(1, ..)])), "{blocks:?}");
+        assert!(matches!(&blocks[..], [Block::Align(a, inner), Block::Para(..)] if *a == want && matches!(&inner[..], [Block::Heading(1, ..)])), "{blocks:?}");
     }
     let blocks = mddog::render::doc::parse("<h1 align=\"center\">\n  Title\n</h2>\n\nafter\n").blocks;
-    assert!(matches!(&blocks[..], [Block::Align(Align::Center, _), Block::Para(_)]), "another level's end tag still ends the centering: {blocks:?}");
+    assert!(matches!(&blocks[..], [Block::Align(Align::Center, _), Block::Para(..)]), "another level's end tag still ends the centering: {blocks:?}");
     for tag in ["h1", "div"] {
         let blocks = mddog::render::doc::parse(&format!("<div align=\"center\">\n<{tag} align=\"left\">\n\nTitle\n\n</{tag}>\n</div>\n")).blocks;
         assert!(matches!(&blocks[..], [Block::Align(Align::Center, inner)] if matches!(&inner[..], [Block::Align(Align::Left, _)])), "{tag}: {blocks:?}");
@@ -306,7 +306,7 @@ fn a_failed_remote_image_keeps_its_alt_text() {
 fn a_stray_link_ends_with_its_paragraph() {
     // GitHub closes an <a> left open in a paragraph; a stray <b> it carries on, so that stays.
     let text = format!("{:?}", mddog::render::doc::parse("intro <a href=\"https://a.b\">stray\n\nlater text\n").blocks);
-    assert!(text.contains("\"later text\"") && text.ends_with("link: 0 })])]"), "{text}");
+    assert!(text.contains("\"later text\"") && text.ends_with("link: 0 })], 3)]"), "{text}");
 }
 
 #[test]
@@ -656,7 +656,7 @@ fn mode_only_images_follow_the_scheme() {
             assert_eq!(imgs(src, dark), [want], "dark: {dark}");
             let mut paras = vec![];
             mddog::render::doc::walk_shown(&parse_for(src, mddog::render::doc::Callouts::Github, dark).blocks, &mut |b| {
-                if let Block::Para(is) = b {
+                if let Block::Para(is, _) = b {
                     paras.push(is.clone());
                 }
             });
@@ -753,4 +753,128 @@ fn a_still_picture_leaves_out_the_buttons() {
     let changed: Vec<usize> = live.chunks(4).zip(still.chunks(4)).enumerate().filter(|(_, (a, b))| a != b).map(|(i, _)| i % width).collect();
     assert!(!changed.is_empty(), "the copy button was drawn in the still picture");
     assert!(changed.iter().all(|&x| x > width * 3 / 4), "a still picture changed more than the button corner");
+}
+
+const ISSUE: &str = "## Install\n\nRun the install script, or use Homebrew\non macOS.\n\n- Linux: `curl -fsSL https://mddog.pages.dev/install.sh | sh`\n- macOS: `brew install qu8n/tap/mddog`\n\n```sh\nmdd README.md\n```\n";
+
+fn gutter(src: &str) -> Engine {
+    let e = engine(src);
+    e.set_gutter(true);
+    e
+}
+
+fn numbers(e: &Engine) -> Vec<u32> {
+    e.layout().numbers.iter().map(|n| n.0).collect()
+}
+
+/// The first match's rect, with the search cleared again.
+fn word(e: &Engine, q: &str) -> [f64; 4] {
+    let m = e.search(q, None);
+    e.search_clear();
+    m.first().unwrap_or_else(|| panic!("{q:?} is not on the page"))[0]
+}
+
+#[test]
+fn the_gutter_numbers_the_issue_example() {
+    assert_eq!(numbers(&gutter(ISSUE)), [1, 3, 6, 7, 10]);
+    assert_eq!(numbers(&engine(ISSUE)), [1, 3, 6, 7, 10], "the numbers are laid out with the gutter hidden too");
+}
+
+#[test]
+fn the_gutter_numbers_nested_blocks_and_table_rows() {
+    let src = "> quote\n>\n> more\n\n1. one\n\n   loose\n   - deep\n\n| a | b |\n|---|---|\n| c | d |\n\n---\n\n```\nx\n\ny\n```\n";
+    assert_eq!(numbers(&gutter(src)), [1, 3, 5, 7, 8, 10, 12, 14, 17, 18, 19]);
+    assert_eq!(numbers(&gutter("---\ntitle: x\nauthor: y\n---\n\n# Head\n")), [2, 3, 6]);
+}
+
+#[test]
+fn a_diagram_that_shows_as_code_numbers_its_source_lines() {
+    assert_eq!(numbers(&gutter("```mermaid\nnot a diagram\nx\n```\n")), [2, 3]);
+    assert_eq!(numbers(&gutter("Intro\n\n- item\n\n  ```mermaid\n  not a diagram\n  x\n  ```\n")), [1, 3, 6, 7]);
+    assert_eq!(numbers(&gutter("Intro\n\n- item\n\n  ```mermaid\n  graph TD\n    A-->B\n  ```\n")), [1, 3, 5]);
+}
+
+#[test]
+fn nested_titles_and_summaries_get_their_lines() {
+    let src = "> [!info] Outer\n> body\n>\n> > [!warning] Nested title\n> > nested body\n\n- item\n\n  <details open><summary>More</summary>\n\n  inside\n\n  </details>\n";
+    let e = Engine::new(640.0, 2.0, false);
+    e.set_gutter(true);
+    e.load(src, std::path::Path::new("."), false, mddog::theme::builtin("obsidian-light").unwrap(), mddog::render::doc::Callouts::Obsidian);
+    assert_eq!(numbers(&e), [1, 2, 4, 5, 7, 9, 11]);
+}
+
+#[test]
+fn a_row_that_wraps_on_screen_gets_no_number() {
+    let src = format!("{}\n\nshort\n\n```\n{}\nend\n```\n", "word ".repeat(200), "x".repeat(400));
+    let e = gutter(&src);
+    e.resize(300.0, 300.0);
+    e.set_wrap(true);
+    let l = e.layout();
+    assert!(l.blocks[0].height > 200.0 && l.blocks[2].height > 100.0, "the paragraph and the code line wrap");
+    assert_eq!(numbers(&e), [1, 3, 6, 7]);
+}
+
+#[test]
+fn numbers_are_never_searched_or_selected() {
+    let e = gutter("alpha beta\n\ngamma\n\ndelta\n");
+    assert_eq!(numbers(&e), [1, 3, 5]);
+    for q in ["1", "3", "5"] {
+        assert!(e.search(q, None).is_empty(), "{q} matched a line number");
+    }
+    let y = e.layout().numbers[1].1 - 2.0;
+    e.select(Select::Range(0.0, y, 2000.0, y));
+    assert_eq!(e.selection_text(), "gamma");
+    e.select(Select::Word(4.0, y));
+    assert_eq!(e.selection_text(), "gamma");
+}
+
+#[test]
+fn the_gutter_does_not_reflow_a_page_with_room() {
+    let e = engine(ISSUE);
+    e.resize(1200.0, 600.0);
+    let off = (e.layout().blocks, word(&e, "Homebrew"), e.layout().height);
+    e.set_gutter(true);
+    assert_eq!((e.layout().blocks, word(&e, "Homebrew"), e.layout().height), off);
+    let shot = |e: &Engine| e.snapshot(0.0, 300.0, 1.0, |n| Some(vec![0; n])).unwrap().rgba;
+    let on = shot(&e);
+    e.set_gutter(false);
+    assert_ne!(shot(&e), on, "the numbers are drawn");
+}
+
+#[test]
+fn the_gutter_narrows_a_page_without_room() {
+    let e = engine(ISSUE);
+    let off = word(&e, "Run");
+    e.set_gutter(true);
+    let on = word(&e, "Run");
+    assert!(on[0] > off[0] + 4.0 && on[0] < off[0] + 30.0, "the text moved from {} to {}", off[0], on[0]);
+    e.set_gutter(false);
+    assert_eq!(word(&e, "Run"), off);
+}
+
+#[test]
+fn numbers_stay_put_when_a_wide_block_scrolls() {
+    let e = gutter(&format!("top\n\n```\n{}\n```\n", "wide ".repeat(100)));
+    let left = word(&e, "top")[0] as usize;
+    let shot = |e: &Engine| e.snapshot(0.0, 200.0, 1.0, |n| Some(vec![0; n])).unwrap();
+    let strip = |rgba: &[u8], width: usize| rgba.chunks(width * 4).flat_map(|row| row[..(left - 1) * 4].to_vec()).collect::<Vec<u8>>();
+    let before = shot(&e);
+    assert!(!e.code_scroll_view(0.0, 200.0, 80.0).is_empty(), "the wide block didn't move");
+    let after = shot(&e);
+    assert_ne!(before.rgba, after.rgba);
+    let (a, b) = (strip(&before.rgba, before.width), strip(&after.rgba, after.width));
+    assert!(a.chunks(4).any(|p| p != &a[..4]), "the gutter is blank");
+    assert_eq!(a, b, "the numbers moved with the code");
+}
+
+#[test]
+fn each_number_sits_on_its_rows_baseline() {
+    let src = "# Head\n\npara\n\n- item\n\n| cell | tall<br>er |\n|---|---|\n| body | x |\n\n```\ncode\n```\n";
+    let e = gutter(src);
+    let l = e.layout();
+    assert_eq!(numbers(&e), [1, 3, 5, 7, 9, 12]);
+    for ((line, base), q) in l.numbers.iter().zip(["Head", "para", "item", "cell", "body", "code"]) {
+        let r = word(&e, q);
+        assert!(*base > r[1] && *base < r[1] + r[3], "line {line}: baseline {base} is outside {q:?} at {}..{}", r[1], r[1] + r[3]);
+    }
 }

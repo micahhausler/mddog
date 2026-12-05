@@ -42,7 +42,7 @@ fn build(src: &str, th: &Theme) -> Option<Tree> {
 pub fn prefetch(blocks: &[Block], th: &Theme) {
     let mut srcs = vec![];
     crate::render::doc::walk_shown(blocks, &mut |b| {
-        if let Block::Mermaid(src) = b {
+        if let Block::Mermaid(src, _) = b {
             srcs.push(src.as_str());
         }
     });

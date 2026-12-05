@@ -81,6 +81,7 @@ pub const SECTIONS: &[Section] = &[
             row(&["c"], "Copy the entire Markdown source"),
             row(&["f"], "Activate this then type a label to 'click' on a link or button on the page without using your mouse"),
             row(&["w"], "Wrap long code lines"),
+            row(&["L"], "Show or hide source line numbers"),
             row(&["T"], "Theme picker"),
             row(&["Ctrl-z"], "Pause from anywhere, fg to resume"),
             row(&["q", "Ctrl-c"], "Quit"),

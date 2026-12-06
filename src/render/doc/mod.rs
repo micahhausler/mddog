@@ -1087,7 +1087,6 @@ pub fn parse_for(src: &str, callouts: Callouts, dark: bool) -> Doc {
     o.insert(Options::ENABLE_FOOTNOTES);
     o.insert(Options::ENABLE_STRIKETHROUGH);
     o.insert(Options::ENABLE_TASKLISTS);
-    o.insert(Options::ENABLE_YAML_STYLE_METADATA_BLOCKS);
     // GitHub's alerts. Obsidian's callouts are read from the quote's text instead, in `Builder::callout`.
     if callouts == Callouts::Github {
         o.insert(Options::ENABLE_GFM);
@@ -1124,7 +1123,9 @@ pub fn parse_for(src: &str, callouts: Callouts, dark: bool) -> Doc {
     let mut cur: Option<(u32, u32)> = None;
     // The frame index of an alert whose first child has not started yet, and the offset past its marker.
     let mut alert: Option<(usize, usize)> = None;
-    for (ev, range) in Parser::new_ext(src, o).into_offset_iter() {
+    let (front, at) = front_matter(src, o);
+    let rest = Parser::new_ext(&src[at..], o).into_offset_iter().map(|(ev, r)| (ev, r.start + at..r.end + at));
+    for (ev, range) in front.into_iter().chain(rest) {
         let top = b.stack.len() == 1 && b.code.is_none() && b.table.is_none() && matches!(ev, Event::Start(_) | Event::Rule);
         let next = top.then(|| (line(range.start), line(range.end.saturating_sub(1).max(range.start))));
         if let Some((i, end)) = alert.take()
@@ -1187,6 +1188,31 @@ pub fn parse_for(src: &str, callouts: Callouts, dark: bool) -> Doc {
     }
     display_paras(&mut root.blocks);
     Doc { blocks: root.blocks, links: b.links, lines }
+}
+
+/// Front matter's events and where the rest starts. Only at the top, as on GitHub.
+fn front_matter(src: &str, mut o: Options) -> (Vec<(Event<'_>, std::ops::Range<usize>)>, usize) {
+    if src.split_inclusive('\n').next().is_none_or(|l| l.trim_end() != "---") {
+        return (vec![], 0);
+    }
+    // Parse only through the closing line.
+    let mut at = 0;
+    let Some(cut) = src.split_inclusive('\n').enumerate().find_map(|(i, l)| {
+        at += l.len();
+        (i > 0 && matches!(l.trim_end_matches(['\n', '\r']).trim_end_matches(' '), "---" | "...")).then_some(at)
+    }) else {
+        return (vec![], 0);
+    };
+    o.insert(Options::ENABLE_YAML_STYLE_METADATA_BLOCKS);
+    let mut v: Vec<_> = Parser::new_ext(&src[..cut], o).into_offset_iter().collect();
+    match v.iter().position(|(e, _)| matches!(e, Event::End(TagEnd::MetadataBlock(_)))) {
+        Some(i) if matches!(v[0].0, Event::Start(Tag::MetadataBlock(_))) => {
+            let end = v[i].1.end;
+            v.truncate(i + 1);
+            (v, end)
+        }
+        _ => (vec![], 0),
+    }
 }
 
 impl Builder {

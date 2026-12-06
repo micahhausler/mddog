@@ -158,6 +158,47 @@ fn a_selection_spans_inline_code_and_bold() {
     assert_eq!(rects.len() - n, 1, "{rects:?}");
 }
 
+#[test]
+#[allow(clippy::unneeded_struct_pattern, reason = "Rule may carry fields")]
+fn a_rule_in_a_quote_keeps_the_blocks_after_it() {
+    use mddog::render::doc::{Block, Callouts, parse_with};
+    for (src, c) in [
+        ("> quote\n>\n> ---\n>\n> x\n\n---\n", Callouts::Github),
+        ("> [!NOTE]\n> body\n>\n> ---\n>\n> $$a$$\n\n---\n", Callouts::Github),
+        ("> [!note] Title\n> body\n>\n> ---\n>\n> x\n\n---\n", Callouts::Obsidian),
+    ] {
+        let blocks = parse_with(src, c).blocks;
+        let inner = |b: &[Block]| matches!(b, [Block::Para(..), Block::Rule { .. }, Block::Para(..) | Block::Math(..)]);
+        assert!(matches!(&blocks[..], [Block::Quote(b) | Block::Alert { body: b, .. }, Block::Rule { .. }] if inner(b)), "{src:?}: {blocks:?}");
+    }
+}
+
+#[test]
+#[allow(clippy::unneeded_struct_pattern, reason = "Rule may carry fields")]
+fn only_the_top_of_the_file_holds_front_matter() {
+    use mddog::render::doc::{Block, parse};
+    let blocks = parse("---\ntitle: t\n---\n\npara\n\n---\nkey: value\n---\n").blocks;
+    assert!(matches!(&blocks[..], [Block::Table { .. }, Block::Para(..), Block::Rule { .. }, Block::Heading(2, ..)]), "{blocks:?}");
+}
+
+#[test]
+#[allow(clippy::unneeded_struct_pattern, reason = "Rule may carry fields")]
+fn front_matter_at_the_top_in_its_other_shapes() {
+    use mddog::render::doc::{Block, parse};
+    let shape = |src: &str| parse(src).blocks;
+    let doc = parse("---\r\na: b\r\n---\r\n\r\ntext\r\n\r\n> [!NOTE]\r\n> body\r\n");
+    assert!(matches!(&doc.blocks[..], [Block::Table { .. }, Block::Para(..), Block::Alert { .. }]), "{:?}", doc.blocks);
+    assert_eq!(doc.lines, [Some((1, 3)), Some((5, 5)), Some((7, 8))]);
+    assert!(matches!(&shape("---\na: b\n...\n\ntext\n")[..], [Block::Table { .. }, Block::Para(..)]));
+    assert!(matches!(&shape("---\na: b\n---\ntext\n")[..], [Block::Table { .. }, Block::Para(..)]));
+    assert!(matches!(&shape("---\na: b\n")[..], [Block::Rule { .. }, Block::Para(..)]));
+    assert!(matches!(&shape("\n---\na: b\n---\n")[..], [Block::Rule { .. }, Block::Heading(2, ..)]));
+    assert!(matches!(&shape("Title\n---\n")[..], [Block::Heading(2, ..)]));
+    let doc = parse("---\na: b\n---\n\n[x][r] and a note[^n]\n\n[r]: https://example.com\n[^n]: note\n");
+    assert_eq!(doc.links, ["https://example.com"]);
+    assert!(matches!(&doc.blocks[..], [Block::Table { .. }, Block::Para(..), Block::Footnotes(f)] if f.len() == 1), "{:?}", doc.blocks);
+}
+
 /// Text loose in a raw HTML block draws with no margin, as HTML has it. A `<p>` in the same block keeps its own.
 #[test]
 fn loose_html_text_has_no_margin() {

@@ -200,16 +200,24 @@ fn family(names: &[String], size: f64, mono: bool) -> CTFont {
 #[link(name = "AppKit", kind = "framework")]
 unsafe extern "C" {}
 
-/// SF Mono, which only AppKit names.
+/// SF Mono, which only AppKit names. Kept per size for the process's life.
 fn system_mono(size: f64) -> Option<CTFont> {
-    objc2::rc::autoreleasepool(|_| {
+    static KEPT: std::sync::Mutex<Vec<(u64, CTFont)>> = std::sync::Mutex::new(Vec::new());
+    let mut kept = KEPT.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let bits = size.to_bits();
+    if let Some((_, f)) = kept.iter().find(|(s, _)| *s == bits) {
+        return Some(f.clone());
+    }
+    let f = objc2::rc::autoreleasepool(|_| {
         let cls = objc2::runtime::AnyClass::get(c"NSFont")?;
         // SAFETY: `monospacedSystemFontOfSize:weight:` takes two CGFloats and returns an autoreleased NSFont, which is toll-free bridged to CTFontRef. The get rule retains it before the pool drains.
         unsafe {
             let f: *const objc2::runtime::AnyObject = objc2::msg_send![cls, monospacedSystemFontOfSize: size, weight: 0.0f64];
             (!f.is_null()).then(|| CTFont::wrap_under_get_rule(f as core_text::font::CTFontRef))
         }
-    })
+    })?;
+    kept.push((bits, f.clone()));
+    Some(f)
 }
 
 unsafe extern "C" {
@@ -895,5 +903,25 @@ mod emoji_tests {
                 assert!((got - want).abs() < 0.01, "a {px} px ✅ at {scale}x is {got} CSS px, Chrome makes it {want}");
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod system_mono_threads {
+    #[test]
+    fn many_threads_get_sf_mono_at_one_size() {
+        let nils = std::sync::atomic::AtomicUsize::new(0);
+        std::thread::scope(|s| {
+            for _ in 0..16 {
+                s.spawn(|| {
+                    for _ in 0..2000 {
+                        if super::system_mono(13.59375).is_none() {
+                            nils.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        }
+                    }
+                });
+            }
+        });
+        assert_eq!(nils.into_inner(), 0);
     }
 }

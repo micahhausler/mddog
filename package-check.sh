@@ -1,7 +1,7 @@
 #!/bin/sh
 # The other checks only see the repo, not the crate that crates.io will serve.
 set -eu
-max=990000
+max=1089000
 target=${CARGO_TARGET_DIR:-$PWD/target}
 name=mddog-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
 

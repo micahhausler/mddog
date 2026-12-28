@@ -31,6 +31,9 @@ In the viewer, press ? to list the keys.
 fn main() {
     resume::take_token();
     resume::set_program(std::env::args_os().next().as_deref());
+    if std::env::args_os().nth(1).is_some_and(|a| a == "--rex-plugin") {
+        std::process::exit(rex_plugin::run());
+    }
     trace::start();
     let _ = signal_hook::flag::register(libc::SIGUSR1, std::sync::Arc::default());
     let mut files: Vec<String> = Vec::new();

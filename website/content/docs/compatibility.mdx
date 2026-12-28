@@ -13,7 +13,7 @@ description: Which terminal emulators and multiplexers mddog runs in, and how to
 | kitty | <Yes /> | None |
 | Konsole | <Yes /> | `Super-c` copies the whole file instead of the selection, because Konsole sends it to mddog as `c`. As a workaround, set [`copy_on_select = true`](/docs/config#copy_on_select). Konsole before 24.12 ignores OSC 52, so copying needs `wl-copy`, `xclip`, or `xsel` installed |
 | WezTerm | <Yes /> | `Cmd-c`/`Super-c` doesn't reach mddog because WezTerm uses it for its own copy. To fix it, set `enable_kitty_keyboard = true` and remove WezTerm's `Cmd-c`/`Super-c` binding |
-| Rex | <Yes /> | To automatically reopen mddog when Rex restores a session, add this [resume rule](https://www.superlogical.com/rex/docs/customize/resume-rules#adding-a-rule) to Rex's `init.lua`: `rex.set("resume.trust.mdd", { command = { "mdd", rex.match.under("~") } })` |
+| Rex | <Yes /> | See [Rex docs](/docs/rex) |
 | Terminal.app, Alacritty | <No /> | Can't show images |
 | GNOME Terminal, Console, Ptyxis, foot, xterm | <No /> | Can't show kitty graphics |
 | Warp, Otty | <No /> | Can't crop images, but mddog needs to crop images to scroll ([Warp#16424](https://github.com/warpdotdev/Warp/issues/16424)) |

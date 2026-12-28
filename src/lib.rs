@@ -18,6 +18,8 @@ pub mod render_once;
 #[doc(hidden)]
 pub mod resume;
 #[doc(hidden)]
+pub mod rex_plugin;
+#[doc(hidden)]
 pub mod sweep;
 #[doc(hidden)]
 pub mod term;

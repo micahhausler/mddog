@@ -88,6 +88,11 @@ const ALL: &[(Cmd, &str, &[&str])] = &[
     (Cmd::PreviewScreenUp, "preview_screen_up", &["Ctrl-b"]),
 ];
 
+/// Each command and its config name, in the order the docs list them.
+pub fn commands() -> impl Iterator<Item = (Cmd, &'static str)> {
+    ALL.iter().map(|&(cmd, name, _)| (cmd, name))
+}
+
 impl Cmd {
     pub fn name(self) -> &'static str {
         ALL.iter().find(|(c, _, _)| *c == self).map_or("", |(_, n, _)| n)

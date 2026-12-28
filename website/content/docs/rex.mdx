@@ -1,0 +1,115 @@
+---
+title: Rex
+description: Using mddog in Rex, in a terminal or as a block plugin.
+---
+
+mddog runs in a [Rex](https://www.superlogical.com/rex) terminal, and can also open files in panes of its own as a [block plugin](#block-plugin).
+
+## Resume rule
+
+With this [resume rule](https://www.superlogical.com/rex/docs/customize/resume-rules#adding-a-rule) in Rex's `init.lua`, mddog reopens when Rex restores a session:
+
+```lua
+rex.set("resume.trust.mdd", { command = { "mdd", rex.match.under("~") } })
+```
+
+## Terminal behavior
+
+- A link opens with [`Cmd`-click](/docs/config#open_command)
+- Rex doesn't keep the old [tab title](/docs/config#window_title), so the tab shows Rex's own name after you quit
+
+## Other tools
+
+- [Claude Code](/docs/claude-code) shows images in Rex when it starts with `CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1`
+- The [Neovim](/docs/neovim) setup opens the file in a Rex split
+- [Yazi](/docs/yazi) previews may flash while scrolling
+
+## Block plugin
+
+With the plugin loaded, pressing `Enter` on a Markdown file in Rex's file browser shows the page in a pane of its own.
+The plugin needs a Rex server that speaks API revision 75 or later.
+Block plugins are a [Rex preview](https://www.superlogical.com/rex/changelog), so a Rex update may break this.
+
+### Install
+
+1. The machine that runs the Rex server needs [mddog installed](/docs#install).
+2. Rex's `~/.config/rex/init.lua` needs this line, with the path that `command -v mdd` prints. Rex takes only an absolute path.
+
+   ```lua
+   rex.plugin{ name = "mdd", command = { "/absolute/path/to/mdd", "--rex-plugin" } }
+   ```
+
+3. Rex loads the plugin after this command:
+
+   ```sh
+   rex config reload
+   ```
+
+### Usage
+
+- `Enter` on a Markdown file in Rex's file browser opens it
+- This command opens a file from a shell:
+
+  ```sh
+  rex block new dev.mddog.markdown '{"path": "/absolute/path/to/file.md"}'
+  ```
+
+- A folder as the path shows its [file list](/docs/file-list), and a block without a path lists the Markdown files in your home folder
+- The [keys](/docs/keys) are the same as in a terminal, and `q` closes the pane
+- A block comes back at the file it showed after the plugin or the server restarts
+- A pane whose viewer fails, such as for a file that is gone, keeps the error until you press a key
+
+Loading the plugin makes mddog the default for `Enter`.
+This line in `init.lua` gives `Enter` back to Rex's own viewer, and `rex block new` still opens mddog:
+
+```lua
+rex.set("open.handlers.text/markdown", "com.superlogical.viewer.file")
+```
+
+### Keys
+
+The viewer handles keys itself, as it does in a terminal, so [`config.toml`](/docs/config#key-bindings) overrides apply.
+Rex can also add a shortcut that only works in mddog's panes, including one with `Cmd`, which `config.toml` can't bind.
+In `init.lua`, `rex.bind` takes the key and the command, written as `dev.mddog.<command>`.
+This line makes `Cmd-J` scroll down one line:
+
+```lua
+rex.bind("cmd+j", "dev.mddog.line_down")
+```
+
+A key added this way works by typing the command's own key into the viewer, so while the find prompt or the file list is open it types that character.
+To change or remove a key of mddog's, edit `config.toml`, because `rex.unbind` leaves it working in the viewer.
+Rex keeps its own list of mddog's keys, read when the plugin starts.
+This command updates it after a change to `config.toml`:
+
+```sh
+rex api call server.plugin_restart '{"name":"mdd"}'
+```
+
+### Settings
+
+mddog's `config.toml` applies to mddog running in a Rex block.
+The viewer runs with the Rex server's environment, which can lack what your shell sets.
+The `env` table of the plugin line passes those settings:
+
+```lua
+rex.plugin{
+  name = "mdd",
+  command = { "/absolute/path/to/mdd", "--rex-plugin" },
+  env = { VISUAL = "nvim", PATH = rex.exec.login_path() },
+}
+```
+
+| Variable | What it changes |
+|---|---|
+| [`MDDOG_SCALE`](/docs/config#page-size) | The size of the page |
+| `VISUAL` or `EDITOR` | The editor that `e` opens |
+| `PATH` | Where the editor and [`open_command`](/docs/config#open_command) are found |
+| `XDG_CONFIG_HOME` | Where `config.toml` is, if your shell sets it |
+
+`rex config reload` restarts the plugin after a change to `env`, and open blocks come back with the new values.
+
+### Limitations
+
+- After a server or plugin restart, a block comes back at the top of its file, not at the scroll position it had
+- `.mdx` and `.qmd` files open in Rex's viewer, because Rex treats them as plain text

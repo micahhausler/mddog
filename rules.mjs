@@ -62,9 +62,9 @@ deny('clear and switch screens through term', /\\x1b\[2J|\\x1b\[\?1049/, src, { 
 deny('a placement must let the terminal answer: q=1, not q=2', /a=p[^\\]*q=2/, src);
 
 deny('ask render::media whether a URL is on the web', /starts_with\("https?"|eq_ignore_ascii_case\("http/, src, { owner: 'src/render/media.rs' });
-deny('the Markdown extensions are in config.rs', /"markdown"|"mdown"|"mkd"/, src, { owner: 'src/config.rs' });
+deny('the Markdown extensions are in config.rs', /(?<!"name": )"markdown"|"mdown"|"mkd"/, src, { owner: 'src/config.rs' });
 
-const HARMLESS = /remove_file|remove_dir|write!\(|write_all\(|\.flush\(|\.send\(|\.set\(|\.kill\(|\.wait\(|\.join\(|\.lock\(|compare_exchange|catch_unwind|thread::Builder|register\(|owner_only\(|read_to_end\(|shm_write\(|write_private\(|create_dir_all\(dir\)/;
+const HARMLESS = /remove_file|remove_dir|write!\(|write_all\(|\.flush\(|\.send\(|\.set\(|\.kill\(|\.wait\(|\.join\(|\.lock\(|compare_exchange|catch_unwind|thread::Builder|register\(|owner_only\(|read_to_end\(|shm_write\(|write_private\(|create_dir_all\(dir\)|lock\(&SPAWN\)|shutdown\(std::net::Shutdown::Write\)/;
 for (const path of src) {
   for (const m of product(path).matchAll(/^ *let _\w* = ([^\n]*(?:\n *signal_hook[^\n]*)?)/gm)) {
     if (!HARMLESS.test(m[1])) fail(`handle the error, or add the call to HARMLESS in rules.mjs: ${m[1].slice(0, 60)}`, `${path}:${lineOf(product(path), m.index)}`);

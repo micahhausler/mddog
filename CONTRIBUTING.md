@@ -16,6 +16,7 @@ These rules hold across modules. `rules.mjs` checks the ones that a text search 
 - `viewer/app.rs` and `viewer/chrome.rs` hold no terminal or engine state, so their tests run without a terminal.
 - `viewer/cache.rs` doesn't write to the terminal. `Viewer` passes it a function that draws a tile.
 - `headless` doesn't use `viewer`. It calls the `Engine` directly.
+- `rex_plugin` starts viewers and never draws. It runs `mdd -- FILE`, the only interface between an old plugin and a newer viewer.
 - Each theme file is read once per run, because the viewer tells themes apart by address.
 - Only `theme.rs` formats SGR colors. Parts drawn in cells get their colors through `Palette`.
 - The terminal decides light or dark, and the system setting counts only when the terminal doesn't answer. The background color (OSC 11) wins over the scheme report, because Ghostty reports the desktop's scheme.
@@ -59,6 +60,20 @@ The pty tests need the bigger `--shm-size`, and the render tests need the fonts.
 - Pty tests start `mdd` with the helpers in `tests/pty/`. Wait with `Keys::settle` or `until`, never with a sleep, because CI is slower than any sleep. A test also removes the files it makes.
 - A test that launches `mdd` sets `MDDOG_CACHE_DIR` to `$TMPDIR/mddog-test-cache`, so it leaves the real cache alone.
 - A pty test that clicks a given word or button sets `MDDOG_DISPLAY_SCALE=2`, since CI runners have a 1x screen. Other tests run at the screen's own scale, because a forced 2x changes how tiles line up.
+
+## The Rex plugin
+
+`tests/rex_plugin.rs` plays the Rex server, so the tests need no Rex.
+To try a change in Rex, start a separate server with its own socket, config, and state, which leaves your own server alone:
+
+```sh
+cargo build
+mkdir -p target/rex
+printf 'rex.plugin{ name = "mdd", command = { "%s/target/debug/mdd", "--rex-plugin" } }\n' "$PWD" > target/rex/init.lua
+rex server run --listen unix:///tmp/mddog-rex.sock --config target/rex/init.lua --state-dir target/rex/state
+```
+
+In a second shell, `rex -S unix:///tmp/mddog-rex.sock new` starts a session on it, and `rex -S unix:///tmp/mddog-rex.sock server stop` stops it.
 
 ## Reference tools
 

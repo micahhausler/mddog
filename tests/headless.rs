@@ -1,9 +1,10 @@
 #![allow(clippy::unwrap_used, reason = "a failed step should fail the test")]
 
+mod pty;
+
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::time::Duration;
 
 use serde_json::Value;
 
@@ -46,7 +47,7 @@ impl Headless {
     }
 
     fn next(&self) -> Value {
-        serde_json::from_str(&self.lines.recv_timeout(Duration::from_secs(20)).expect("no line within 20 s")).unwrap()
+        serde_json::from_str(&self.lines.recv_timeout(pty::LIMIT).expect("no line within 30 s")).unwrap()
     }
 
     fn ask(&mut self, want: &[u32]) {
@@ -179,13 +180,7 @@ fn a_tile_file_lasts_one_page_past_its_last_use() {
         let now = sorted(&h.next());
         let used = files(&[before, now.clone()].concat());
         // The old files go right after the line is out.
-        for _ in 0..100 {
-            if on_disk(&dir) == used {
-                break;
-            }
-            std::thread::sleep(Duration::from_millis(20));
-        }
-        assert_eq!(on_disk(&dir), used, "after edit {i}");
+        pty::until(&format!("the wrong tile files are left after edit {i}"), || on_disk(&dir) == used);
         before = now;
     }
 }
@@ -207,11 +202,13 @@ fn a_tile_whose_file_is_gone_is_drawn_again() {
 
 #[test]
 fn a_file_that_comes_back_is_drawn_again() {
-    let mut h = Headless::start("back", "# one\n", &["40"], |_, _| {});
+    let mut h = Headless::start("back", "# one\n", &["40"], |c, dir| {
+        c.env("MDDOG_TRACE", dir.join("trace.log"));
+    });
     let first = h.next();
     h.draw(&[0]);
     std::fs::remove_file(h.dir.join("doc.md")).unwrap();
-    std::thread::sleep(Duration::from_millis(300));
+    pty::until("mdd did not see that the file is gone", || std::fs::read_to_string(h.dir.join("trace.log")).unwrap().contains("mark unreadable"));
     h.write("# one\n");
     let second = h.next();
     assert_ne!(first["page"], second["page"]);

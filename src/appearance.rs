@@ -35,6 +35,12 @@ impl Shown {
         self.terminal = Some(dark);
     }
 
+    /// Without a report, macOS is asked, and its answer can change at any time.
+    #[cfg(debug_assertions)]
+    pub fn told(&self) -> bool {
+        self.terminal.is_some()
+    }
+
     pub fn set_host(&mut self, dark: bool) {
         self.host = Some(dark);
     }

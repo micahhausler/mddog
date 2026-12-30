@@ -73,6 +73,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn only_the_user_can_read_what_a_run_writes() {
+        use std::os::unix::fs::PermissionsExt;
+        let path = temp_path(GRAPHICS, "-private");
+        write_private(&path, b"x").unwrap();
+        for file in [std::fs::File::open(&path).unwrap(), unnamed().unwrap()] {
+            assert_eq!(file.metadata().unwrap().permissions().mode() & 0o777, 0o600);
+        }
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
     fn matches_only_names_mddog_makes() {
         for name in ["mddog-tiles-12-ab3f", "mddog-12-ab3f-stdin.md", "tty-graphics-protocol-mddog-12-ab3f-q"] {
             assert_eq!(owner(name), Some(12), "{name}");

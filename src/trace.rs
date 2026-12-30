@@ -2,7 +2,13 @@
 //! timing marks to stderr. The pty tests read the trace lines, so their first words are a format.
 use std::path::PathBuf;
 use std::sync::OnceLock;
+use std::sync::atomic::AtomicUsize;
 use std::time::Instant;
+
+/// Bytes read from the terminal, so a test can wait until the viewer took all it typed.
+pub static READ: AtomicUsize = AtomicUsize::new(0);
+/// Bytes written to the terminal, so a test can wait until it has them all.
+pub static WROTE: AtomicUsize = AtomicUsize::new(0);
 
 static START: OnceLock<Instant> = OnceLock::new();
 

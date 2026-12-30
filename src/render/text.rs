@@ -105,3 +105,37 @@ fn shaped(k: FontKey, s: &str) -> (FontKey, Cow<'_, str>) {
 pub fn system_ui(name: &str) -> bool {
     matches!(name, "system-ui" | "-apple-system" | "blinkmacsystemfont" | "ui-sans-serif" | "sans-serif")
 }
+
+/// Made-up widths, so a golden doesn't depend on the machine's fonts.
+#[cfg(test)]
+pub mod fixed {
+    use super::*;
+
+    pub fn ascent_descent(k: FontKey) -> (f32, f32) {
+        (k.px() * 0.9, k.px() * 0.25)
+    }
+
+    pub fn measure(k: FontKey, s: &str) -> f32 {
+        shaped(k, s).1.chars().map(|c| advance(k, c)).sum()
+    }
+
+    pub fn char_x(k: FontKey, s: &str, idx: usize) -> f32 {
+        let before: f32 = s.chars().take(idx).map(|c| advance(k, c)).sum();
+        if bidi::starts_rtl(s) == Some(true) { measure(k, s) - before } else { before }
+    }
+
+    fn advance(k: FontKey, c: char) -> f32 {
+        if bidi::hidden(c) || bidi::is_mark(c) {
+            return 0.0;
+        }
+        let em = match c {
+            _ if cjk(c) || asks_for_emoji(c) => 1.0,
+            _ if k.style & MONO != 0 => 0.6,
+            ' ' | '.' | ',' | ':' | ';' | 'i' | 'j' | 'l' | 't' | 'f' | '(' | ')' => 0.3,
+            'A'..='Z' | 'm' | 'w' => 0.7,
+            _ => 0.5,
+        };
+        let heavy = if k.style & BOLD != 0 || weight_of(k.style) >= 600 { 0.05 } else { 0.0 };
+        k.px() * (em + heavy + f32::from(k.track) / 1000.0)
+    }
+}

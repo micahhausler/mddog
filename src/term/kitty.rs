@@ -22,6 +22,7 @@ impl Medium {
 }
 
 pub const TILE_BYTES: usize = 8 << 20;
+const _: () = assert!(TILE_BYTES >= 1920 * 1080 * 4, "a screen of several tiles comes in a strip at a time");
 /// Ghostty (`graphics_image.zig`) and herdr's libghostty-vt refuse an image taller or wider than this many pixels.
 pub const MAX_IMAGE_SIDE: u32 = 10_000;
 

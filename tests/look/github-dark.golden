@@ -1,0 +1,512 @@
+img 188x33 [1f, 6f, eb, ff]
+img 24x24 [00, 00, 00, 00]
+img 24x24 [44, 93, f8, ff]
+img 24x24 [95, 6d, d9, df]
+img 24x24 [d2, 99, 22, ff]
+img 24x24 [f8, 51, 49, ff]
+img 60x11 [f0, 88, 3e, ff]
+img 75x13 [1f, 6f, eb, ff]
+poly 3 points ff3b3b3b 2.8 fill=false
+poly 3 points fff0f6fc 1.0 fill=true
+rect 00000000 stroke 1.5 fff0f6fc r4.2
+rect ff12261e r0.0
+rect ff151b23 r0.0
+rect ff151b23 r9.0
+rect ff151b23 stroke 1.5 ff3d444d r9.0
+rect ff1e232a r9.0
+rect ff1f6feb r0.0
+rect ff238636 r0.0
+rect ff2d1214 r0.0
+rect ff3b3b3b stroke 1.5 ff626262 r3.0
+rect ff3d444d r0.0
+rect ff4493f8 r0.0
+rect ff757575 stroke 1.5 ff757575 r3.0
+rect ff8957e5 r0.0
+rect ff9e6a03 r0.0
+rect ffda3633 r0.0
+rect fff0f6fc r0.0
+rect fff0f6fc r4.2
+text "    " 20.38px style 4 track 0 f0f6fc
+text "  keeps its spaces and \\$5" 20.38px style 4 track 0 f0f6fc
+text " " 20.38px style 4 track 0 f0f6fc
+text " + " 20.38px style 4 track 0 f0f6fc
+text " = " 20.38px style 4 track 0 f0f6fc
+text " x: " 20.38px style 4 track 0 f0f6fc
+text " {x}\"" 20.38px style 4 track 0 a5d6ff
+text "#{" 20.38px style 4 track 0 f0f6fc
+text "$" 24.00px style 8 track 0 f0f6fc
+text "$$" 20.38px style 4 track 0 f0f6fc
+text "$$" 24.00px style 0 track 0 f0f6fc
+text "$5" 24.00px style 0 track 0 9198a1
+text "$5" 24.00px style 0 track 0 f0f6fc
+text "$5," 24.00px style 0 track 0 f0f6fc
+text "(" 20.38px style 4 track 0 f0f6fc
+text "() -> " 20.38px style 4 track 0 f0f6fc
+text ");" 20.38px style 4 track 0 f0f6fc
+text "*stars*," 24.00px style 0 track 0 f0f6fc
+text "+ new" 20.38px style 4 track 0 aff5b4
+text "+" 24.00px style 0 track 0 f0f6fc
+text "+" 24.00px style 8 track 0 f0f6fc
+text "+" 27.62px style 8 track 0 f0f6fc
+text ", " 20.38px style 4 track 0 f0f6fc
+text "," 24.00px style 0 track 0 f0f6fc
+text "," 24.00px style 4b00 track 0 4493f8 under
+text "," 24.00px style 8 track 0 f0f6fc
+text "- old" 20.38px style 4 track 0 ffdcd7
+text "." 24.00px style 0 track 0 f0f6fc
+text "." 24.00px style 4b00 track 0 4493f8 under
+text ".1" 24.00px style 0 track 0 f0f6fc unsearched
+text "// a comment" 20.38px style 4 track 0 9198a1
+text "/// Doc comment." 20.38px style 4 track 0 9198a1
+text "/re+/" 20.38px style 4 track 0 a5d6ff
+text "0" 19.31px style 8 track 0 f0f6fc
+text "0xff" 20.38px style 4 track 0 79c0ff
+text "1" 16.81px style 8 track 0 f0f6fc
+text "1" 19.19px style 8 track 0 f0f6fc
+text "1" 19.31px style 8 track 0 f0f6fc
+text "1" 20.38px style 4 track 0 79c0ff
+text "1" 27.62px style 8 track 0 f0f6fc
+text "1." 18.00px style 0 track 0 f0f6fc unsearched
+text "1." 24.00px style 0 track 0 f0f6fc unsearched
+text "10" 19.31px style 8 track 0 f0f6fc
+text "11" 19.31px style 8 track 0 f0f6fc
+text "12" 19.31px style 8 track 0 f0f6fc
+text "12" 20.38px style 4 track 0 79c0ff
+text "123" 24.00px style 4b00 track 0 4493f8 under
+text "13" 19.31px style 8 track 0 f0f6fc
+text "14" 19.31px style 8 track 0 f0f6fc
+text "15" 19.31px style 8 track 0 f0f6fc
+text "16" 19.31px style 8 track 0 f0f6fc
+text "17" 19.31px style 8 track 0 f0f6fc
+text "18" 19.31px style 8 track 0 f0f6fc
+text "19" 19.31px style 8 track 0 f0f6fc
+text "2" 16.81px style 8 track 0 f0f6fc
+text "2" 18.00px style 0 track 0 f0f6fc
+text "2" 19.19px style 8 track 0 f0f6fc
+text "2" 19.31px style 8 track 0 f0f6fc
+text "2" 27.62px style 8 track 0 f0f6fc
+text "2." 18.00px style 0 track 0 f0f6fc unsearched
+text "2." 24.00px style 0 track 0 f0f6fc unsearched
+text "20" 19.31px style 8 track 0 f0f6fc
+text "21" 19.31px style 8 track 0 f0f6fc
+text "22" 19.31px style 8 track 0 f0f6fc
+text "23" 19.31px style 8 track 0 f0f6fc
+text "24" 19.31px style 8 track 0 f0f6fc
+text "25" 19.31px style 8 track 0 f0f6fc
+text "26" 19.31px style 8 track 0 f0f6fc
+text "27" 19.31px style 8 track 0 f0f6fc
+text "28" 19.31px style 8 track 0 f0f6fc
+text "29" 19.31px style 8 track 0 f0f6fc
+text "3" 19.31px style 8 track 0 f0f6fc
+text "3" 24.00px style 0 track 0 f0f6fc
+text "30" 19.31px style 8 track 0 f0f6fc
+text "31" 19.31px style 8 track 0 f0f6fc
+text "32" 19.31px style 8 track 0 f0f6fc
+text "4" 19.31px style 8 track 0 f0f6fc
+text "5" 19.31px style 8 track 0 f0f6fc
+text "6" 19.31px style 8 track 0 f0f6fc
+text "6" 24.00px style 8 track 0 f0f6fc
+text "7" 19.31px style 8 track 0 f0f6fc
+text "7." 24.00px style 0 track 0 f0f6fc unsearched
+text "8" 19.31px style 8 track 0 f0f6fc
+text "8." 24.00px style 0 track 0 f0f6fc unsearched
+text "9" 19.31px style 8 track 0 f0f6fc
+text ": [" 20.38px style 4 track 0 f0f6fc
+text ":sym" 20.38px style 4 track 0 a5d6ff
+text ":tada:." 24.00px style 0 track 0 f0f6fc
+text "; " 20.38px style 4 track 0 f0f6fc
+text "<(), " 20.38px style 4 track 0 f0f6fc
+text "<script>alert(\"shown" 24.00px style 0 track 0 f0f6fc
+text "<style>p" 24.00px style 0 track 0 f0f6fc
+text "=" 24.00px style 8 track 0 f0f6fc
+text "=" 27.62px style 8 track 0 f0f6fc
+text "==Marked==" 24.00px style 0 track 0 f0f6fc
+text "> {" 20.38px style 4 track 0 f0f6fc
+text "A" 18.00px style 4b00 track 0 4493f8 under
+text "A" 24.00px style 0 track 0 9198a1
+text "A" 24.00px style 0 track 0 f0f6fc
+text "A" 24.00px style 4b00 track 0 4493f8 under
+text "A" 24.00px style 4b00 track 0 f0f6fc
+text "After" 24.00px style 0 track 0 f0f6fc
+text "An" 24.00px style 0 track 0 f0f6fc
+text "C" 20.38px style 4 track 0 f0f6fc
+text "Caution" 24.00px style 0 track 0 f0f6fc
+text "Caution" 24.00px style 3e80 track 0 f85149
+text "Center" 24.00px style 4b00 track 0 f0f6fc
+text "Centered" 24.00px style 0 track 0 f0f6fc
+text "Centered" 36.00px style 4b00 track 0 f0f6fc
+text "Closed" 24.00px style 1 track 0 f0f6fc
+text "Code" 36.00px style 4b00 track 0 f0f6fc
+text "Ctrl" 20.38px style 4 track 0 f0f6fc
+text "Deep" 24.00px style 0 track 0 f0f6fc
+text "Deepest" 24.00px style 0 track 0 f0f6fc
+text "Done" 24.00px style 0 track 0 f0f6fc
+text "E" 27.62px style a track 0 f0f6fc
+text "Eight" 24.00px style 0 track 0 f0f6fc
+text "English" 24.00px style 4b00 track 0 4493f8 under
+text "Escapes:" 24.00px style 0 track 0 f0f6fc
+text "Everything" 48.00px style 4b00 track 0 f0f6fc
+text "First" 24.00px style 4b00 track 0 4493f8 under
+text "First" 48.00px style 4b00 track 0 f0f6fc
+text "Five" 21.00px style 4b00 track 0 f0f6fc
+text "Folded" 24.00px style 0 track 0 9198a1
+text "Footnotes" 36.00px style 4b00 track 0 4493f8 under
+text "Four" 24.00px style 4b00 track 0 f0f6fc
+text "GitHub." 24.00px style 0 track 0 9198a1
+text "H" 24.00px style 0 track 0 f0f6fc
+text "HTML" 24.00px style 0 track 0 f0f6fc
+text "HTML" 36.00px style 4b00 track 0 f0f6fc
+text "Header" 24.00px style 4b00 track 0 f0f6fc
+text "Heading" 36.00px style 4b00 track 0 f0f6fc
+text "Heading" 48.00px style 4b00 track 0 f0f6fc
+text "Images" 36.00px style 4b00 track 0 f0f6fc
+text "Important" 24.00px style 0 track 0 f0f6fc
+text "Important" 24.00px style 3e80 track 0 ab7df8
+text "Inline" 24.00px style 0 track 0 f0f6fc
+text "Left" 24.00px style 0 track 0 f0f6fc
+text "Left" 24.00px style 4b00 track 0 f0f6fc
+text "Lists" 36.00px style 4b00 track 0 f0f6fc
+text "Look" 24.00px style 0 track 0 f0f6fc
+text "Loose" 24.00px style 0 track 0 f0f6fc
+text "Math" 36.00px style 4b00 track 0 f0f6fc
+text "Nested" 24.00px style 0 track 0 9198a1
+text "Nested" 24.00px style 0 track 0 f0f6fc
+text "Note" 24.00px style 0 track 0 f0f6fc
+text "Note" 24.00px style 3e80 track 0 4493f8
+text "O" 24.00px style 0 track 0 f0f6fc
+text "One" 24.00px style 0 track 0 f0f6fc
+text "Open" 24.00px style 0 track 0 f0f6fc
+text "Open" 24.00px style 1 track 0 f0f6fc
+text "Plain" 24.00px style 0 track 0 f0f6fc
+text "Plain" 24.00px style 4b00 track 0 f0f6fc
+text "Quote" 24.00px style 0 track 0 9198a1
+text "Quotes" 36.00px style 4b00 track 0 f0f6fc
+text "Result" 20.38px style 4 track 0 f0f6fc
+text "Right" 24.00px style 4b00 track 0 f0f6fc
+text "Right" 30.00px style 4b00 track 0 f0f6fc
+text "Seven" 24.00px style 0 track 0 f0f6fc
+text "Shown." 24.00px style 0 track 0 f0f6fc
+text "Six" 20.38px style 4b00 track 0 9198a1
+text "Soft" 24.00px style 0 track 0 f0f6fc
+text "String" 20.38px style 4 track 0 f0f6fc
+text "Tables" 36.00px style 4b00 track 0 f0f6fc
+text "TermDefinition" 24.00px style 4b00 track 0 4493f8 under
+text "Text" 24.00px style 0 track 0 f0f6fc
+text "Text" 24.00px style 4b00 track 0 4493f8 under
+text "The" 18.00px style 4b00 track 0 4493f8 under
+text "Three" 30.00px style 4b00 track 0 f0f6fc
+text "Tip" 24.00px style 0 track 0 f0f6fc
+text "Tip" 24.00px style 3e80 track 0 3fb950
+text "Two" 24.00px style 0 track 0 f0f6fc
+text "Warning" 24.00px style 0 track 0 f0f6fc
+text "Warning" 24.00px style 3e80 track 0 d29922
+text "Web" 24.00px style 0 track 0 4493f8 under
+text "With" 18.00px style 4b00 track 0 4493f8 under
+text "[!TIP]" 24.00px style 0 track 0 9198a1
+text "[!WARNING]" 24.00px style 0 track 0 9198a1
+text "[!tip]-" 24.00px style 0 track 0 9198a1
+text "[1]" 18.00px style 0 track 0 4493f8 under
+text "[2]" 18.00px style 0 track 0 4493f8 under
+text "[one," 24.00px style 0 track 0 f0f6fc
+text "\"" 20.38px style 4 track 0 a5d6ff
+text "\"a " 20.38px style 4 track 0 a5d6ff
+text "\"a" 20.38px style 4 track 0 a5d6ff
+text "\"key\"" 20.38px style 4 track 0 7ee787
+text "\"quote." 24.00px style 0 track 0 f0f6fc
+text "\"s\"" 20.38px style 4 track 0 a5d6ff
+text "\\$" 20.38px style 4 track 0 9198a1
+text "\\$x" 24.00px style 0 track 0 f0f6fc
+text "\\\"" 20.38px style 4 track 0 a5d6ff
+text "\\text{a}$." 24.00px style 0 track 0 f0f6fc
+text "]}" 20.38px style 4 track 0 f0f6fc
+text "a" 18.00px style 4b00 track 0 4493f8 under
+text "a" 24.00px style 0 track 0 9198a1
+text "a" 24.00px style 0 track 0 f0f6fc
+text "a" 24.00px style 2 track 0 9198a1
+text "a" 24.00px style 4b00 track 0 4493f8 under
+text "a" 24.00px style a track 0 f0f6fc
+text "a" 27.62px style a track 0 f0f6fc
+text "a" 36.00px style 4b00 track 0 f0f6fc
+text "a" 48.00px style 4b00 track 0 f0f6fc
+text "a." 24.00px style 0 track 0 f0f6fc unsearched
+text "a_very_long_unbreakable_code_span_that_does_not_wrap_anywhere" 20.38px style 4 track 0 f0f6fc
+text "above," 24.00px style 0 track 0 f0f6fc
+text "after" 24.00px style 0 track 0 f0f6fc
+text "after" 24.00px style 4b00 track 0 4493f8 under
+text "again" 24.00px style 0 track 0 f0f6fc
+text "again" 24.00px style 4b00 track 0 4493f8 under
+text "alert" 36.00px style 4b00 track 0 f0f6fc
+text "alerts" 24.00px style 0 track 0 9198a1
+text "alerts" 36.00px style 4b00 track 0 f0f6fc
+text "aligned" 24.00px style 0 track 0 f0f6fc
+text "alt" 24.00px style 2 track 0 9198a1
+text "an" 24.00px style 0 track 0 f0f6fc
+text "an" 36.00px style 4b00 track 0 f0f6fc
+text "an" 48.00px style 4b00 track 0 f0f6fc
+text "and" 24.00px style 0 track 0 4493f8 under
+text "and" 24.00px style 0 track 0 9198a1
+text "and" 24.00px style 0 track 0 f0f6fc
+text "and" 24.00px style 4b00 track 0 4493f8 under
+text "and" 36.00px style 4b00 track 0 f0f6fc
+text "another_very_long_unbreakable_code_span_that_does_not_wrap" 20.38px style 4 track 0 f0f6fc
+text "are" 24.00px style 0 track 0 9198a1
+text "as" 24.00px style 0 track 0 f0f6fc
+text "at-" 24.00px style 0 track 0 f0f6fc
+text "b" 20.38px style 4 track 0 d2a8ff
+text "b" 24.00px style 0 track 0 f0f6fc
+text "b" 24.00px style a track 0 f0f6fc
+text "b." 24.00px style 0 track 0 f0f6fc unsearched
+text "before" 24.00px style 4b00 track 0 4493f8 under
+text "beside" 24.00px style 0 track 0 9198a1
+text "beside" 24.00px style 0 track 0 f0f6fc
+text "block" 24.00px style 0 track 0 f0f6fc
+text "block." 24.00px style 4b00 track 0 4493f8 under
+text "bold" 20.38px style 4b04 track 0 f0f6fc
+text "bold" 24.00px style 4b00 track 0 4493f8 under
+text "bold" 24.00px style 4b00 track 0 9198a1
+text "bold" 24.00px style 4b00 track 0 f0f6fc
+text "both" 24.00px style 4b02 track 0 f0f6fc
+text "box," 24.00px style 0 track 0 f0f6fc
+text "break" 24.00px style 0 track 0 f0f6fc
+text "c" 24.00px style 0 track 0 f0f6fc
+text "c" 24.00px style a track 0 f0f6fc
+text "c" 27.62px style a track 0 f0f6fc
+text "callout" 24.00px style 0 track 0 9198a1
+text "can" 48.00px style 4b00 track 0 f0f6fc
+text "cell" 24.00px style 0 track 0 f0f6fc
+text "centered" 24.00px style 0 track 0 f0f6fc
+text "code" 20.38px style 4 track 0 4493f8 under
+text "code" 20.38px style 4 track 0 f0f6fc
+text "code" 20.38px style 4b04 track 0 f0f6fc
+text "code" 30.62px style 4b04 track 0 f0f6fc
+text "code," 24.00px style 0 track 0 9198a1
+text "color:" 24.00px style 0 track 0 f0f6fc
+text "compound-" 24.00px style 0 track 0 f0f6fc
+text "d" 24.00px style 0 track 0 f0f6fc
+text "d" 24.00px style a track 0 f0f6fc
+text "d" 27.62px style a track 0 f0f6fc
+text "div" 24.00px style 0 track 0 f0f6fc
+text "done" 24.00px style 0 track 0 f0f6fc
+text "draw" 48.00px style 4b00 track 0 f0f6fc
+text "emoji" 24.00px style 0 track 0 f0f6fc
+text "emphasis" 24.00px style 2 track 0 f0f6fc
+text "empty" 24.00px style 0 track 0 f0f6fc
+text "enough" 24.00px style 0 track 0 f0f6fc
+text "even" 24.00px style 0 track 0 f0f6fc
+text "far" 24.00px style 4b00 track 0 f0f6fc
+text "first" 18.00px style 4b00 track 0 4493f8 under
+text "first" 24.00px style 0 track 0 f0f6fc
+text "first" 24.00px style 4b00 track 0 4493f8 under
+text "flag" 24.00px style 0 track 0 f0f6fc
+text "fn" 20.38px style 4 track 0 ff7b72
+text "folded" 24.00px style 0 track 0 9198a1
+text "for" 24.00px style 4b00 track 0 f0f6fc
+text "hard" 24.00px style 0 track 0 f0f6fc
+text "has" 24.00px style 0 track 0 f0f6fc
+text "heading" 24.00px style 0 track 0 4493f8 under
+text "heading" 30.00px style 4b00 track 0 f0f6fc
+text "heading" 36.00px style 4b00 track 0 f0f6fc
+text "heading" 48.00px style 4b00 track 0 f0f6fc
+text "heading." 24.00px style 0 track 0 f0f6fc
+text "height" 24.00px style 0 track 0 f0f6fc
+text "here," 24.00px style 0 track 0 f0f6fc
+text "html" 24.00px style 0 track 0 f0f6fc
+text "https://example.com/a" 24.00px style 0 track 0 4493f8 under
+text "https://example.com/in" 24.00px style 0 track 0 4493f8 under
+text "https://example.com/x?a=1" 24.00px style 0 track 0 4493f8 under
+text "hyphenated-" 24.00px style 0 track 0 f0f6fc
+text "hyphens" 24.00px style 0 track 0 f0f6fc
+text "i." 24.00px style 0 track 0 f0f6fc unsearched
+text "image." 24.00px style 0 track 0 f0f6fc
+text "in" 24.00px style 0 track 0 9198a1
+text "in" 24.00px style 0 track 0 f0f6fc
+text "in" 24.00px style 4b00 track 0 4493f8 under
+text "in" 36.00px style 4b00 track 0 f0f6fc
+text "in" 48.00px style 4b00 track 0 f0f6fc
+text "indented code" 20.38px style 4 track 0 f0f6fc
+text "ins" 24.00px style 0 track 0 f0f6fc under
+text "inside" 24.00px style 0 track 0 f0f6fc
+text "inside" 24.00px style 4b00 track 0 4493f8 under
+text "is" 24.00px style 0 track 0 f0f6fc
+text "is" 24.00px style 4b00 track 0 4493f8 under
+text "is" 24.00px style 4b00 track 0 f0f6fc
+text "it" 24.00px style 0 track 0 9198a1
+text "it" 24.00px style 0 track 0 f0f6fc
+text "it." 24.00px style 0 track 0 f0f6fc
+text "italic" 24.00px style 2 track 0 f0f6fc
+text "item" 24.00px style 0 track 0 f0f6fc
+text "item" 24.00px style 4b00 track 0 4493f8 under
+text "item" 48.00px style 4b00 track 0 f0f6fc
+text "its" 24.00px style 0 track 0 f0f6fc
+text "its-" 24.00px style 0 track 0 f0f6fc
+text "kept" 24.00px style 0 track 0 f0f6fc
+text "left" 24.00px style 4b00 track 0 4493f8 under
+text "let" 20.38px style 4 track 0 ff7b72
+text "line" 24.00px style 0 track 0 f0f6fc
+text "line," 24.00px style 0 track 0 f0f6fc
+text "lines" 24.00px style 0 track 0 f0f6fc
+text "link" 20.38px style 4 track 0 4493f8 under
+text "link" 24.00px style 0 track 0 4493f8 under
+text "link" 36.00px style 4b00 track 0 4493f8 under
+text "local" 24.00px style 0 track 0 4493f8 under
+text "long" 24.00px style 0 track 0 f0f6fc
+text "long-" 24.00px style 0 track 0 f0f6fc
+text "loose" 24.00px style 0 track 0 f0f6fc
+text "loose" 24.00px style 4b00 track 0 f0f6fc
+text "m" 27.62px style a track 0 f0f6fc
+text "main" 20.38px style 4 track 0 d2a8ff
+text "many" 24.00px style 0 track 0 f0f6fc
+text "missing" 24.00px style 2 track 0 9198a1
+text "more." 24.00px style 0 track 0 f0f6fc
+text "n" 24.00px style a track 0 f0f6fc
+text "named" 18.00px style 4b00 track 0 4493f8 under
+text "named" 24.00px style 4b00 track 0 4493f8 under
+text "need" 24.00px style 0 track 0 f0f6fc
+text "new" 24.00px style 4b00 track 0 4493f8 under
+text "nil" 20.38px style 4 track 0 79c0ff
+text "no language, and a line that is far too long for the page, so it needs to scroll sideways and to have a scroll bar under it, which takes its own room" 20.38px style 4 track 0 f0f6fc
+text "note." 18.00px style 4b00 track 0 4493f8 under
+text "null" 20.38px style 4 track 0 79c0ff
+text "of" 24.00px style 0 track 0 f0f6fc
+text "of" 24.00px style 2 track 0 9198a1
+text "on" 24.00px style 0 track 0 9198a1
+text "on" 24.00px style 0 track 0 f0f6fc
+text "one" 24.00px style 0 track 0 f0f6fc
+text "one" 24.00px style 2 track 0 9198a1
+text "onto" 24.00px style 0 track 0 f0f6fc
+text "open" 24.00px style 0 track 0 f0f6fc
+text "or" 24.00px style 0 track 0 f0f6fc
+text "padding" 24.00px style 0 track 0 f0f6fc
+text "page" 24.00px style 4b00 track 0 f0f6fc
+text "page" 48.00px style 4b00 track 0 f0f6fc
+text "page," 24.00px style 0 track 0 f0f6fc
+text "pair" 24.00px style 0 track 0 f0f6fc
+text "paragraph" 24.00px style 0 track 0 f0f6fc
+text "paragraph" 24.00px style 4b00 track 0 4493f8 under
+text "paragraph." 18.00px style 4b00 track 0 4493f8 under
+text "plain." 24.00px style 4b00 track 0 4493f8 under
+text "println!" 20.38px style 4 track 0 d2a8ff
+text "puts" 20.38px style 4 track 0 d2a8ff
+text "q" 27.62px style a track 0 f0f6fc
+text "quote" 24.00px style 0 track 0 f0f6fc
+text "quote" 48.00px style 4b00 track 0 f0f6fc
+text "quoted" 24.00px style 0 track 0 9198a1
+text "quotes" 24.00px style 0 track 0 9198a1
+text "red" 24.00px style 0 track 0 f0f6fc
+text "right" 24.00px style 0 track 0 f0f6fc
+text "right-" 24.00px style 4b00 track 0 4493f8 under
+text "ruby," 24.00px style 0 track 0 f0f6fc
+text "rule" 24.00px style 0 track 0 f0f6fc
+text "rule" 24.00px style 4b00 track 0 4493f8 under
+text "rule." 24.00px style 4b00 track 0 4493f8 under
+text "second" 18.00px style 4b00 track 0 4493f8 under
+text "second" 24.00px style 0 track 0 f0f6fc
+text "short" 24.00px style 0 track 0 f0f6fc
+text "shortcode" 24.00px style 0 track 0 f0f6fc
+text "shows" 24.00px style 0 track 0 f0f6fc
+text "shows." 24.00px style 0 track 0 f0f6fc
+text "side" 24.00px style 0 track 0 f0f6fc
+text "single" 24.00px style 0 track 0 f0f6fc strike
+text "so" 24.00px style 0 track 0 f0f6fc
+text "spaces" 24.00px style 0 track 0 f0f6fc
+text "string" 20.38px style 4 track 0 a5d6ff
+text "struck" 24.00px style 0 track 0 f0f6fc strike
+text "summary" 24.00px style 1 track 0 f0f6fc
+text "summary" 24.00px style 4b01 track 0 f0f6fc
+text "table" 24.00px style 4b00 track 0 f0f6fc
+text "tags" 24.00px style 4b00 track 0 f0f6fc
+text "takes" 24.00px style 0 track 0 f0f6fc
+text "tasks" 24.00px style 0 track 0 f0f6fc
+text "text" 24.00px style 0 track 0 f0f6fc
+text "text" 24.00px style 2 track 0 9198a1
+text "text." 24.00px style 0 track 0 9198a1
+text "text." 24.00px style 0 track 0 f0f6fc
+text "text." 24.00px style 4b00 track 0 4493f8 under
+text "text\")</script>" 24.00px style 0 track 0 f0f6fc
+text "that" 24.00px style 0 track 0 f0f6fc
+text "that" 24.00px style 4b00 track 0 4493f8 under
+text "that" 24.00px style 4b00 track 0 f0f6fc
+text "that-" 24.00px style 0 track 0 f0f6fc
+text "the" 24.00px style 0 track 0 f0f6fc
+text "the" 24.00px style 4b00 track 0 f0f6fc
+text "the" 48.00px style 4b00 track 0 f0f6fc
+text "then" 24.00px style 0 track 0 f0f6fc
+text "third" 24.00px style 0 track 0 f0f6fc
+text "third_very_long_unbreakable_code_span" 20.38px style 4 track 0 f0f6fc
+text "this" 24.00px style 0 track 0 f0f6fc
+text "three" 24.00px style 0 track 0 f0f6fc
+text "title" 24.00px style 0 track 0 9198a1
+text "title" 24.00px style 4b00 track 0 f0f6fc
+text "to" 24.00px style 0 track 0 f0f6fc
+text "to-" 24.00px style 4b00 track 0 4493f8 under
+text "too" 24.00px style 4b00 track 0 f0f6fc
+text "too." 24.00px style 0 track 0 f0f6fc
+text "top" 24.00px style 0 track 0 4493f8 under
+text "true" 20.38px style 4 track 0 79c0ff
+text "two" 24.00px style 0 track 0 f0f6fc
+text "two]" 24.00px style 0 track 0 f0f6fc
+text "u32" 20.38px style 4 track 0 f0f6fc
+text "unclosed" 24.00px style 0 track 0 f0f6fc
+text "under" 24.00px style 0 track 0 f0f6fc
+text "unmatched" 24.00px style 0 track 0 f0f6fc
+text "upper" 24.00px style 0 track 0 4493f8 under
+text "wide" 24.00px style 4b00 track 0 f0f6fc
+text "with" 24.00px style 0 track 0 9198a1
+text "with" 24.00px style 0 track 0 f0f6fc
+text "with" 24.00px style 4b00 track 0 4493f8 under
+text "with" 36.00px style 4b02 track 0 f0f6fc
+text "word-" 24.00px style 0 track 0 f0f6fc
+text "words" 24.00px style 0 track 0 f0f6fc
+text "wrap" 24.00px style 0 track 0 f0f6fc
+text "wraps-" 24.00px style 0 track 0 f0f6fc
+text "www.example.org" 24.00px style 0 track 0 4493f8 under
+text "x" 20.38px style 4 track 0 f0f6fc
+text "x" 24.00px style 0 track 0 f0f6fc
+text "x" 24.00px style a track 0 f0f6fc
+text "x" 27.62px style a track 0 f0f6fc
+text "y" 24.00px style a track 0 f0f6fc
+text "y" 27.62px style a track 0 f0f6fc
+text "{" 20.38px style 4 track 0 f0f6fc
+text "{" 24.00px style 0 track 0 f0f6fc
+text "|" 24.00px style 0 track 0 f0f6fc
+text "}" 20.38px style 4 track 0 f0f6fc
+text "}</style>" 24.00px style 0 track 0 f0f6fc
+text "©" 24.00px style 0 track 0 f0f6fc
+text "בעברית" 24.00px style 4b00 track 0 4493f8 under
+text "וגם" 24.00px style 4b00 track 0 4493f8 under
+text "טקסט" 24.00px style 4b00 track 0 4493f8 under
+text "ממוספר" 24.00px style 4b00 track 0 4493f8 under
+text "מספרים." 24.00px style 4b00 track 0 4493f8 under
+text "עברית" 36.00px style 4b00 track 0 4493f8 under
+text "פריט" 24.00px style 4b00 track 0 4493f8 under
+text "ציטוט" 24.00px style 4b00 track 0 4493f8 under
+text "ראשון" 24.00px style 4b00 track 0 4493f8 under
+text "ראשונה" 36.00px style 4b00 track 0 4493f8 under
+text "שני" 24.00px style 4b00 track 0 4493f8 under
+text "→." 24.00px style 0 track 0 f0f6fc
+text "↩" 18.00px style 0 track 0 4493f8 under
+text "∫" 44.19px style 8 track 0 f0f6fc
+text "か" 12.00px style 0 track 0 f0f6fc unsearched
+text "の" 24.00px style 4b00 track 0 4493f8 under
+text "ん" 12.00px style 0 track 0 f0f6fc unsearched
+text "キ" 24.00px style 4b00 track 0 4493f8 under
+text "ス" 24.00px style 4b00 track 0 4493f8 under
+text "テ" 24.00px style 4b00 track 0 4493f8 under
+text "ト" 24.00px style 4b00 track 0 4493f8 under
+text "中" 24.00px style 4b00 track 0 4493f8 under
+text "体" 24.00px style 4b00 track 0 4493f8 under
+text "和" 24.00px style 4b00 track 0 4493f8 under
+text "排" 24.00px style 4b00 track 0 4493f8 under
+text "文" 24.00px style 4b00 track 0 4493f8 under
+text "日" 24.00px style 4b00 track 0 4493f8 under
+text "本" 24.00px style 4b00 track 0 4493f8 under
+text "段" 24.00px style 4b00 track 0 4493f8 under
+text "混" 24.00px style 4b00 track 0 4493f8 under
+text "漢" 24.00px style 0 track 0 f0f6fc
+text "粗" 24.00px style 4b00 track 0 4493f8 under
+text "落" 24.00px style 4b00 track 0 4493f8 under
+text "語" 24.00px style 4b00 track 0 4493f8 under
+text "，" 24.00px style 4b00 track 0 4493f8 under
+text "🇫🇷" 24.00px style 0 track 0 f0f6fc
+text "👩\u{200d}👩\u{200d}👧," 24.00px style 0 track 0 f0f6fc
+text "😀" 24.00px style 0 track 0 f0f6fc

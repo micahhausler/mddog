@@ -8,6 +8,11 @@ const COPY: &str = "Cmd-c";
 #[cfg(not(target_os = "macos"))]
 const COPY: &str = "Super-c";
 
+pub fn delete_word(text: &mut String) {
+    let keep = text.trim_end().char_indices().rfind(|(_, c)| c.is_whitespace()).map_or(0, |(i, c)| i + c.len_utf8());
+    text.truncate(keep);
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cmd {
     LineDown,

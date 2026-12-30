@@ -324,6 +324,7 @@ mod tests {
         let f = dir.join("t.css");
         std::fs::write(&f, ":root{--mddog-base:github-dark;--mddog-heading-colors:#111 #222 #333 #444 #555 #666}").unwrap();
         let t = crate::theme::file(&f).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(super::Theme::new(&t).heading_colors, [0x111111, 0x222222, 0x333333, 0x444444, 0x555555, 0x666666]);
     }
 }

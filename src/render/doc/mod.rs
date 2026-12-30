@@ -1,6 +1,7 @@
 //! Markdown to a block tree. Inline content is flat runs with style flags.
-use pulldown_cmark::{BlockQuoteKind, CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
+use pulldown_cmark::{BlockQuoteKind, CodeBlockKind, CowStr, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 use std::collections::HashMap;
+use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
 
 use crate::render::scheme;
 
@@ -586,6 +587,11 @@ impl Builder {
             "object" | "embed" | "template" => {
                 self.skip = Some(name.to_string());
             }
+            "details" | "div" | "p" | "center" | "section" | "article" | "header" | "footer" | "main" | "nav" | "figure" | "figcaption" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
+                if self.stack.len() > 2 * DEEPEST =>
+            {
+                self.flush();
+            }
             "details" => {
                 self.flush();
                 self.details_n += 1;
@@ -1154,15 +1160,43 @@ pub fn plain(v: &[Inline]) -> String {
 
 /// GitHub-style heading slug.
 pub fn slug(s: &str) -> String {
-    let mut o = String::new();
-    for c in s.to_lowercase().chars() {
-        if c.is_alphanumeric() || c == '-' || c == '_' {
-            o.push(c);
-        } else if c == ' ' {
-            o.push('-');
+    // What Ruby's `\p{Word}` matches: `char::is_alphanumeric` leaves out marks and takes in superscripts.
+    let word = |c: char| {
+        matches!(c.general_category_group(), GeneralCategoryGroup::Letter | GeneralCategoryGroup::Mark)
+            || matches!(c.general_category(), GeneralCategory::DecimalNumber | GeneralCategory::ConnectorPunctuation)
+    };
+    s.to_lowercase().chars().filter(|&c| word(c) || c == '-' || c == ' ').map(|c| if c == ' ' { '-' } else { c }).collect()
+}
+
+/// The deepest level of quotes and lists, and half of what HTML may add. Layout calls itself for each level.
+const DEEPEST: usize = 100;
+
+fn too_deep(depth: &mut usize, ev: &Event) -> bool {
+    match ev {
+        Event::Start(Tag::BlockQuote(_) | Tag::List(_) | Tag::Item) => {
+            *depth += 1;
+            *depth > DEEPEST
         }
+        Event::End(TagEnd::BlockQuote(_) | TagEnd::List(_) | TagEnd::Item) => {
+            *depth -= 1;
+            *depth >= DEEPEST
+        }
+        _ => false,
     }
-    o
+}
+
+/// Puts back the `\$` that `protect_math` held, except in text, where `finish_inlines` still has to split off the math.
+fn released(ev: Event) -> Event {
+    fn put<'a>(s: CowStr<'a>, dollar: &str) -> CowStr<'a> {
+        if s.contains(dollars::HELD_DOLLAR) { s.replace(dollars::HELD_DOLLAR, dollar).into() } else { s }
+    }
+    match ev {
+        Event::Start(Tag::Link { link_type, dest_url, title, id }) => Event::Start(Tag::Link { link_type, dest_url: put(dest_url, "$"), title: put(title, "$"), id }),
+        Event::Start(Tag::Image { link_type, dest_url, title, id }) => Event::Start(Tag::Image { link_type, dest_url: put(dest_url, "$"), title: put(title, "$"), id }),
+        Event::Html(h) => Event::Html(put(h, "\\$")),
+        Event::InlineHtml(h) => Event::InlineHtml(put(h, "\\$")),
+        ev => ev,
+    }
 }
 
 /// Parses `src` with GitHub's callouts.
@@ -1226,8 +1260,12 @@ pub fn parse_for(src: &str, callouts: Callouts, dark: bool) -> Doc {
     // The frame index of an alert whose first child has not started yet, and the offset past its marker.
     let mut alert: Option<(usize, usize)> = None;
     let (front, at) = front_matter(src, o);
-    let rest = Parser::new_ext(&src[at..], o).into_offset_iter().map(|(ev, r)| (ev, r.start + at..r.end + at));
+    let rest = Parser::new_ext(&src[at..], o).into_offset_iter().map(|(ev, r)| (released(ev), r.start + at..r.end + at));
+    let mut depth = 0;
     for (ev, range) in front.into_iter().chain(rest) {
+        if too_deep(&mut depth, &ev) {
+            continue;
+        }
         let top = b.stack.len() == 1 && b.code.is_none() && b.table.is_none() && starts_block(&ev);
         let last = line(range.end.saturating_sub(1).max(range.start));
         let next = top.then(|| (line(range.start), last));
@@ -1700,16 +1738,16 @@ impl Builder {
                     if *l == 0 {
                         *l = b.at;
                     }
-                    t.push_str(&s);
+                    t.push_str(&s.replace(dollars::HELD_DOLLAR, "\\$"));
                 } else if let Some((_, alt, _)) = &mut b.in_image {
-                    alt.push_str(&s);
+                    alt.push_str(&s.replace(dollars::HELD_DOLLAR, "$"));
                 } else {
                     b.text(&s);
                 }
             }
             Event::Code(s) => {
                 if let Some((_, alt, _)) = &mut b.in_image {
-                    alt.push_str(&s);
+                    alt.push_str(&s.replace(dollars::HELD_DOLLAR, "\\$"));
                 } else {
                     let mut st = b.sty();
                     st.code = true;
@@ -1775,6 +1813,15 @@ pub fn front_matter_rows(yaml: &str) -> Vec<(u32, String, String)> {
 #[cfg(test)]
 mod tests {
     use super::{Block, Callouts, parse, parse_with, walk_shown};
+
+    /// The pairs are what github.com gives.
+    #[test]
+    fn slugs_are_github_s() {
+        for (heading, id) in [("Hello, World!", "hello-world"), ("a_b-c  d", "a_b-c--d"), ("हिन्दी", "हिन्दी"), ("เมื่อ", "เมื่อ"), ("x²", "x"), ("a‿b", "a‿b"), ("Café 2.0", "café-20"), ("😀 ok", "-ok")]
+        {
+            assert_eq!(super::slug(heading), id, "{heading}");
+        }
+    }
 
     /// Each shown block's kind and line, parents first. A list gives its items' lines, and a table its rows'.
     fn lines(src: &str) -> Vec<(&'static str, Vec<u32>)> {

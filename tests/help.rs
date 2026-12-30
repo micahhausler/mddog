@@ -1,233 +1,21 @@
 #![allow(clippy::unwrap_used, reason = "a failed step should fail the test")]
 
-use std::io::{Read, Write};
-use std::os::fd::{FromRawFd, OwnedFd};
-use std::os::unix::process::CommandExt;
+mod pty;
+
+use pty::*;
+use std::io::Write;
 use std::process::{Command, Stdio};
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
-
-/// The terminal's answer to the viewer's probe, for a cell `(width, height)` device pixels big. It answers all three
-/// graphics queries: with one missing, the probe waits out its grace for it, and a resize sent in that wait comes
-/// before the viewer reads its first size.
-fn probe_reply(cell: (u16, u16)) -> Vec<u8> {
-    [b"\x1b]11;rgb:0a0a/0a0a/0f0f\x1b\\".as_slice(), &silent_probe_reply(cell)].concat()
-}
-
-fn silent_probe_reply((w, h): (u16, u16)) -> Vec<u8> {
-    format!("\x1b[6;{h};{w}t\x1bP>|libghostty\x1b\\\x1b[?2026;2$y\x1b_Gi=4001;OK\x1b\\\x1b_Gi=4002;EINVAL\x1b\\\x1b_Gi=4003;EINVAL\x1b\\\x1b[?62;22c").into_bytes()
-}
-
-/// A new Rex pane's answer: a dark scheme report and no background.
-fn rex_probe_reply(cell: (u16, u16)) -> Vec<u8> {
-    [b"\x1b[?997;1n".as_slice(), &silent_probe_reply(cell)].concat()
-}
-
-/// How long a test waits on the viewer before it fails. Waits end as soon as their condition holds, so a passing run
-/// never waits this long. It is long because a loaded machine (a parallel build, other test binaries) can make a step
-/// that takes 50 ms take seconds.
-const LIMIT: Duration = Duration::from_secs(30);
-
-fn find(hay: &[u8], needle: &[u8]) -> Option<usize> {
-    hay.windows(needle.len()).position(|w| w == needle)
-}
-
-fn wait_for(out: &Mutex<Vec<u8>>, from: usize, needle: &[u8]) -> usize {
-    let end = Instant::now() + LIMIT;
-    loop {
-        if let Some(i) = find(&out.lock().unwrap()[from..], needle) {
-            return from + i;
-        }
-        assert!(Instant::now() < end, "no {:?} in the output", String::from_utf8_lossy(needle));
-        std::thread::sleep(Duration::from_millis(20));
-    }
-}
-
-struct Viewer {
-    child: std::process::Child,
-    tty: std::fs::File,
-    out: Arc<Mutex<Vec<u8>>>,
-}
-
-const GFM: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures/gfm.md");
-
-/// A cache root for the app under test, so tests never write to the real one.
-fn test_cache() -> std::path::PathBuf {
-    std::env::temp_dir().join("mddog-test-cache")
-}
-
-fn open(file: &str, cols: u16, env: &[(&str, &str)]) -> Viewer {
-    launch(file, cols, env, false)
-}
-
-fn launch(file: &str, cols: u16, env: &[(&str, &str)], job: bool) -> Viewer {
-    start(&[file], None, cols, env, job)
-}
-
-fn start(args: &[&str], dir: Option<&std::path::Path>, cols: u16, env: &[(&str, &str)], job: bool) -> Viewer {
-    start_exe(env!("CARGO_BIN_EXE_mdd").as_ref(), args, dir, cols, (18, 38), env, job)
-}
-
-fn start_exe(exe: &std::path::Path, args: &[&str], dir: Option<&std::path::Path>, cols: u16, cell: (u16, u16), env: &[(&str, &str)], job: bool) -> Viewer {
-    start_replying(exe, args, dir, cols, cell, probe_reply(cell), env, job)
-}
-
-#[expect(clippy::too_many_arguments, reason = "a test helper; each caller sets a different mix")]
-fn start_replying(exe: &std::path::Path, args: &[&str], dir: Option<&std::path::Path>, cols: u16, cell: (u16, u16), reply: Vec<u8>, env: &[(&str, &str)], job: bool) -> Viewer {
-    let size = libc::winsize { ws_row: 40, ws_col: cols, ws_xpixel: cols * cell.0, ws_ypixel: 40 * cell.1 };
-    start_sized(exe, args, dir, size, reply, env, job)
-}
-
-/// Serializes `openpty` calls: macOS `openpty` uses `ptsname`'s process-global static buffer and is not thread-safe.
-static OPENPTY: Mutex<()> = Mutex::new(());
-
-fn start_sized(exe: &std::path::Path, args: &[&str], dir: Option<&std::path::Path>, mut size: libc::winsize, reply: Vec<u8>, env: &[(&str, &str)], job: bool) -> Viewer {
-    let (mut master, mut slave) = (0, 0);
-    {
-        let _guard = OPENPTY.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        // SAFETY: each pointer is a valid out-pointer or null, which openpty allows for the name and termios.
-        let mut open = || unsafe { libc::openpty(&mut master, &mut slave, std::ptr::null_mut(), std::ptr::null_mut(), &raw mut size) } == 0;
-        // macOS sometimes gives ENXIO, and a second try works.
-        assert!(open() || open(), "{}", std::io::Error::last_os_error());
-    }
-    // SAFETY: openpty returned a new fd that nothing else owns.
-    let slave = unsafe { OwnedFd::from_raw_fd(slave) };
-    let mut cmd = Command::new(exe);
-    if let Some(d) = dir {
-        cmd.current_dir(d);
-    }
-    cmd.args(args)
-        .env("TERM_PROGRAM", "herdr")
-        // The terminal running the tests may be one the viewer refuses.
-        .env_remove("TMUX")
-        .env_remove("ZELLIJ")
-        .env("MDDOG_CACHE_DIR", test_cache())
-        .env_remove("OSC7577_TOKEN")
-        // Over SSH, `open_links = "auto"` leaves links to the terminal, so a test run over SSH sees what a local one does.
-        .env_remove("SSH_CONNECTION")
-        .env_remove("SSH_CLIENT")
-        .env_remove("SSH_TTY")
-        .env_remove("HC_TERMINAL_ID")
-        // iTerm2 sets it, and behind an unknown XTVERSION answer it names the terminal that opens links.
-        .env_remove("LC_TERMINAL")
-        .env_remove("VISUAL")
-        .env_remove("MDDOG_SCALE")
-        .env_remove("MDDOG_DISPLAY_SCALE")
-        .envs(env.iter().copied())
-        .stdin(Stdio::from(slave.try_clone().unwrap()))
-        .stdout(Stdio::from(slave.try_clone().unwrap()))
-        .stderr(Stdio::from(slave));
-    // SAFETY: the hook makes only async-signal-safe calls, and run_as_job runs in the forked child as it requires.
-    unsafe {
-        cmd.pre_exec(move || {
-            libc::setsid();
-            libc::ioctl(0, libc::TIOCSCTTY as _, 0);
-            if job {
-                run_as_job();
-            }
-            Ok(())
-        });
-    }
-    let child = cmd.spawn().unwrap();
-    // SAFETY: openpty returned a new fd that nothing else owns.
-    let tty = unsafe { std::fs::File::from_raw_fd(master) };
-    let out = Arc::new(Mutex::new(Vec::new()));
-    let (reader, mut writer, seen) = (tty.try_clone().unwrap(), tty.try_clone().unwrap(), out.clone());
-    std::thread::spawn(move || {
-        // The read fails once the viewer and everything it started have closed the terminal.
-        let mut reader = reader;
-        let mut buf = vec![0; 1 << 16];
-        let mut answered = false;
-        while let Ok(n @ 1..) = reader.read(&mut buf) {
-            let mut all = seen.lock().unwrap();
-            all.extend_from_slice(&buf[..n]);
-            if !answered && find(&all, b"\x1b[c").is_some() {
-                answered = true;
-                writer.write_all(&reply).unwrap();
-            }
-        }
-    });
-
-    Viewer { child, tty, out }
-}
-
-fn resize(tty: &std::fs::File, size: libc::winsize) {
-    use std::os::fd::AsRawFd;
-    // SAFETY: TIOCSWINSZ reads one winsize through the pointer, and tty is open.
-    assert_eq!(unsafe { libc::ioctl(tty.as_raw_fd(), libc::TIOCSWINSZ, &size) }, 0);
-}
-
-fn signal(pid: i32, sig: i32) {
-    // SAFETY: kill takes plain integers and touches no memory.
-    unsafe { libc::kill(pid, sig) };
-}
-
-/// Acts as a small job-control shell. The kernel drops SIGTSTP for an orphaned
-/// process group, and a session leader's group is one, so the viewer runs in
-/// its own foreground group under this process, as it does under a real shell.
-/// This process copies the viewer's stops and exit status, so the test can
-/// `waitpid` it as if it were the viewer.
-///
-/// # Safety
-///
-/// Call only from a `pre_exec` hook, in the forked child before exec. It forks again and
-/// never returns in the parent.
-unsafe fn run_as_job() {
-    // SAFETY: only async-signal-safe libc calls on plain integers and local out-pointers; the caller is a forked child.
-    unsafe {
-        let pid = libc::fork();
-        if pid == 0 {
-            libc::setpgid(0, 0);
-            let mut ttou: libc::sigset_t = std::mem::zeroed();
-            libc::sigemptyset(&mut ttou);
-            libc::sigaddset(&mut ttou, libc::SIGTTOU);
-            libc::sigprocmask(libc::SIG_BLOCK, &ttou, std::ptr::null_mut());
-            libc::tcsetpgrp(0, libc::getpid());
-            libc::sigprocmask(libc::SIG_UNBLOCK, &ttou, std::ptr::null_mut());
-            return;
-        }
-        // Closes spawn's exec-error pipe, or spawn waits for this process to exit.
-        for fd in 3..1024 {
-            libc::close(fd);
-        }
-        let mut st = 0;
-        loop {
-            if libc::waitpid(pid, &mut st, libc::WUNTRACED) < 0 {
-                continue;
-            }
-            if libc::WIFSTOPPED(st) {
-                libc::kill(libc::getpid(), libc::SIGSTOP);
-                libc::kill(pid, libc::SIGCONT);
-            } else if libc::WIFEXITED(st) {
-                libc::_exit(libc::WEXITSTATUS(st));
-            } else {
-                libc::_exit(128 + libc::WTERMSIG(st));
-            }
-        }
-    }
-}
-
-fn exits_within(child: &mut std::process::Child, limit: Duration) -> Option<bool> {
-    let end = Instant::now() + limit;
-    loop {
-        if let Some(s) = child.try_wait().unwrap() {
-            return Some(s.success());
-        }
-        if Instant::now() > end {
-            return None;
-        }
-        std::thread::sleep(Duration::from_millis(50));
-    }
-}
+use std::sync::Mutex;
+use std::time::Duration;
 
 #[test]
 fn tmux_zellij_warp_and_otty_are_refused_before_any_escape() {
     for (env, why) in [(("TMUX", "/tmp/tmux-1/default,1,0"), "tmux"), (("ZELLIJ", "0"), "zellij"), (("TERM_PROGRAM", "WarpTerminal"), "Warp"), (("TERM_PROGRAM", "otty"), "Otty")] {
         let Viewer { mut child, out, .. } = open(GFM, 80, &[env]);
         wait_for(&out, 0, why.as_bytes());
-        let exit = exits_within(&mut child, LIMIT);
+        let exit = exits(&mut child);
         let _ = child.kill();
-        assert_eq!(exit, Some(false), "{why} wasn't refused");
+        assert!(!exit, "{why} wasn't refused");
         // tmux takes the probe's graphics query as the pane title, so nothing may go out before the refusal.
         assert!(find(&out.lock().unwrap(), b"\x1b").is_none(), "{why} got an escape sequence");
     }
@@ -238,76 +26,88 @@ fn otty_found_by_its_version_is_refused() {
     let reply = b"\x1b[6;38;18t\x1bP>|otty(1.6.5)\x1b\\\x1b_Gi=4001;OK\x1b\\\x1b_Gi=4002;OK\x1b\\\x1b_Gi=4003;OK\x1b\\\x1b[?62;4;22c".to_vec();
     let Viewer { mut child, out, .. } = start_replying(env!("CARGO_BIN_EXE_mdd").as_ref(), &[GFM], None, 80, (18, 38), reply, &[], false);
     wait_for(&out, 0, b"Otty doesn't support image cropping");
-    let exit = exits_within(&mut child, LIMIT);
+    let exit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(exit, Some(false), "Otty wasn't refused");
+    assert!(!exit, "Otty wasn't refused");
 }
 
-/// A `PATH` that finds a fake `tmux` running `script` first.
-fn fake_tmux(name: &str, script: &str) -> String {
+/// A folder with a fake `tmux`, and the `PATH` that finds it.
+struct Tmux {
+    dir: std::path::PathBuf,
+    path: String,
+}
+
+impl Drop for Tmux {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+fn fake_tmux(name: &str, script: &str) -> Tmux {
     use std::os::unix::fs::PermissionsExt;
     let dir = scratch(name);
     let tmux = dir.join("tmux");
     std::fs::write(&tmux, format!("#!/bin/sh\n{script}\n")).unwrap();
     std::fs::set_permissions(&tmux, std::fs::Permissions::from_mode(0o755)).unwrap();
-    format!("{}:{}", dir.display(), std::env::var("PATH").unwrap_or_default())
+    let path = format!("{}:{}", dir.display(), std::env::var("PATH").unwrap_or_default());
+    Tmux { dir, path }
 }
 
 #[test]
 fn tmux_that_never_answers_is_refused() {
-    let path = fake_tmux("tmux-stuck", "exec sleep 30");
-    let Viewer { mut child, out, .. } = open(GFM, 80, &[("TMUX", "/tmp/tmux-1/default,1,0"), ("PATH", &path)]);
+    let tmux = fake_tmux("tmux-stuck", "exec sleep 30");
+    let Viewer { mut child, out, .. } = open(GFM, 80, &[("TMUX", "/tmp/tmux-1/default,1,0"), ("PATH", &tmux.path)]);
     wait_for(&out, 0, b"tmux");
-    let exit = exits_within(&mut child, LIMIT);
+    let exit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(exit, Some(false), "a stuck tmux wasn't refused");
+    assert!(!exit, "a stuck tmux wasn't refused");
     assert!(find(&out.lock().unwrap(), b"\x1b").is_none(), "a stuck tmux got an escape sequence");
 }
 
 #[test]
 fn tmux_without_images_says_how_to_get_one_with_images() {
-    let path = fake_tmux("tmux-3.8", "echo \" $(date +%s) 256,clipboard,kittygraphics,sync\"");
-    let Viewer { mut child, out, .. } = open(GFM, 80, &[("TMUX", "/tmp/tmux-1/default,1,0"), ("PATH", &path)]);
+    let tmux = fake_tmux("tmux-3.8", "echo \" $(date +%s) 256,clipboard,kittygraphics,sync\"");
+    let Viewer { mut child, out, .. } = open(GFM, 80, &[("TMUX", "/tmp/tmux-1/default,1,0"), ("PATH", &tmux.path)]);
     wait_for(&out, 0, b"brew install --HEAD tmux");
     wait_for(&out, 0, b"--enable-images");
-    let exit = exits_within(&mut child, LIMIT);
+    let exit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(exit, Some(false), "a tmux without images wasn't refused");
+    assert!(!exit, "a tmux without images wasn't refused");
 }
 
 #[test]
 fn tmux_that_learns_the_terminal_late_runs() {
     let script = "dir=$(dirname \"$0\")\nif [ -e \"$dir/asked\" ]; then echo \"1 $(date +%s) 256,kittygraphics\"; else touch \"$dir/asked\"; echo \"1 $(date +%s) 256\"; fi";
-    let path = fake_tmux("tmux-late", script);
-    let Viewer { mut child, mut tty, out } = open(GFM, 80, &[("TMUX", "/tmp/tmux-1/default,1,0"), ("PATH", &path)]);
+    let tmux = fake_tmux("tmux-late", script);
+    let Viewer { mut child, mut tty, out } = open(GFM, 80, &[("TMUX", "/tmp/tmux-1/default,1,0"), ("PATH", &tmux.path)]);
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
 fn tmux_that_fails_once_while_learning_runs() {
     let script = "dir=$(dirname \"$0\")\nn=$(cat \"$dir/n\" 2>/dev/null || echo 0)\necho $((n + 1)) > \"$dir/n\"\ncase $n in 0) echo \"1 $(date +%s) 256\" ;; 1) exit 1 ;; *) echo \"1 $(date +%s) 256,kittygraphics\" ;; esac";
-    let path = fake_tmux("tmux-flaky", script);
-    let Viewer { mut child, mut tty, out } = open(GFM, 80, &[("TMUX", "/tmp/tmux-1/default,1,0"), ("PATH", &path)]);
+    let tmux = fake_tmux("tmux-flaky", script);
+    let Viewer { mut child, mut tty, out } = open(GFM, 80, &[("TMUX", "/tmp/tmux-1/default,1,0"), ("PATH", &tmux.path)]);
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
 fn tmux_that_passes_images_runs() {
-    let path = fake_tmux("tmux", "echo \"1 $(date +%s) 256,clipboard,kittygraphics,sync\"");
-    let Viewer { mut child, mut tty, out } = open(GFM, 80, &[("TMUX", "/tmp/tmux-1/default,1,0"), ("PATH", &path)]);
+    let tmux = fake_tmux("tmux", "echo \"1 $(date +%s) 256,clipboard,kittygraphics,sync\"");
+    let Viewer { mut child, mut tty, out } = open(GFM, 80, &[("TMUX", "/tmp/tmux-1/default,1,0"), ("PATH", &tmux.path)]);
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -316,9 +116,9 @@ fn piped_markdown_opens() {
     let Viewer { mut child, mut tty, out } = start_exe("/bin/sh".as_ref(), &["-c", shell], None, 80, (18, 38), &[("MDD", env!("CARGO_BIN_EXE_mdd"))], false);
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -328,29 +128,29 @@ fn typed_markdown_opens_after_ctrl_d() {
     tty.write_all(b"# Typed\n\x04").unwrap();
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
 fn ctrl_c_in_the_editor_keeps_the_viewer() {
-    let Viewer { mut child, mut tty, out } = open(GFM, 80, &[("EDITOR", "sleep 2;:")]);
+    let Viewer { mut child, mut tty, out } = open(GFM, 80, &[("EDITOR", "echo editing; sleep 2;:")]);
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"e").unwrap();
     let left = wait_for(&out, 0, b"\x1b[?1049l");
-    std::thread::sleep(Duration::from_millis(300));
+    wait_for(&out, left, b"editing");
     tty.write_all(b"\x03").unwrap();
     let back = wait_for(&out, left, b"\x1b[?1049h");
     wait_for(&out, back, b"Editor");
     // Checked before writing again: a viewer that quit has closed the pty, so the write would fail
     // with EIO and hide why.
-    assert!(exits_within(&mut child, Duration::from_millis(1500)).is_none(), "Ctrl-C in the editor quit the viewer");
+    assert!(keeps_running(&mut child), "Ctrl-C in the editor quit the viewer");
     wait_for(&out, back, b"a=p,");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -364,7 +164,7 @@ fn visual_wins_over_editor() {
     tty.write_all(b"e").unwrap();
     wait_for(&out, 0, b"Reloaded");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let text = std::fs::read_to_string(&file).unwrap();
     let _ = std::fs::remove_dir_all(&dir);
@@ -388,7 +188,7 @@ fn the_editor_receives_the_source_line_and_file() {
     tty.write_all(b"e").unwrap();
     wait_for(&out, shown + 4, b"a=p,");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     assert_eq!(std::fs::read_to_string(&handoff).unwrap(), format!("3\n{}\n", file.display()));
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -409,7 +209,7 @@ fn the_background_is_filled_after_the_editor() {
     let clear = format!("{}\x1b[H\x1b[J", mddog::theme::builtin("obsidian-dark").unwrap().palette.reset());
     let filled = find(&out.lock().unwrap()[back..shown], clear.as_bytes()).is_some();
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(filled, "the screen kept the terminal's background after the editor");
@@ -425,19 +225,19 @@ fn the_config_moves_keys_and_help_shows_them() {
     let Viewer { mut child, mut tty, out } = open(file.to_str().unwrap(), 80, &env);
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"q").unwrap();
-    let kept = exits_within(&mut child, Duration::from_millis(500)).is_none();
+    let kept = keeps_running(&mut child);
     let from = out.lock().unwrap().len();
     tty.write_all(b"?").unwrap();
     let row = wait_for(&out, from, b"Up a screen");
     let shown = out.lock().unwrap()[from..row].rsplitn(2, |&c| c == b'\n').next().map(<[u8]>::to_vec).unwrap_or_default();
     let named = find(&shown, b"PgUp").is_some_and(|at| shown[at..].contains(&b'b')) && find(&shown, b"Ctrl-b").is_none();
     tty.write_all(b"x").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(kept, "q quit after the config moved quit to x");
     assert!(named, "help didn't name b for Up a screen: {}", String::from_utf8_lossy(&shown));
-    assert_eq!(quit, Some(true), "x didn't quit");
+    assert!(quit, "x didn't quit");
 }
 
 #[test]
@@ -445,9 +245,8 @@ fn sigint_outside_the_editor_quits() {
     let Viewer { mut child, out, .. } = open(GFM, 80, &[]);
     wait_for(&out, 0, b"a=p,");
     signal(child.id().cast_signed(), libc::SIGINT);
-    let exit = exits_within(&mut child, LIMIT);
+    exits(&mut child);
     let _ = child.kill();
-    assert!(exit.is_some(), "SIGINT didn't quit the viewer");
 }
 
 fn scratch(name: &str) -> std::path::PathBuf {
@@ -469,7 +268,7 @@ fn a_save_during_startup_is_shown() {
     // The viewer may first read the file after the save, and then there's no reload.
     wait_trace(&trace, "top=\"Two");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -486,15 +285,10 @@ fn an_image_that_never_loads_does_not_stall_the_page() {
     wait_for(&out, 0, b"a=p,");
     let before = out.lock().unwrap().len();
     tty.write_all(b"t").unwrap();
-    let end = Instant::now() + LIMIT;
-    while find(&out.lock().unwrap()[before..], b"Alpha two").is_none() && Instant::now() < end {
-        std::thread::sleep(Duration::from_millis(50));
-    }
-    let kept = find(&out.lock().unwrap()[before..], b"Alpha two").is_some();
+    wait_for(&out, before, b"Alpha two");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(kept, "the table of contents lost the headings after the image");
 }
 
 /// The last `top=` the viewer traced after the line that contains `after`, once one is there and no glide is under way.
@@ -507,23 +301,15 @@ fn offset_after(trace: &std::path::Path, after: &str) -> f64 {
 }
 
 fn view_top_after(trace: &std::path::Path, after: &str) -> String {
-    let end = Instant::now() + LIMIT;
     // A view line is still gliding while the drawn `px` differs from where `scroll` and `phase` put the view.
     let field = |l: &str, k: &str| -> Option<String> { Some(l.split_once(&format!(" {k}="))?.1.split(' ').next()?.to_string()) };
     let num = |l: &str, k: &str| field(l, k)?.parse::<u32>().ok();
     let settled = |l: &str| Some(num(l, "px")? == num(l, "scroll")? * field(l, "cell")?.split_once('x')?.1.parse::<u32>().ok()? + num(l, "phase")?);
-    loop {
+    until_some(&format!("no view after {after:?}"), || {
         let log = std::fs::read_to_string(trace).unwrap_or_default();
-        if let Some(i) = log.rfind(after)
-            && let Some(last) = log[i..].lines().rev().find(|l| l.contains(" top="))
-            && settled(last) == Some(true)
-            && let Some(top) = last.split_once(" top=").map(|t| t.1)
-        {
-            return top.to_string();
-        }
-        assert!(Instant::now() < end, "no view after {after:?}");
-        std::thread::sleep(Duration::from_millis(50));
-    }
+        let last = log[log.rfind(after)?..].lines().rev().find(|l| l.contains(" top="))?;
+        settled(last)?.then(|| last.split_once(" top=").map(|t| t.1.to_string()))?
+    })
 }
 
 #[test]
@@ -533,7 +319,7 @@ fn backspace_after_a_resize_returns_to_the_same_text() {
     let Viewer { mut child, mut tty, out } = open(GFM, 100, &[("MDDOG_TRACE", trace.to_str().unwrap()), ("XDG_CONFIG_HOME", dir.to_str().unwrap())]);
     wait_for(&out, 0, b"a=p,");
     tty.write_all(&b"j".repeat(60)).unwrap();
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let before = top_after(&trace, "key Char('j')");
     tty.write_all(b"5").unwrap();
     top_after(&trace, "key Char('5')");
@@ -541,11 +327,11 @@ fn backspace_after_a_resize_returns_to_the_same_text() {
     let size = libc::winsize { ws_row: 40, ws_col: 60, ws_xpixel: 60 * 18, ws_ypixel: 40 * 38 };
     resize(&tty, size);
     top_after(&trace, "mark resize");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     tty.write_all(b"\x7f").unwrap();
     let back = top_after(&trace, "key Backspace");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
     assert!(!before.is_empty());
     assert_eq!(back, before, "Backspace went to another place after a resize re-wrapped the page");
@@ -553,19 +339,13 @@ fn backspace_after_a_resize_returns_to_the_same_text() {
 
 /// The last page size in the trace, as (scale, CSS width), after the `after` mark.
 fn page_after(trace: &std::path::Path, after: &str) -> (f64, f64) {
-    let end = Instant::now() + LIMIT;
-    loop {
+    until_some(&format!("no page size after {after:?}"), || {
         let log = std::fs::read_to_string(trace).unwrap_or_default();
-        if let Some(i) = log.rfind(after) {
-            let scale = log[i..].lines().rev().find_map(|l| l.rsplit_once(", scale ").map(|s| s.1.trim().to_string()));
-            let width = log[i..].lines().rev().find_map(|l| l.rsplit_once(" px, width ").and_then(|w| w.1.strip_suffix(" px")).map(str::to_string));
-            if let (Some(s), Some(w)) = (scale, width) {
-                return (s.parse().unwrap(), w.parse().unwrap());
-            }
-        }
-        assert!(Instant::now() < end, "no page size after {after:?}");
-        std::thread::sleep(Duration::from_millis(50));
-    }
+        let log = &log[log.rfind(after)?..];
+        let scale = log.lines().rev().find_map(|l| l.rsplit_once(", scale "))?.1.trim().parse().unwrap();
+        let width = log.lines().rev().find_map(|l| l.rsplit_once(" px, width ")?.1.strip_suffix(" px"))?.parse().unwrap();
+        Some((scale, width))
+    })
 }
 
 #[test]
@@ -579,7 +359,7 @@ fn the_page_zooms_with_the_terminal_font() {
     wait_for(&out, 0, b"a=p,");
     let start = page_after(&trace, "terminal probed");
     tty.write_all(b"]]]]]]").unwrap();
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let top = top_after(&trace, "key Char(']')");
     // A font twice as big in the same window: half the cells, each twice as big.
     let sent = out.lock().unwrap().len();
@@ -589,16 +369,9 @@ fn the_page_zooms_with_the_terminal_font() {
     let zoomed_top = top_after(&trace, "mark resize");
     wait_for(&out, sent, b"a=p,");
     resize(&tty, libc::winsize { ws_row: 40, ws_col: 100, ws_xpixel: 100 * 18, ws_ypixel: 40 * 38 });
-    let end = Instant::now() + LIMIT;
-    let back = loop {
-        let back = page_after(&trace, "mark resize");
-        if back == start || Instant::now() > end {
-            break back;
-        }
-        std::thread::sleep(Duration::from_millis(50));
-    };
+    until("the page did not go back to its size", || page_after(&trace, "mark resize") == start);
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     // Tiles span the pane's pixels and no more at any zoom, so the image quota holds. The width sits at bytes 16..20 of a PNG.
     let widths: Vec<u32> = std::fs::read_dir(&tiles).unwrap().filter_map(|e| std::fs::read(e.ok()?.path()).ok()?.get(16..20).map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]))).collect();
     let _ = std::fs::remove_dir_all(&dir);
@@ -606,7 +379,6 @@ fn the_page_zooms_with_the_terminal_font() {
     assert_eq!(zoomed, (4.0, 450.0), "the page did not zoom with the font");
     assert!(!top.is_empty());
     assert_eq!(zoomed_top, top, "the zoom moved the view to other content");
-    assert_eq!(back, start, "the page did not come back to its startup size");
     assert!(!widths.is_empty() && widths.iter().all(|&w| w == 100 * 18), "tiles are not the pane's width: {widths:?}");
 }
 
@@ -619,7 +391,7 @@ fn mddog_scale_zooms_the_page_on_top_of_the_display_s_scale() {
     wait_for(&out, 0, b"a=p,");
     let start = page_after(&trace, "terminal probed");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(start, (3.0, 600.0), "the page is not 1.5 times the display's scale");
 }
@@ -635,11 +407,10 @@ fn a_resize_clears_without_erase_display_2() {
     let sent = out.lock().unwrap().len();
     resize(&tty, libc::winsize { ws_row: 30, ws_col: 100, ws_xpixel: 100 * 18, ws_ypixel: 30 * 38 });
     wait_trace(&trace, "mark resize");
-    let cleared = cleared_then_placed(&out, sent);
+    cleared_then_placed(&out, sent);
     let o = out.lock().unwrap()[sent..].to_vec();
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(cleared, "the resize didn't clear the screen");
     assert!(find(&o, b"\x1b[2J").is_none(), "the resize cleared with CSI 2 J");
 }
 
@@ -650,7 +421,7 @@ fn the_title_names_the_file_and_comes_back_on_quit() {
     wait_for(&out, 0, b"a=p,");
     let titled = wait_for(&out, 0, b"\x1b]2;gfm.md\x1b\\");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let o = out.lock().unwrap().clone();
     let saved = find(&o, b"\x1b[22;0t").unwrap();
     assert!(saved < titled, "the title was set before the old one was saved");
@@ -674,7 +445,7 @@ fn an_empty_window_title_leaves_the_title_alone() {
     let Viewer { mut child, mut tty, out } = open(GFM, 100, &[("XDG_CONFIG_HOME", dir.to_str().unwrap())]);
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let o = out.lock().unwrap().clone();
     let _ = std::fs::remove_dir_all(&dir);
     for seq in [&b"\x1b]2;"[..], b"\x1b[22;0t", b"\x1b[23;0t"] {
@@ -692,7 +463,7 @@ fn no_tiles_go_to_a_rex_pane_before_it_has_a_real_size() {
     let size = libc::winsize { ws_row: 24, ws_col: 80, ws_xpixel: 640, ws_ypixel: 384 };
     let Viewer { mut child, tty, out } = start_sized(env!("CARGO_BIN_EXE_mdd").as_ref(), &[GFM], None, size, probe_reply((8, 16)), &env, false);
     wait_trace(&trace, "terminal probed");
-    std::thread::sleep(Duration::from_millis(1000));
+    tty.settle();
     let early = find(&out.lock().unwrap(), b"a=p,").is_some();
     resize(&tty, libc::winsize { ws_row: 40, ws_col: 100, ws_xpixel: 100 * 18, ws_ypixel: 40 * 38 });
     wait_for(&out, 0, b"a=p,");
@@ -774,7 +545,7 @@ fn the_file_list_from_the_theme_list_gives_the_page_back_its_width() {
     wait_trace(&trace, "key Esc");
     let back = page_after(&trace, "key Esc");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(beside.1 < full.1, "the theme list didn't take its column: {beside:?} vs {full:?}");
@@ -791,38 +562,39 @@ fn a_theme_preview_paints_the_cells_in_the_new_background() {
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"T").unwrap();
     wait_trace(&trace, "key Char('T')");
-    let before = quiet(&out);
+    let before = tty.idle();
     tty.write_all(b"j ").unwrap();
     wait_for(&out, before, b"a=p,");
-    let after = quiet(&out);
+    let after = tty.idle();
     let sent = out.lock().unwrap()[before..after].to_vec();
     tty.write_all(b"\x1bq").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     let clear = format!("{}\x1b[H\x1b[J", mddog::theme::builtin("github-dark").unwrap().palette.reset());
     assert!(find(&sent, clear.as_bytes()).is_some(), "the cells kept the old theme's background");
 }
 
-fn reload_with(name: &str, reload: impl FnOnce(&Viewer), new_css: &str) -> (Vec<u8>, String) {
+fn reload_with(name: &str, reload: impl FnOnce(&mut Viewer), new_css: &str) -> (Vec<u8>, String) {
     let dir = scratch(name);
     std::fs::write(dir.join("mddog/config.toml"), "theme = \"mine.css\"\n").unwrap();
     let css = dir.join("mddog/mine.css");
     std::fs::write(&css, ":root{color-scheme:dark;--mddog-bg:#101010}").unwrap();
     let env = [("MDDOG_DISPLAY_SCALE", "2"), ("XDG_CONFIG_HOME", dir.to_str().unwrap())];
-    let v = open(GFM, 100, &env);
+    let mut v = open(GFM, 100, &env);
     wait_for(&v.out, 0, b"a=p,");
-    let before = quiet(&v.out);
+    let before = v.tty.idle();
     let tmp = dir.join("mddog/mine.css.tmp");
     std::fs::write(&tmp, new_css).unwrap();
     std::fs::rename(&tmp, &css).unwrap();
     let new = mddog::theme::file(&css).map(|t| format!("{}\x1b[H\x1b[J", t.palette.reset())).unwrap_or_default();
-    reload(&v);
-    let after = quiet(&v.out);
+    reload(&mut v);
+    wait_for(&v.out, before, b" config");
+    let after = v.tty.idle();
     let sent = v.out.lock().unwrap()[before..after].to_vec();
     let Viewer { mut child, mut tty, .. } = v;
     let _ = tty.write_all(b"q");
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     (sent, new)
@@ -830,7 +602,7 @@ fn reload_with(name: &str, reload: impl FnOnce(&Viewer), new_css: &str) -> (Vec<
 
 #[test]
 fn r_reloads_a_changed_theme_file() {
-    let (sent, new) = reload_with("reload-key", |v| (&v.tty).write_all(b"r").unwrap(), ":root{color-scheme:dark;--mddog-bg:#202a44}");
+    let (sent, new) = reload_with("reload-key", |v| v.tty.write_all(b"r").unwrap(), ":root{color-scheme:dark;--mddog-bg:#202a44}");
     assert!(find(&sent, new.as_bytes()).is_some(), "r kept the old theme");
     assert!(find(&sent, b"Reloaded the config").is_some(), "r said nothing");
 }
@@ -843,7 +615,7 @@ fn sigusr1_reloads_a_changed_theme_file() {
 
 #[test]
 fn a_bad_theme_file_keeps_the_old_theme_and_says_why() {
-    let (sent, _) = reload_with("reload-bad", |v| (&v.tty).write_all(b"r").unwrap(), ":root{color-scheme:dark;--mddog-bg:blue}");
+    let (sent, _) = reload_with("reload-bad", |v| v.tty.write_all(b"r").unwrap(), ":root{color-scheme:dark;--mddog-bg:blue}");
     assert!(find(&sent, b"Kept the old config").is_some(), "a bad theme file said nothing");
     assert!(find(&sent, b"\x1b[H\x1b[J").is_none(), "a bad theme file redrew the page");
 }
@@ -857,13 +629,13 @@ fn a_reload_lists_the_files_the_new_extensions_name() {
     let cfg = no_preview(&dir);
     let Viewer { mut child, mut tty, out } = start(&[], Some(&dir), 80, &[("XDG_CONFIG_HOME", cfg.to_str().unwrap())], false);
     let listed = wait_for(&out, 0, b"Alpha title");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let before = !String::from_utf8_lossy(&out.lock().unwrap()).contains("Beta title");
     std::fs::write(cfg.join("mddog/config.toml"), "[file_list]\nextensions = [\"md\", \"txt\"]\n[file_list.preview]\nshow_by_default = false\n").unwrap();
     signal(child.id() as i32, libc::SIGUSR1);
     wait_for(&out, listed, b"Beta title");
     let _ = tty.write_all(b"\x03");
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(before, "beta.txt was listed before the reload");
@@ -883,25 +655,14 @@ fn a_reload_under_the_file_list_lays_the_page_out_again_when_the_list_closes() {
     wait_trace(&trace, "key Ctrl('p')");
     std::fs::write(cfg.join("mddog/config.toml"), "max_width = 40\n[file_list.preview]\nshow_by_default = false\n").unwrap();
     signal(child.id() as i32, libc::SIGUSR1);
-    quiet(&out);
+    tty.idle();
     let seen = std::fs::read_to_string(&trace).unwrap_or_default().len();
     tty.write_all(b"\x1b").unwrap();
-    let end = Instant::now() + LIMIT;
-    let laid_out = loop {
-        let log = std::fs::read_to_string(&trace).unwrap_or_default();
-        if log[seen..].contains("laid out") {
-            break true;
-        }
-        if Instant::now() > end {
-            break false;
-        }
-        std::thread::sleep(Duration::from_millis(50));
-    };
+    until("the page kept its old width", || std::fs::read_to_string(&trace).unwrap_or_default()[seen..].contains("laid out"));
     let _ = tty.write_all(b"q");
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(laid_out, "the page kept its old layout after the list closed");
 }
 
 #[test]
@@ -914,10 +675,10 @@ fn a_reload_takes_new_keys() {
     tty.write_all(b"r").unwrap();
     wait_for(&out, 0, b"Reloaded the config");
     tty.write_all(b"x").unwrap();
-    let quit = exits_within(&mut child, Duration::from_secs(5));
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(quit, Some(true), "x did not quit after the reload mapped it");
+    assert!(quit, "x did not quit after the reload mapped it");
 }
 
 #[test]
@@ -928,13 +689,13 @@ fn a_reload_hands_web_links_to_the_terminal_when_open_links_changes() {
     let a = dir.join("a.md");
     let Viewer { mut child, mut tty, out } = open(a.to_str().unwrap(), 80, &[("XDG_CONFIG_HOME", dir.to_str().unwrap())]);
     wait_for(&out, 0, b"a=p,");
-    let before = quiet(&out);
+    let before = tty.idle();
     let early = find(&out.lock().unwrap(), b";https://example.com\x1b\\").is_none();
     std::fs::write(dir.join("mddog/config.toml"), "open_links = \"terminal\"\n").unwrap();
     tty.write_all(b"r").unwrap();
     wait_for(&out, before, b";https://example.com\x1b\\");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(early, "the link went to the terminal before the reload");
@@ -944,18 +705,18 @@ fn a_reload_hands_web_links_to_the_terminal_when_open_links_changes() {
 fn hints_work_while_help_shows() {
     let Viewer { mut child, mut tty, out } = open(GFM, 100, &[]);
     wait_for(&out, 0, b"a=p,");
-    let click = |tty: &mut std::fs::File, col: u16| tty.write_all(format!("\x1b[<0;{col};40M\x1b[<0;{col};40m").as_bytes()).unwrap();
+    let click = |tty: &mut Keys, col: u16| tty.write_all(format!("\x1b[<0;{col};40M\x1b[<0;{col};40m").as_bytes()).unwrap();
     click(&mut tty, 64);
     wait_for(&out, 0, b"Press ? or Esc");
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     let before = out.lock().unwrap().len();
     tty.write_all(b"j").unwrap();
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let placed = find(&out.lock().unwrap()[before..], b"a=p,").is_some();
     click(&mut tty, 55);
-    std::thread::sleep(Duration::from_millis(400));
+    tty.let_a_double_click_pass();
     click(&mut tty, 55);
-    let quit = exits_within(&mut child, LIMIT) == Some(true);
+    let quit = exits(&mut child);
     let _ = child.kill();
     assert!(!placed, "j scrolled the page under the help screen");
     assert!(quit, "two clicks on the q hint did not quit");
@@ -967,7 +728,7 @@ fn closing_help_sends_the_page_again() {
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"?").unwrap();
     wait_for(&out, 0, b"Press ? or Esc");
-    let closed = quiet(&out);
+    let closed = tty.idle();
     tty.write_all(b"?").unwrap();
     let place = wait_for(&out, closed, b"a=p,i=");
     let all = out.lock().unwrap().clone();
@@ -984,7 +745,7 @@ fn closing_help_sends_the_page_again() {
 fn a_tile_the_terminal_dropped_is_sent_again() {
     let Viewer { mut child, mut tty, out } = open(GFM, 70, &[]);
     wait_for(&out, 0, b"a=p,i=");
-    let before = quiet(&out);
+    let before = tty.idle();
     // The last placement: a late relayout sends the first tiles again under new ids.
     let id: String = {
         let all = out.lock().unwrap();
@@ -992,65 +753,23 @@ fn a_tile_the_terminal_dropped_is_sent_again() {
         all[place + 6..].iter().take_while(|b| b.is_ascii_digit()).map(|&b| b as char).collect()
     };
     tty.write_all(format!("\x1b_Gi={id},p=1;ENOENT: image not found\x1b\\").as_bytes()).unwrap();
-    let end = Instant::now() + LIMIT;
-    let sent = loop {
-        if let Some(i) = find(&out.lock().unwrap()[before..], b"a=t,") {
-            break Some(i);
-        }
-        if Instant::now() > end {
-            break None;
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    };
+    wait_for(&out, before, b"a=t,");
     let checked = find(&out.lock().unwrap()[before..], format!("i={},p=2,", u32::MAX).as_bytes()).is_some();
     tty.write_all(b"q").unwrap();
     let _ = child.wait();
-    assert!(sent.is_some(), "image {id} was reported gone but no tile went again");
     assert!(checked, "a loss did not check the other tiles");
-}
-
-/// Waits for the terminal output to stop growing, and returns its length. The quiet spell outlasts the viewer's
-/// one-second idle fold, which redraws the page after the last key.
-fn quiet(out: &Mutex<Vec<u8>>) -> usize {
-    let end = Instant::now() + LIMIT;
-    let mut len = out.lock().unwrap().len();
-    loop {
-        std::thread::sleep(Duration::from_millis(1500));
-        let now = out.lock().unwrap().len();
-        if now == len {
-            return len;
-        }
-        assert!(Instant::now() < end, "the terminal output never stopped growing");
-        len = now;
-    }
 }
 
 /// Waits until `trace` holds `mark`, so a test acts on what the viewer has done rather than on a guess of how long it takes.
 fn wait_trace(trace: &std::path::Path, mark: &str) {
-    let end = Instant::now() + LIMIT;
-    while !std::fs::read_to_string(trace).unwrap_or_default().contains(mark) {
-        assert!(Instant::now() < end, "no {mark:?} in the trace");
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    wait_count(trace, mark, 1);
 }
 
 /// Waits for a frame that clears the screen and then places the page, after `before`. The tiles the viewer prefetches
 /// while idle can be placed before the frame, so the first placement doesn't tell.
-fn cleared_then_placed(out: &Mutex<Vec<u8>>, before: usize) -> bool {
-    let end = Instant::now() + LIMIT;
-    loop {
-        let o = out.lock().unwrap();
-        if let Some(c) = find(&o[before..], b"\x1b[H\x1b[J")
-            && find(&o[before + c..], b"a=p,").is_some()
-        {
-            return true;
-        }
-        if Instant::now() > end {
-            return false;
-        }
-        drop(o);
-        std::thread::sleep(Duration::from_millis(20));
-    }
+fn cleared_then_placed(out: &Mutex<Vec<u8>>, before: usize) {
+    let cleared = wait_for(out, before, b"\x1b[H\x1b[J");
+    wait_for(out, cleared, b"a=p,");
 }
 
 #[test]
@@ -1059,12 +778,11 @@ fn closing_the_contents_clears_its_text() {
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"t").unwrap();
     wait_for(&out, 0, b"CONTENTS");
-    let closed = quiet(&out);
+    let closed = tty.idle();
     tty.write_all(b"t").unwrap();
-    let cleared = cleared_then_placed(&out, closed);
+    cleared_then_placed(&out, closed);
     tty.write_all(b"q").unwrap();
     let _ = child.wait();
-    assert!(cleared, "the sidebar's text stayed on screen under the wider page");
 }
 
 #[test]
@@ -1077,12 +795,11 @@ fn a_resize_clears_the_old_status_row() {
     let size = libc::winsize { ws_row: 30, ws_col: 90, ws_xpixel: 90 * 18, ws_ypixel: 30 * 38 };
     resize(&tty, size);
     wait_trace(&trace, "mark resize");
-    let cleared = cleared_then_placed(&out, before);
+    cleared_then_placed(&out, before);
     let mut tty = tty;
     tty.write_all(b"q").unwrap();
     let _ = child.wait();
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(cleared, "the status row stayed at its old row after a resize");
 }
 
 #[cfg(target_os = "macos")]
@@ -1129,14 +846,14 @@ fn help_follows_the_terminal_scheme() {
     tty.write_all(b"\x1b[?997;2n").unwrap();
     wait_for(&out, asked, b"\x1b]11;?");
     tty.write_all(b"\x1b]11;rgb:ffff/ffff/ffff\x1b\\").unwrap();
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let before = out.lock().unwrap().len();
     tty.write_all(b"?").unwrap();
     let keys = wait_for(&out, before, b"Press ? or Esc");
     let clear = format!("{}\x1b[H\x1b[J", mddog::theme::builtin("github-light").unwrap().palette.reset());
     let light = find(&out.lock().unwrap()[before..keys], clear.as_bytes()).is_some();
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(on, "the viewer did not ask for scheme reports");
@@ -1156,24 +873,21 @@ fn a_scheme_change_under_the_file_list_waits_for_a_page() {
     wait_for(&out, 0, b"\x1b[c");
     let loads = || std::fs::read_to_string(&trace).unwrap_or_default().matches("mark page loaded").count();
     tty.write_all(b"\x1b[?997;2n\x1b]11;rgb:ffff/ffff/ffff\x1b\\").unwrap();
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let before_open = loads();
     tty.write_all(b"\r").unwrap();
     wait_trace(&trace, "file opened");
     let opened = loads();
     tty.write_all(b"\x10").unwrap();
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"\x1b[?997;1n\x1b]11;rgb:0d0d/1111/1717\x1b\\").unwrap();
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     let listed = loads();
     tty.write_all(b"\x1b").unwrap();
-    let end = Instant::now() + LIMIT;
-    while loads() == listed && Instant::now() < end {
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    until("the page kept its old theme", || loads() > listed);
     let closed = loads();
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(before_open, 0, "a scheme change laid out a page before any file was open");
@@ -1191,21 +905,23 @@ fn help_follows_an_appearance_change() {
     let Viewer { mut child, mut tty, out } = start_replying(&mac.0, &[GFM], None, 100, (18, 38), silent_probe_reply((18, 38)), &[("XDG_CONFIG_HOME", dir.to_str().unwrap())], false);
     wait_for(&out, 0, b"a=p,");
     mac.set("Dark");
-    std::thread::sleep(Duration::from_millis(500));
-    let before = out.lock().unwrap().len();
-    tty.write_all(b"?").unwrap();
-    let keys = wait_for(&out, before, b"Press ? or Esc");
     let clear = format!("{}\x1b[H\x1b[J", mddog::theme::builtin("obsidian-dark").unwrap().palette.reset());
-    let dark = find(&out.lock().unwrap()[before..keys], clear.as_bytes()).is_some();
+    // macOS tells other programs of a new appearance some time later.
+    until("help kept the light theme after the appearance turned dark", || {
+        let before = tty.idle();
+        tty.write_all(b"?").unwrap();
+        let keys = wait_for(&out, before, b"Press ? or Esc");
+        tty.write_all(b"?").unwrap();
+        find(&out.lock().unwrap()[before..keys], clear.as_bytes()).is_some()
+    });
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     drop(mac);
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(dark, "help kept the light theme after the appearance turned dark");
 }
 
-fn help_draws_in(name: &str, theme: &str, exe: &std::path::Path, reply: Vec<u8>, env: &[(&str, &str)], step: impl FnOnce(&mut std::fs::File, &Mutex<Vec<u8>>)) -> bool {
+fn help_draws_in(name: &str, theme: &str, exe: &std::path::Path, reply: Vec<u8>, env: &[(&str, &str)], step: impl FnOnce(&mut Keys, &Mutex<Vec<u8>>)) -> bool {
     let dir = scratch(name);
     std::fs::write(dir.join("mddog/config.toml"), "theme = \"light:github-light,dark:obsidian-dark\"\n").unwrap();
     let env: Vec<(&str, &str)> = [("XDG_CONFIG_HOME", dir.to_str().unwrap())].into_iter().chain(env.iter().copied()).collect();
@@ -1218,7 +934,7 @@ fn help_draws_in(name: &str, theme: &str, exe: &std::path::Path, reply: Vec<u8>,
     let clear = format!("{}\x1b[H\x1b[J", mddog::theme::builtin(theme).unwrap().palette.reset());
     let drawn = find(&out.lock().unwrap()[before..keys], clear.as_bytes()).is_some();
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     drawn
@@ -1255,7 +971,7 @@ fn the_desktop_setting_decides_when_the_terminal_is_silent() {
 fn a_late_scheme_report_corrects_a_stale_answer() {
     let light = help_draws_in("late-report", "github-light", env!("CARGO_BIN_EXE_mdd").as_ref(), rex_probe_reply((18, 38)), &[], |tty, _| {
         tty.write_all(b"\x1b[?997;2n").unwrap();
-        std::thread::sleep(Duration::from_millis(500));
+        tty.settle();
     });
     assert!(light, "a later light report kept the stale dark theme");
 }
@@ -1266,7 +982,7 @@ fn a_terminal_with_no_background_answer_is_asked_again() {
         let probed = wait_for(out, 0, b"\x1b[c");
         wait_for(out, probed, b"\x1b]11;?");
         tty.write_all(b"\x1b]11;rgb:ffff/ffff/ffff\x1b\\").unwrap();
-        std::thread::sleep(Duration::from_millis(500));
+        tty.settle();
     });
     assert!(light, "the viewer did not ask for the background again, or kept the stale dark theme");
 }
@@ -1299,7 +1015,7 @@ fn a_return_from_the_editor_asks_the_background_again() {
     let back = wait_for(&out, left, b"\x1b[?1049h");
     let asked = wait_for(&out, back, b"\x1b]11;?");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(asked > back);
@@ -1335,12 +1051,9 @@ fn suspends_and_resumes(key: &[u8], env: &[(&str, &str)]) -> (Vec<u8>, usize) {
     tty.write_all(key).unwrap();
     let left = wait_for(&out, 0, b"\x1b[?1049l");
     assert!(find(&out.lock().unwrap()[start..left], b"\x1b[<1u").is_some(), "the keyboard flags stayed pushed in the shell");
-    let end = Instant::now() + LIMIT;
     let mut st = 0;
     // SAFETY: st is a valid out-pointer for the status.
-    while unsafe { libc::waitpid(pid, &mut st, libc::WUNTRACED | libc::WNOHANG) } == 0 && Instant::now() < end {
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    until("Ctrl-Z did not stop the viewer", || unsafe { libc::waitpid(pid, &mut st, libc::WUNTRACED | libc::WNOHANG) } != 0);
     let stopped = libc::WIFSTOPPED(st);
     let early = find(&out.lock().unwrap()[left..], b"\x1b[?1049h").is_some();
     signal(pid, libc::SIGCONT);
@@ -1348,11 +1061,11 @@ fn suspends_and_resumes(key: &[u8], env: &[(&str, &str)]) -> (Vec<u8>, usize) {
     wait_for(&out, back, b"\x1b[>1u");
     wait_for(&out, back, b"a=p,");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     assert!(stopped, "Ctrl-Z did not stop the viewer");
     assert!(!early, "the viewer came back before SIGCONT");
-    assert_eq!(quit, Some(true));
+    assert!(quit);
     let o = out.lock().unwrap().clone();
     (o, left)
 }
@@ -1409,14 +1122,7 @@ fn reports(out: &[u8]) -> Vec<Report> {
 
 /// Waits for report number `n`, counting from 1.
 fn wait_report(out: &Mutex<Vec<u8>>, n: usize) -> Report {
-    let end = Instant::now() + LIMIT;
-    loop {
-        if let Some(r) = reports(&out.lock().unwrap()).into_iter().nth(n - 1) {
-            return r;
-        }
-        assert!(Instant::now() < end, "no resume report {n}");
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    until_some(&format!("no resume report {n}"), || reports(&out.lock().unwrap()).into_iter().nth(n - 1))
 }
 
 fn same_file(a: &str, b: &std::path::Path) -> bool {
@@ -1441,11 +1147,11 @@ fn the_resume_report_names_the_file_and_follows_a_switch() {
     tty.write_all(b"bet\r").unwrap();
     let second = wait_report(&out, 3);
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let o = out.lock().unwrap().clone();
     let all = reports(&o);
-    assert_eq!(quit, Some(true));
+    assert!(quit);
     assert_eq!(first.keys.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>(), ["pid", "time", "argv", "mac"]);
     assert_eq!(first.get("pid"), Some(child.id().to_string().as_str()));
     assert!(first.get("time").unwrap().parse::<u64>().unwrap().abs_diff(now) <= 60);
@@ -1482,15 +1188,15 @@ fn a_code_page_keeps_the_resume_report_of_the_page_before() {
     tty.write_all(b"\x1b[<0;20;3M\x1b[<0;20;3m").unwrap();
     wait_for(&out, shown, b" app.ts ");
     wait_count(&trace, "page loaded", 2);
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     let before = reports(&out.lock().unwrap()).len();
     tty.write_all(b"\x10").unwrap();
     let listed = wait_report(&out, before + 1);
     tty.write_all(b"\x1b").unwrap();
     let back = wait_report(&out, before + 2);
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     signal(child.id().cast_signed(), libc::SIGTERM);
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let all = reports(&out.lock().unwrap());
     let names_a = |r: &Report| r.get("clear").is_none() && same_file(&r.argv()[1], &dir.join("a.md"));
@@ -1515,7 +1221,7 @@ fn the_editor_gets_no_resume_token() {
     wait_for(&out, left, b"\x1b[?1049h");
     let seen = std::fs::read_to_string(dir.join("a.md.env"));
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(seen.unwrap(), "unset");
@@ -1528,11 +1234,11 @@ fn piped_input_sends_no_resume_report() {
     let Viewer { mut child, mut tty, out } = start_exe("/bin/sh".as_ref(), &["-c", shell], None, 80, (18, 38), &env, false);
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    quiet(&out);
+    tty.closed();
     let all = reports(&out.lock().unwrap());
-    assert_eq!(quit, Some(true));
+    assert!(quit);
     assert_eq!(all.len(), 1, "piped input sent a resume report");
     assert_eq!(all[0].get("clear"), Some("1"));
 }
@@ -1541,37 +1247,35 @@ fn piped_input_sends_no_resume_report() {
 fn help_version_and_headless_send_no_resume_report() {
     let env = [("OSC7577_TOKEN", TOKEN)];
     for arg in ["--help", "--version"] {
-        let Viewer { mut child, out, .. } = start(&[arg], None, 80, &env, false);
-        let quit = exits_within(&mut child, LIMIT);
+        let Viewer { mut child, tty, out } = start(&[arg], None, 80, &env, false);
+        let quit = exits(&mut child);
         let _ = child.kill();
-        quiet(&out);
+        tty.closed();
         let o = out.lock().unwrap();
-        assert_eq!(quit, Some(true), "{arg}");
+        assert!(quit, "{arg}");
         assert!(find(&o, b"mdd").is_some(), "{arg}");
         assert!(find(&o, b"\x1b]7577;").is_none(), "{arg}");
     }
-    let Viewer { mut child, out, .. } = start(&["--headless", "40", GFM], None, 80, &env, false);
+    let Viewer { mut child, tty, out } = start(&["--headless", "40", GFM], None, 80, &env, false);
     wait_for(&out, 0, b"tiles");
     signal(child.id().cast_signed(), libc::SIGTERM);
-    let quit = exits_within(&mut child, LIMIT);
+    exits(&mut child);
     let _ = child.kill();
-    quiet(&out);
-    assert!(quit.is_some());
+    tty.closed();
     assert!(find(&out.lock().unwrap(), b"\x1b]7577;").is_none());
 }
 
 #[test]
 fn signals_send_no_resume_clear() {
     for sig in [libc::SIGTERM, libc::SIGHUP] {
-        let Viewer { mut child, out, .. } = open(GFM, 80, &[("OSC7577_TOKEN", TOKEN)]);
+        let Viewer { mut child, tty, out } = open(GFM, 80, &[("OSC7577_TOKEN", TOKEN)]);
         wait_report(&out, 1);
         wait_for(&out, 0, b"a=p,");
         signal(child.id().cast_signed(), sig);
-        let quit = exits_within(&mut child, LIMIT);
+        exits(&mut child);
         let _ = child.kill();
-        quiet(&out);
+        tty.closed();
         let all = reports(&out.lock().unwrap());
-        assert!(quit.is_some(), "signal {sig}");
         assert_eq!(all.len(), 1, "signal {sig}");
         assert_eq!(all[0].get("clear"), None, "signal {sig}");
     }
@@ -1592,11 +1296,11 @@ fn going_back_to_piped_input_sends_clear() {
     tty.write_all(b"\x7f").unwrap();
     let back = wait_report(&out, 2);
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    quiet(&out);
+    tty.closed();
     let all = reports(&out.lock().unwrap());
-    assert_eq!(quit, Some(true));
+    assert!(quit);
     assert!(same_file(&opened.argv()[1], &dir.join("beta.md")), "{:?}", opened.argv());
     assert!(opened.mac_ok());
     assert_eq!(back.get("clear"), Some("1"));
@@ -1613,9 +1317,9 @@ fn a_quit_before_any_report_sends_clear() {
     let Viewer { mut child, mut tty, out } = open(fifo.to_str().unwrap(), 80, &[("OSC7577_TOKEN", TOKEN)]);
     wait_for(&out, 0, b"\x1b[c");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    quiet(&out);
+    tty.closed();
     let first = reports(&out.lock().unwrap());
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     std::fs::write(dir.join("alpha.md"), "# Alpha title\n").unwrap();
@@ -1625,17 +1329,17 @@ fn a_quit_before_any_report_sends_clear() {
     let Viewer { mut child, mut tty, out } = start(&[], Some(&dir), 80, &env, false);
     wait_for(&out, 0, b"Alpha title");
     wait_for(&out, 0, b"\x1b[c");
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"\x1b").unwrap();
-    let listed = exits_within(&mut child, LIMIT);
+    let listed = exits(&mut child);
     let _ = child.kill();
-    quiet(&out);
+    tty.closed();
     let list = reports(&out.lock().unwrap());
-    assert_eq!(quit, Some(true));
+    assert!(quit);
     assert_eq!(first.len(), 1, "first render");
     assert_eq!(first[0].get("clear"), Some("1"));
     assert!(first[0].mac_ok());
-    assert_eq!(listed, Some(true));
+    assert!(listed);
     assert_eq!(list.len(), 2, "file list");
     assert!(same_file(&list[0].argv()[1], &dir), "{:?}", list[0].argv());
     assert_eq!(list[1].get("clear"), Some("1"));
@@ -1651,10 +1355,10 @@ fn the_resume_report_keeps_a_symlink_path() {
     let Viewer { mut child, mut tty, out } = open(link.to_str().unwrap(), 80, &[("OSC7577_TOKEN", TOKEN)]);
     let first = wait_report(&out, 1);
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(quit, Some(true));
+    assert!(quit);
     assert_eq!(first.argv(), [env!("CARGO_BIN_EXE_mdd"), link.to_str().unwrap()]);
 }
 
@@ -1669,11 +1373,11 @@ fn the_resume_report_resolves_dot_dot_after_a_symlink() {
     let Viewer { mut child, mut tty, out } = open(dir.join("docs/link/../a.md").to_str().unwrap(), 80, &[("OSC7577_TOKEN", TOKEN)]);
     let first = wait_report(&out, 1);
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let real = std::fs::canonicalize(dir.join("deep/a.md")).unwrap();
     let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(quit, Some(true));
+    assert!(quit);
     assert_eq!(first.argv(), [env!("CARGO_BIN_EXE_mdd"), real.to_str().unwrap()]);
 }
 
@@ -1684,11 +1388,11 @@ fn a_pipe_path_sends_no_resume_report() {
     let Viewer { mut child, mut tty, out } = start_exe("/bin/bash".as_ref(), &["-c", shell], None, 80, (18, 38), &env, false);
     wait_for(&out, 0, b"a=p,");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    quiet(&out);
+    tty.closed();
     let all = reports(&out.lock().unwrap());
-    assert_eq!(quit, Some(true));
+    assert!(quit);
     assert_eq!(all.len(), 1, "a pipe sent a resume report");
     assert_eq!(all[0].get("clear"), Some("1"));
 }
@@ -1706,9 +1410,9 @@ fn the_file_list_reports_its_folder() {
     tty.write_all(b"alpha\r").unwrap();
     let opened = wait_report(&out, 2);
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(quit, Some(true));
+    assert!(quit);
     assert_eq!(listed.argv().len(), 2, "{:?}", listed.argv());
     assert_eq!(listed.argv()[0], env!("CARGO_BIN_EXE_mdd"));
     assert!(same_file(&listed.argv()[1], &dir), "{:?}", listed.argv());
@@ -1732,9 +1436,9 @@ fn ctrl_p_reports_the_folder_and_esc_the_file_again() {
     tty.write_all(b"\x1b").unwrap();
     let back = wait_report(&out, 3);
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(quit, Some(true));
+    assert!(quit);
     assert!(same_file(&listed.argv()[1], &dir), "{:?}", listed.argv());
     assert_eq!(back.argv(), first.argv());
     assert!(back.mac_ok());
@@ -1772,11 +1476,10 @@ fn saving_the_selected_file_redraws_its_preview_without_a_key() {
     wait_for(&out, 0, b"A title");
     wait_count(&trace, "preview sent", 1);
     let sent = std::fs::read_to_string(&trace).unwrap_or_default().matches("preview sent").count();
-    std::thread::sleep(Duration::from_millis(1100));
     std::fs::write(&file, "# A title\n\nsaved\n").unwrap();
     wait_count(&trace, "preview sent", sent + 1);
     tty.write_all(b"\x03").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1795,7 +1498,7 @@ fn deleting_the_selected_file_takes_its_preview_down() {
     std::fs::remove_file(&file).unwrap();
     wait_for(&out, before, b"can't show");
     tty.write_all(b"\x03").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1812,7 +1515,7 @@ fn a_list_at_startup_takes_the_real_display_scale() {
     wait_for(&out, 0, b"A title");
     wait_trace(&trace, "scale guess was wrong");
     tty.write_all(b"\x03").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1824,7 +1527,7 @@ fn first_scale(dir: &std::path::Path, name: &str, cell: (u16, u16), remote: Opti
     let Viewer { mut child, mut tty, .. } = start_replying(env!("CARGO_BIN_EXE_mdd").as_ref(), &[GFM], None, 80, cell, reply.into_bytes(), &env, false);
     wait_trace(&trace, "view px=");
     tty.write_all(b"\x03").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let log = std::fs::read_to_string(&trace).unwrap();
     let view = log.lines().find(|l| l.contains("view px=")).unwrap();
     view.split(" scale=").nth(1).unwrap().split(' ').next().unwrap().to_string()
@@ -1862,7 +1565,7 @@ fn a_herdr_pane_shown_with_the_stand_in_s_cell_follows_the_remote_screen() {
         tty.write_all(format!("\x1b[6;{};{}t", cell.1, cell.0).as_bytes()).unwrap();
         wait_trace(&trace, &format!(" scale={scale} cell={}x{} rows=44 ", cell.0, cell.1));
         tty.write_all(b"\x03").unwrap();
-        let _ = exits_within(&mut child, LIMIT);
+        let _ = exits(&mut child);
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1882,7 +1585,7 @@ fn a_late_cell_answer_over_a_slow_link_sets_the_remote_scale() {
         tty.write_all(answer.as_bytes()).unwrap();
         wait_trace(&trace, &format!("probe cell Some({cell:?}), scale {scale}"));
         tty.write_all(b"\x03").unwrap();
-        let _ = exits_within(&mut child, LIMIT);
+        let _ = exits(&mut child);
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1895,7 +1598,7 @@ fn a_pinned_scale_keeps_no_zoom_from_a_forced_rex_size() {
     let size = libc::winsize { ws_row: 40, ws_col: 140, ws_xpixel: 140 * 8, ws_ypixel: 40 * 16 };
     let Viewer { mut child, tty, out } = start_sized(env!("CARGO_BIN_EXE_mdd").as_ref(), &[GFM], None, size, probe_reply((8, 16)), &env, false);
     wait_for(&out, 0, b"a=p,");
-    std::thread::sleep(Duration::from_millis(700));
+    tty.settle();
     resize(&tty, libc::winsize { ws_row: 40, ws_col: 100, ws_xpixel: 100 * 12, ws_ypixel: 40 * 24 });
     wait_trace(&trace, "mark size 100x40 cells");
     let shown = page_after(&trace, "mark size 100x40 cells");
@@ -1929,11 +1632,11 @@ fn bare_mdd_lists_files_and_opens_one() {
     tty.write_all(b"\x7f").unwrap();
     wait_for(&out, alpha, b" beta.md ");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(list < probe, "the list waited for the terminal probe");
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -1968,23 +1671,19 @@ fn a_pixel_click_in_the_list_follows_a_font_size_change() {
     tty.write_all(format!("\x1b[<0;{x};{y}M\x1b[<0;{x};{y}m").as_bytes()).unwrap();
     let opened = wait_for(&out, before, b"a=p,");
     // The status row names the file that opened.
-    let end = Instant::now() + LIMIT;
-    let named = loop {
+    let named = until_some("the status row names no file", || {
         let o = out.lock().unwrap();
-        if let Some(i) = (0..6).find(|i| find(&o[opened..], format!(" f{i}.md ").as_bytes()).is_some()) {
-            break Some(i);
-        }
-        if Instant::now() > end {
-            break None;
-        }
-        drop(o);
-        std::thread::sleep(Duration::from_millis(20));
-    };
-    let f2 = named == Some(2);
+        (0..6).find(|i| find(&o[opened..], format!(" f{i}.md ").as_bytes()).is_some())
+    });
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(f2, "the click opened another file: {:?}", String::from_utf8_lossy(&out.lock().unwrap()[opened..]).chars().filter(|c| c.is_ascii_graphic() || *c == ' ').collect::<String>().get(..400));
+    assert_eq!(
+        named,
+        2,
+        "the click opened another file: {:?}",
+        String::from_utf8_lossy(&out.lock().unwrap()[opened..]).chars().filter(|c| c.is_ascii_graphic() || *c == ' ').collect::<String>().get(..400)
+    );
 }
 
 #[test]
@@ -2011,7 +1710,7 @@ fn the_wheel_scrolls_the_list_preview_under_the_pointer() {
     tty.write_all(b"\x1b[<65;171;171M").unwrap();
     wait_count(&trace, "b.md top=0 ", shown + 1);
     tty.write_all(b"\x03").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2050,7 +1749,7 @@ fn the_preview_keys_scroll_the_list_preview_and_keep_the_selection() {
     tty.write_all(b"\x02\x19\x19\x19").unwrap();
     wait_count(&trace, "a.md top=0 ", tops + 1);
     tty.write_all(b"\x03").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let log = std::fs::read_to_string(&trace).unwrap_or_default();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(!log[start..].contains("b.md top="), "the selection moved");
@@ -2077,7 +1776,7 @@ fn a_font_size_change_keeps_the_preview_on_the_same_text() {
     let after = &log[log.find("preview settled").unwrap()..];
     let placed = after.lines().find(|l| l.contains("preview placed") && l.contains(&format!("a.md top={top} "))).unwrap().to_string();
     tty.write_all(b"\x03").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
     assert_ne!(field(&anchor, "line="), 0);
     assert_eq!(field(&anchor, "line="), field(&placed, "line="), "{placed}");
@@ -2087,16 +1786,13 @@ fn a_font_size_change_keeps_the_preview_on_the_same_text() {
 fn a_held_screen_key_shows_each_part_as_it_is_drawn() {
     let long: String = (0..300).map(|i| format!("line {i}\n\n")).collect();
     let (dir, trace, Viewer { mut child, mut tty, .. }) = preview_list("listheld", &format!("# A title\n\n{long}"));
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     let start = std::fs::read_to_string(&trace).unwrap().len();
-    for _ in 0..30 {
-        tty.write_all(b"\x06").unwrap();
-        std::thread::sleep(Duration::from_millis(15));
-    }
-    std::thread::sleep(Duration::from_millis(1500));
+    tty.hold(b"\x06", 30);
+    tty.settle();
     let log = std::fs::read_to_string(&trace).unwrap()[start..].to_string();
     tty.write_all(b"\x03").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
     let drawn = log.matches("mark preview drawn").count();
     let mut parts: Vec<u32> = log.lines().filter(|l| l.contains("preview placed")).map(|l| field(l, "from=")).collect();
@@ -2114,27 +1810,27 @@ fn esc_in_the_startup_list_quits_and_in_a_file_goes_back() {
     let Viewer { mut child, mut tty, out } = start(&[dir.to_str().unwrap()], None, 80, &env, false);
     wait_for(&out, 0, b"A title");
     wait_for(&out, 0, b"\x1b[c");
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"\r").unwrap();
     let shown = wait_for(&out, 0, b"a=p,");
     tty.write_all(b"\x10").unwrap();
     let list = wait_for(&out, shown, b"A title");
     tty.write_all(b"\x1b").unwrap();
     wait_for(&out, list, b"a=p,");
-    let alive = exits_within(&mut child, Duration::from_millis(500)).is_none();
+    let alive = keeps_running(&mut child);
     tty.write_all(b"q").unwrap();
-    let first = exits_within(&mut child, LIMIT);
+    let first = exits(&mut child);
     let Viewer { mut child, mut tty, out } = start(&[dir.to_str().unwrap()], None, 80, &env, false);
     wait_for(&out, 0, b"A title");
     wait_for(&out, 0, b"\x1b[c");
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"\x1b").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(alive, "Esc in a list opened from a file quit");
-    assert_eq!(first, Some(true));
-    assert_eq!(quit, Some(true), "Esc in the startup list did not quit");
+    assert!(first);
+    assert!(quit, "Esc in the startup list did not quit");
 }
 
 /// The page pixels the viewer sent, stitched from its tile dumps, one row per `Vec`.
@@ -2187,12 +1883,9 @@ fn tiles_line_up_at_an_odd_cell_height() {
         let dump = dir.join(format!("tiles-{h}"));
         std::fs::create_dir_all(&dump).unwrap();
         let mut v = start_exe(env!("CARGO_BIN_EXE_mdd").as_ref(), &[md.to_str().unwrap()], None, 108, (22, h), &[("XDG_CONFIG_HOME", &cfg), ("MDDOG_DUMP_TILES", dump.to_str().unwrap())], false);
-        let end = Instant::now() + LIMIT;
-        while stitched(&dump).len() < 3000 && Instant::now() < end {
-            std::thread::sleep(Duration::from_millis(100));
-        }
+        until("fewer than 3000 rows of tiles", || stitched(&dump).len() >= 3000);
         v.tty.write_all(b"q").unwrap();
-        let _ = exits_within(&mut v.child, LIMIT);
+        let _ = exits(&mut v.child);
         let _ = v.child.kill();
         // 108 columns of 22 px make 19-row tiles, so at 43 px every other tile starts on an odd device pixel.
         let odd = std::fs::read_dir(&dump).unwrap().any(|e| e.unwrap().path().file_stem().and_then(|s| s.to_str()?.rsplit_once('-')?.1.parse::<u32>().ok()).is_some_and(|top| top % 2 == 1));
@@ -2229,14 +1922,14 @@ fn mouse_copies(on: bool, mouse: &[u8], copies: bool) -> (Vec<String>, String) {
     tty.write_all(mouse).unwrap();
     let clip = dir.join("clip");
     // A copy writes OSC 52 and starts the copy command on a thread, and a quit can come before it has run, so this waits
-    // on both. With no copy coming, the wait is a fixed window for a wrong one to show up in.
-    let end = Instant::now() + if copies { LIMIT } else { Duration::from_millis(800) };
-    let pasted = || std::fs::metadata(&clip).is_ok_and(|m| m.len() > 0);
-    while !(find(&out.lock().unwrap()[before..], b"\x1b]52;c;").is_some() && pasted()) && Instant::now() < end {
-        std::thread::sleep(Duration::from_millis(20));
+    // on both.
+    tty.settle();
+    if copies {
+        wait_for(&out, before, b"\x1b]52;c;");
+        until("nothing on the clipboard", || std::fs::metadata(&clip).is_ok_and(|m| m.len() > 0));
     }
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = child.kill();
     let clip = std::fs::read_to_string(clip).unwrap_or_default();
     let _ = std::fs::remove_dir_all(&dir);
@@ -2293,9 +1986,9 @@ fn kitty_ctrl_c_quits_and_pops_the_keyboard_flags() {
     wait_for(&out, 0, b"a=p,");
     let start = out.lock().unwrap().len();
     tty.write_all(b"\x1b[99;5u").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
-    assert_eq!(quit, Some(true), "Ctrl-C as CSI 99;5u did not quit");
+    assert!(quit, "Ctrl-C as CSI 99;5u did not quit");
     let tail = out.lock().unwrap()[start..].to_vec();
     let popped = find(&tail, b"\x1b[<1u").expect("the keyboard flags were not popped");
     assert!(popped < find(&tail, b"\x1b[?1049l").unwrap(), "the flags were popped after leaving the alternate screen");
@@ -2324,13 +2017,13 @@ fn the_pointer_shape_follows_the_mouse() {
     tty.write_all(b"\x10").unwrap();
     let list = wait_for(&out, back, b"\x1b]22;left_ptr\x1b\\");
     tty.write_all(b"\x1b[<35;40;4M\x1bq").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     let first = out.lock().unwrap()[drawn..help].to_vec();
     assert_eq!(first.windows(9).filter(|w| *w == b"\x1b]22;xter").count(), 1, "a move within the same spot or target sent the shape again");
     assert!(find(&out.lock().unwrap()[list..], b"\x1b]22;\x1b\\").is_some(), "quitting did not reset the pointer");
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -2346,12 +2039,12 @@ fn the_status_row_shows_the_hovered_link_url() {
     tty.write_all(b"\x1b[<35;40;40M").unwrap();
     let off = wait_for(&out, hand, b"\x1b]22;left_ptr\x1b\\");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(find(&out.lock().unwrap()[drawn..hand], b" https://example.com/hovered ").is_some(), "hovering the link did not show its URL");
     assert!(out.lock().unwrap()[hand..off].windows(6).any(|w| w == b" a.md "), "moving off the link did not put the status row back");
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -2364,10 +2057,10 @@ fn a_wheel_before_any_move_sets_the_pointer_shape() {
     tty.write_all(b"\x1b[<65;40;4M").unwrap();
     wait_for(&out, drawn, b"\x1b]22;xterm\x1b\\");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -2382,10 +2075,10 @@ fn a_file_opened_by_a_click_hit_tests_the_still_pointer() {
     let shown = wait_for(&out, list, b"a=p,");
     wait_for(&out, shown, b"\x1b]22;xterm\x1b\\");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -2407,10 +2100,10 @@ fn buttons_show_the_hand() {
         at = wait_for(&out, at, b"\x1b]22;pointer\x1b\\");
     }
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -2422,7 +2115,7 @@ fn back_to_a_file_does_not_bring_back_its_old_notice() {
     let Viewer { mut child, mut tty, out } = start(&[], Some(&dir), 80, &[], false);
     let probe = wait_for(&out, 0, b"\x1b[c");
     wait_for(&out, probe, b"b.md");
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"a\r").unwrap();
     let a = wait_for(&out, probe, b" a.md ");
     tty.write_all(b"t").unwrap();
@@ -2430,31 +2123,26 @@ fn back_to_a_file_does_not_bring_back_its_old_notice() {
     // Ctrl-p keeps the last filter, and Ctrl-u clears it.
     tty.write_all(b"\x10\x15").unwrap();
     let list = wait_for(&out, a, b"b.md");
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"b\r").unwrap();
     wait_for(&out, list, b" b.md ");
     // The notice's timer runs out while b.md shows.
-    std::thread::sleep(Duration::from_millis(3500));
-    let before = out.lock().unwrap().len();
+    let before = tty.idle();
     tty.write_all(b"\x7f").unwrap();
     // With the notice, the status row shows it in place of the file name.
     wait_for(&out, before, b"a=p,");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let came_back = find(&out.lock().unwrap()[before..], b"no headings").is_some();
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(!came_back, "the old notice came back with a.md");
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 fn wait_count(trace: &std::path::Path, mark: &str, n: usize) {
-    let end = Instant::now() + LIMIT;
-    while std::fs::read_to_string(trace).unwrap_or_default().matches(mark).count() < n {
-        assert!(Instant::now() < end, "fewer than {n} {mark:?} in the trace");
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    until(&format!("fewer than {n} {mark:?} in the trace"), || std::fs::read_to_string(trace).unwrap_or_default().matches(mark).count() >= n);
 }
 
 #[test]
@@ -2468,35 +2156,36 @@ fn backspace_after_a_file_switch_and_resize_returns_to_the_same_text() {
     let Viewer { mut child, mut tty, out } = start(&[], Some(&dir), 100, &env, false);
     let probe = wait_for(&out, 0, b"\x1b[c");
     wait_for(&out, probe, b"zulu.md");
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"gfm\r").unwrap();
     // Not an image or a name on screen, which the preview shows too.
     wait_count(&trace, "file opened", 1);
     tty.write_all(&b"j".repeat(60)).unwrap();
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let before = top_after(&trace, "key Char('j')");
     tty.write_all(b"5").unwrap();
     top_after(&trace, "key Char('5')");
+    let list = out.lock().unwrap().len();
     tty.write_all(b"\x10\x15").unwrap();
-    wait_for(&out, probe, b"zulu.md");
-    std::thread::sleep(Duration::from_millis(300));
+    wait_for(&out, list, b"zulu.md");
+    tty.settle();
     tty.write_all(b"zulu\r").unwrap();
     wait_count(&trace, "file opened", 2);
     // A narrower terminal wraps gfm.md onto more rows when it comes back.
     let size = libc::winsize { ws_row: 40, ws_col: 60, ws_xpixel: 60 * 18, ws_ypixel: 40 * 38 };
     resize(&tty, size);
     top_after(&trace, "mark resize");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     // The first Backspace goes back to gfm.md, the second undoes the jump made there.
     tty.write_all(b"\x7f").unwrap();
     wait_count(&trace, "file opened", 3);
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     tty.write_all(b"\x7f").unwrap();
     wait_count(&trace, "key Backspace", 2);
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     let back = top_after(&trace, "key Backspace");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
     assert!(!before.is_empty());
     assert_eq!(back, before, "Backspace went to another place after a file switch and a resize");
@@ -2513,37 +2202,38 @@ fn forward_reopens_the_file_back_left_at_the_same_text() {
     let Viewer { mut child, mut tty, out } = start(&[], Some(&dir), 100, &env, false);
     let probe = wait_for(&out, 0, b"\x1b[c");
     wait_for(&out, probe, b"zulu.md");
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"zulu\r").unwrap();
     wait_count(&trace, "file opened", 1);
+    let list = out.lock().unwrap().len();
     tty.write_all(b"\x10\x15").unwrap();
-    wait_for(&out, probe, b"gfm.md");
-    std::thread::sleep(Duration::from_millis(300));
+    wait_for(&out, list, b"gfm.md");
+    tty.settle();
     tty.write_all(b"gfm\r").unwrap();
     wait_count(&trace, "file opened", 2);
     tty.write_all(&b"j".repeat(60)).unwrap();
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let before = top_after(&trace, "key Char('j')");
     tty.write_all(b"5").unwrap();
     top_after(&trace, "key Char('5')");
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     let jumped = top_after(&trace, "key Char('5')");
     tty.write_all(b"\x7f\x7f").unwrap();
     wait_count(&trace, "file opened", 3);
     let size = libc::winsize { ws_row: 40, ws_col: 60, ws_xpixel: 60 * 18, ws_ypixel: 40 * 38 };
     resize(&tty, size);
     top_after(&trace, "mark resize");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     tty.write_all(b"\t").unwrap();
     wait_count(&trace, "file opened", 4);
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let reopened = top_after(&trace, "mark file opened");
     tty.write_all(b"\t").unwrap();
     wait_count(&trace, "key Ctrl('i')", 2);
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let forward = top_after(&trace, "key Ctrl('i')");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
     assert!(!before.is_empty() && before != jumped);
     assert_eq!(reopened, before, "forward reopened the file at another place");
@@ -2566,15 +2256,10 @@ fn a_link_to_the_page_itself_jumps_without_reloading() {
     wait_for(&out, shown, b"Backspace or a click here goes back");
     // The last view line that starts with `top`, once there is one after `from` bytes of the trace.
     let view_at = |from: usize, top: &str| {
-        let end = Instant::now() + LIMIT;
-        loop {
+        until_some(&format!("the view never showed {top:?} at the top"), || {
             let log = std::fs::read_to_string(&trace).unwrap_or_default();
-            if log[from..].lines().any(|l| l.contains(&format!(" top=\"{top}"))) {
-                return log.len();
-            }
-            assert!(Instant::now() < end, "the view never showed {top:?} at the top");
-            std::thread::sleep(Duration::from_millis(20));
-        }
+            log[from..].lines().any(|l| l.contains(&format!(" top=\"{top}"))).then_some(log.len())
+        })
     };
     let landed = view_at(0, "Café");
     // Below the heading, a query alone names this page too, and goes to its top.
@@ -2582,11 +2267,11 @@ fn a_link_to_the_page_itself_jumps_without_reloading() {
     view_at(landed, "link text");
     let loads = std::fs::read_to_string(&trace).unwrap().matches("page loaded").count();
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(loads, 1, "the link reloaded its own page");
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -2608,33 +2293,33 @@ fn a_relative_link_opens_the_file_at_its_heading_and_backspace_returns() {
     let opened = wait_for(&out, shown, b" b.md ");
     wait_count(&trace, "page loaded", 2);
     let landed = top_after(&trace, "page loaded");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     tty.write_all(b"\x7f").unwrap();
     let back = wait_for(&out, opened, b" a.md ");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     // The second link, below the first, names no file.
     tty.write_all(b"\x1b[<0;20;8M\x1b[<0;20;8m").unwrap();
     let missing = wait_for(&out, back, b"Can't open nope.md: no such file");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     // The third link names a script, which shows as code and must not run.
     tty.write_all(b"\x1b[<0;20;13M\x1b[<0;20;13m").unwrap();
     let script = wait_for(&out, missing, b" setup.command ");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     tty.write_all(b"\x7f").unwrap();
     wait_count(&trace, "page loaded", 5);
     let back = out.lock().unwrap().len().max(script);
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     // The fourth link names a folder, which opens its README.
     tty.write_all(b"\x1b[<0;20;18M\x1b[<0;20;18m").unwrap();
     wait_for(&out, back, b" ReadMe.md ");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let ran = dir.join("ran").exists();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(landed.starts_with("\"Deep"), "b.md opened at {landed}, not at its heading");
     assert!(!ran, "a link to a script ran it");
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -2656,21 +2341,21 @@ fn a_link_to_a_code_file_shows_it_at_its_line_and_e_edits_the_real_file() {
     wait_count(&trace, "page loaded", 2);
     let at150 = offset_after(&trace, "page loaded");
     let as_code = top_after(&trace, "page loaded");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     tty.write_all(b"\x7f").unwrap();
     wait_count(&trace, "page loaded", 3);
     let back = out.lock().unwrap().len().max(first);
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     tty.write_all(b"\x1b[<0;20;8M\x1b[<0;20;8m").unwrap();
     let second = wait_for(&out, back, b" app.ts ");
     wait_count(&trace, "page loaded", 4);
     let at250 = offset_after(&trace, "page loaded");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     tty.write_all(b"e").unwrap();
     wait_for(&out, second, b"Reloaded");
     let edited = top_after(&trace, "editor exit");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let saved = std::fs::read_to_string(&app).unwrap();
     let _ = std::fs::remove_dir_all(&dir);
@@ -2678,7 +2363,7 @@ fn a_link_to_a_code_file_shows_it_at_its_line_and_e_edits_the_real_file() {
     assert!(at150 > 0.0 && (1.55..1.8).contains(&(at250 / at150)), "#L150 landed {at150} px into the code, #L250 {at250}");
     assert_eq!(saved, format!("{code}edited\n"), "e didn't edit the real file");
     assert!(edited.starts_with("\"# not a heading"), "after the editor the page showed as {edited}");
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 #[test]
@@ -2697,7 +2382,7 @@ fn a_code_page_that_grows_past_the_limit_or_turns_binary_is_not_reloaded() {
     tty.write_all(b"\x1b[<0;20;3M\x1b[<0;20;3m").unwrap();
     let opened = wait_for(&out, shown, b" app.log ");
     wait_count(&trace, "page loaded", 2);
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let swap = |bytes: &[u8]| {
         std::fs::write(dir.join("app.log.new"), bytes).unwrap();
         std::fs::rename(dir.join("app.log.new"), &log).unwrap();
@@ -2707,23 +2392,23 @@ fn a_code_page_that_grows_past_the_limit_or_turns_binary_is_not_reloaded() {
     swap(b"text\0\0binary");
     let binary = wait_for(&out, big, b"Not a text file: app.log");
     let loads = std::fs::read_to_string(&trace).unwrap().matches("page loaded").count();
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"c").unwrap();
-    std::thread::sleep(Duration::from_millis(800));
+    tty.settle();
     let copy = out.lock().unwrap().len();
     let copied = find(&out.lock().unwrap()[binary..], b"Copied the file").is_some();
     swap(b"small again\n");
     let small = wait_for(&out, copy, b"Reloaded");
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"e").unwrap();
     wait_for(&out, small, b"Too big to show: app.log is over 1 MB");
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = child.kill();
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(loads, 2, "a file past the limit was laid out again");
     assert!(!copied, "c copied a binary file");
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }
 
 fn extensions_config(dir: &std::path::Path) -> std::path::PathBuf {
@@ -2765,7 +2450,7 @@ fn configured_extensions_fill_the_file_list() {
     wait_for(&out, 0, b"\x1b[c");
     assert!(find(&out.lock().unwrap(), b"R title").is_none(), "the list showed a .rmd file");
     tty.write_all(b"\x03").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2802,7 +2487,7 @@ fn the_not_listed_notice_names_the_configured_extensions() {
     let Viewer { mut child, mut tty, out } = open(file.to_str().unwrap(), 100, &[("XDG_CONFIG_HOME", cfg.to_str().unwrap())]);
     wait_for(&out, 0, b"Not a .qmd file, shown as Markdown");
     tty.write_all(b"q").unwrap();
-    let _ = exits_within(&mut child, LIMIT);
+    let _ = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2821,13 +2506,9 @@ fn f_then_a_label_follows_that_link() {
     let labeled = wait_for(&out, shown, b"a=p,");
     tty.write_all(b"a").unwrap();
     wait_for(&out, labeled, b"Backspace or a click here goes back");
-    let end = Instant::now() + LIMIT;
-    while !std::fs::read_to_string(&trace).unwrap_or_default().lines().any(|l| l.contains(" top=\"Middle")) {
-        assert!(Instant::now() < end, "the view never showed Middle at the top");
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    wait_trace(&trace, " top=\"Middle");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2841,7 +2522,7 @@ fn f_with_nothing_to_click_says_so() {
     tty.write_all(b"f").unwrap();
     wait_for(&out, shown, b"No links or buttons on screen");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2856,7 +2537,7 @@ fn a_failed_open_command_shows_its_error() {
     tty.write_all(b"fs").unwrap();
     wait_for(&out, shown, b"no route to host");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2869,12 +2550,12 @@ fn a_click_on_nothing_takes_the_labels_off_the_screen() {
     let shown = wait_for(&out, 0, b"a=p,");
     tty.write_all(b"f").unwrap();
     wait_for(&out, shown, b"a=p,");
-    std::thread::sleep(Duration::from_millis(500));
+    tty.settle();
     let labeled = out.lock().unwrap().len();
     tty.write_all(b"\x1b[<0;78;40M\x1b[<0;78;40m").unwrap();
     wait_for(&out, labeled, b"a=p,");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2886,11 +2567,11 @@ fn f_right_after_a_jump_labels_where_the_jump_lands() {
     let Viewer { mut child, mut tty, out } = open(a.to_str().unwrap(), 80, &[]);
     let shown = wait_for(&out, 0, b"a=p,");
     tty.write_all(b"Gf").unwrap();
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"s").unwrap();
     wait_for(&out, shown, b"Backspace or a click here goes back");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2907,15 +2588,15 @@ fn a_reload_while_labels_show_does_not_turn_the_next_key_into_a_command() {
     wait_for(&out, 0, b"a=p,");
     wait_count(&trace, "page loaded", 1);
     tty.write_all(b"f").unwrap();
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     std::fs::write(&a, "[web](https://example.com)\n\nmore\n").unwrap();
     wait_count(&trace, "reloaded", 1);
-    std::thread::sleep(Duration::from_millis(300));
+    tty.settle();
     tty.write_all(b"e").unwrap();
-    std::thread::sleep(Duration::from_millis(1000));
+    tty.settle();
     assert!(!marker.exists(), "the key after a reload opened the editor");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2929,7 +2610,7 @@ fn an_unknown_config_key_is_ignored_with_a_notice() {
     let shown = wait_for(&out, 0, b"a=p,");
     wait_for(&out, shown, b"Unknown config key future_key, ignored");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2944,7 +2625,7 @@ fn an_unknown_theme_token_is_ignored_with_a_notice() {
     let shown = wait_for(&out, 0, b"a=p,");
     wait_for(&out, shown, b"Unknown theme token --mddog-tint, ignored");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2962,7 +2643,7 @@ fn the_unknown_key_notice_waits_for_the_first_file_from_the_list() {
     let shown = wait_for(&out, list, b"a=p,");
     wait_for(&out, shown, b"Unknown config key future_key, ignored");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2978,7 +2659,7 @@ fn the_unknown_key_notice_shows_once_another_startup_notice_clears() {
     assert!(!String::from_utf8_lossy(&out.lock().unwrap()).contains("Unknown config key"));
     wait_for(&out, first, b"Unknown config key future_key, ignored");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2996,7 +2677,7 @@ fn open_links_terminal_leaves_web_links_to_the_terminal() {
     let copied = wait_for(&out, linked, b"\x1b]52;c;aHR0cHM6Ly9leGFtcGxlLmNvbQ==");
     wait_for(&out, copied, b"Copied https://example.com");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -3012,7 +2693,7 @@ fn a_link_with_no_opener_installed_is_copied_instead() {
     let copied = wait_for(&out, shown, b"\x1b]52;c;aHR0cHM6Ly9leGFtcGxlLmNvbQ==");
     wait_for(&out, copied, b"Copied https://example.com: mddog-no-such-opener is not installed");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -3025,11 +2706,11 @@ fn a_frame_that_moves_the_page_writes_no_links_until_it_rests() {
     std::fs::write(&a, page).unwrap();
     let Viewer { mut child, mut tty, out } = open(a.to_str().unwrap(), 80, &[("XDG_CONFIG_HOME", dir.to_str().unwrap())]);
     wait_for(&out, 0, b";https://rest.example/1\x1b\\");
-    let from = quiet(&out);
+    let from = tty.idle();
     tty.write_all(b"jjjjjjjj").unwrap();
-    let end = quiet(&out);
+    let end = tty.idle();
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
     let all = out.lock().unwrap()[from..end].to_vec();
     let text = String::from_utf8_lossy(&all);
@@ -3053,11 +2734,11 @@ fn a_wide_table_scrolled_sideways_writes_no_links_until_it_rests() {
     std::fs::write(&a, table).unwrap();
     let Viewer { mut child, mut tty, out } = open(a.to_str().unwrap(), 80, &[("XDG_CONFIG_HOME", dir.to_str().unwrap()), ("MDDOG_DISPLAY_SCALE", "1")]);
     wait_for(&out, 0, b";https://wide.example/0\x1b\\");
-    let from = quiet(&out);
+    let from = tty.idle();
     tty.write_all(b"llll").unwrap();
-    let end = quiet(&out);
+    let end = tty.idle();
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
     let text = String::from_utf8_lossy(&out.lock().unwrap()[from..end]).into_owned();
     let frames: Vec<&str> = text.split("\x1b[?2026h").filter(|f| !f.is_empty()).collect();
@@ -3084,13 +2765,13 @@ fn only_the_hovered_link(name: &str, version: &str, extra: &[(&str, &str)]) {
     env.extend_from_slice(extra);
     let Viewer { mut child, mut tty, out } = start_replying(env!("CARGO_BIN_EXE_mdd").as_ref(), &[a.to_str().unwrap()], None, 80, (18, 38), reply, &env, false);
     wait_for(&out, 0, b"a=p,");
-    let shown = quiet(&out);
+    let shown = tty.idle();
     tty.write_all(b"\x1b[<35;40;8M").unwrap();
     let linked = wait_for(&out, shown, b";https://one.example\x1b\\ ");
     tty.write_all(b"\x1b[<35;40;40M").unwrap();
-    let end = quiet(&out);
+    let end = tty.idle();
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
     let all = out.lock().unwrap()[..end].to_vec();
     let mut screen = LinkScreen::default();
@@ -3119,7 +2800,7 @@ fn the_status_row_names_the_terminal_click_that_opens_a_link() {
     tty.write_all(b"\x1b[<0;40;8M\x1b[<0;40;8m").unwrap();
     wait_for(&out, hovered, b" Copied https://example.com. Shift-click opens it ");
     tty.write_all(b"q").unwrap();
-    assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+    assert!(exits(&mut child));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -3133,9 +2814,9 @@ fn links_go_to_the_terminal_by_default_only_over_ssh() {
         env.push(("XDG_CONFIG_HOME", dir.to_str().unwrap()));
         let Viewer { mut child, mut tty, out } = open(a.to_str().unwrap(), 80, &env);
         wait_for(&out, 0, b"a=p,");
-        let end = quiet(&out);
+        let end = tty.idle();
         tty.write_all(b"q").unwrap();
-        assert_eq!(exits_within(&mut child, LIMIT), Some(true));
+        assert!(exits(&mut child));
         let _ = std::fs::remove_dir_all(&dir);
         find(&out.lock().unwrap()[..end], b";https://example.com\x1b\\").is_some()
     };
@@ -3273,22 +2954,22 @@ fn link_cells_match_the_links_in_view_after_each_frame() {
     let env = [("MDDOG_TRACE", trace.to_str().unwrap()), ("XDG_CONFIG_HOME", dir.to_str().unwrap())];
     let Viewer { mut child, mut tty, out } = open(a.to_str().unwrap(), 80, &env);
     wait_for(&out, 0, b";https://gone.example/\x1b\\");
-    let mut steps = vec![("open", quiet(&out))];
+    let mut steps = vec![("open", tty.idle())];
     std::fs::write(&a, page("gone")).unwrap();
     wait_trace(&trace, "mark reloaded");
-    steps.push(("reload", quiet(&out)));
+    steps.push(("reload", tty.idle()));
     resize(&tty, libc::winsize { ws_row: 36, ws_col: 70, ws_xpixel: 70 * 18, ws_ypixel: 36 * 38 });
     wait_trace(&trace, "mark resize");
-    steps.push(("resize", quiet(&out)));
+    steps.push(("resize", tty.idle()));
     tty.write_all(b"?").unwrap();
     wait_for(&out, 0, b"Press ? or Esc");
-    steps.push(("help", quiet(&out)));
+    steps.push(("help", tty.idle()));
     tty.write_all(b"?").unwrap();
-    steps.push(("help closed", quiet(&out)));
+    steps.push(("help closed", tty.idle()));
     tty.write_all(b"jjjjj").unwrap();
-    steps.push(("scroll", quiet(&out)));
+    steps.push(("scroll", tty.idle()));
     tty.write_all(b"q").unwrap();
-    let quit = exits_within(&mut child, LIMIT);
+    let quit = exits(&mut child);
     let _ = std::fs::remove_dir_all(&dir);
     let all = out.lock().unwrap().clone();
     let mut screen = LinkScreen::default();
@@ -3305,5 +2986,5 @@ fn link_cells_match_the_links_in_view_after_each_frame() {
             assert!(urls.iter().any(|u| u.starts_with("https://keep.example/")), "after {step}, no link cells: {urls:?}");
         }
     }
-    assert_eq!(quit, Some(true));
+    assert!(quit);
 }

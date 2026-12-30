@@ -1,5 +1,4 @@
 use std::fs::File;
-use std::io::Write;
 use std::os::fd::{AsRawFd, BorrowedFd};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -13,6 +12,7 @@ use crate::{appearance, trace};
 const STEP: Duration = Duration::from_millis(100);
 /// A page ready sooner shows without a skeleton. Warm starts are ready in about 40 to 75 ms.
 const DELAY: Duration = Duration::from_millis(100);
+const _: () = assert!(DELAY.as_millis() <= 100, "a longer blank screen is noticed");
 /// Once drawn, the skeleton stays at least this long, so it never flashes.
 const MIN_SHOWN: Duration = Duration::from_millis(100);
 const SWEEP: usize = 14;
@@ -148,10 +148,7 @@ impl Loader {
                 };
                 let note = crate::render::text::reading_fonts_since().filter(|t| t.elapsed() >= FONTS_NOTE_AFTER).map(|_| FONTS_NOTE);
                 let bytes = frame(i, &name, note, size, &look, last != Some((size, look, note)));
-                {
-                    let _held = term::WRITE.lock().unwrap_or_else(PoisonError::into_inner);
-                    let _ = out.write_all(bytes.as_bytes());
-                }
+                term::write(&mut out, bytes.as_bytes());
                 if last.is_none() {
                     // The minimum time counts from when the frame is out, not when it was started.
                     *lock(&s.drawn) = Shown::Since(Instant::now());

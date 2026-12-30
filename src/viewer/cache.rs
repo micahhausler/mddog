@@ -85,6 +85,50 @@ pub struct Cache {
     medium: Medium,
     /// `MDDOG_DUMP_TILES`: a folder each sent tile is also written to, as PNG.
     dump: Option<std::path::PathBuf>,
+    #[cfg(debug_assertions)]
+    mirror: Mirror,
+}
+
+/// What the terminal holds and shows, as told by the bytes sent to it.
+#[cfg(debug_assertions)]
+#[derive(Default)]
+struct Mirror {
+    /// The `ink` of each image sent.
+    sent: std::collections::HashMap<u32, Vec<Vec<u32>>>,
+    /// The image, its top pixel row, its cell rows and its depth.
+    shown: Vec<(u32, u32, std::ops::Range<u32>, u32)>,
+}
+
+/// Each pixel row as sums over 16 pixels: small enough to keep, and close enough to compare.
+#[cfg(debug_assertions)]
+pub fn ink(width: usize, rgba: &[u8]) -> Vec<Vec<u32>> {
+    rgba.chunks(width.max(1) * 4).map(|row| row.chunks(16 * 4).map(|px| px.iter().map(|&b| u32::from(b)).sum()).collect()).collect()
+}
+
+#[cfg(debug_assertions)]
+impl Cache {
+    pub fn check_sums(&self) {
+        assert_eq!(self.resident, self.held(), "the count of bytes the terminal holds drifted");
+        assert!(self.checking || self.tiles.iter().filter(|t| t.resident).count() <= self.placed.len() || self.resident <= self.storage_limit, "more bytes than the terminal keeps");
+    }
+
+    pub fn check_rows(&self, v: &View, fresh: &[Vec<u32>]) {
+        for (r, want) in (0..).zip(fresh.chunks(v.cell_h as usize)) {
+            if v.scroll_px + r * v.cell_h >= self.total {
+                break;
+            }
+            let on = self.mirror.shown.iter().filter(|(_, _, rows, _)| rows.contains(&r)).max_by_key(|s| s.3);
+            let Some((id, y, rows, _)) = on else { panic!("row {r} of the page is empty") };
+            let from = (y + (r - rows.start) * v.cell_h) as usize;
+            assert!(self.holds(*id), "row {r} of the page shows a freed image");
+            let got = self.mirror.sent.get(id).and_then(|h| h.get(from..from + want.len()));
+            let Some(got) = got else { panic!("row {r} of the page runs past its image") };
+            // Antialiasing rounds differently at a band's edge: up to 172 with the Linux fonts. A missing glyph differs
+            // by thousands.
+            let off = got.iter().flatten().zip(want.iter().flatten()).map(|(a, b)| a.abs_diff(*b)).max();
+            assert!(off <= Some(400), "row {r} of the page shows old pixels, off by {off:?}");
+        }
+    }
 }
 
 impl Cache {
@@ -103,6 +147,8 @@ impl Cache {
             bands,
             medium,
             dump: std::env::var_os("MDDOG_DUMP_TILES").map(Into::into),
+            #[cfg(debug_assertions)]
+            mirror: Mirror::default(),
         }
     }
 
@@ -314,9 +360,12 @@ impl Cache {
         self.seq += 1;
         if let Some(dir) = &self.dump
             && let Some(png) = kitty::png(bmp.width, bmp.height, &bmp.rgba)
+            && let Err(e) = std::fs::write(dir.join(format!("{tag}{id}-{top}.png")), png)
         {
-            let _ = std::fs::write(dir.join(format!("{tag}{id}-{top}.png")), png);
+            crate::trace::log(format_args!("no tile dump: {e}"));
         }
+        #[cfg(debug_assertions)]
+        self.mirror.sent.insert(id, ink(bmp.width, &bmp.rgba));
         self.medium = kitty::transmit(&mut b.bytes, self.medium, id, bmp.width, bmp.height, bmp.rgba, self.seq);
         Some((id, need))
     }
@@ -336,6 +385,8 @@ impl Cache {
 
     pub fn place(&mut self, vis: &[usize], v: &View, out: &mut String) {
         let mut placed = Vec::new();
+        #[cfg(debug_assertions)]
+        self.mirror.shown.clear();
         for &i in vis {
             let t = &self.tiles[i];
             if !t.resident {
@@ -350,6 +401,8 @@ impl Cache {
                 let y = v.scroll_px + r0 * v.cell_h - src;
                 kitty::place(out, &Place { id, row: r0, col: u32::from(v.col), y, width: v.width, height: (r1 - r0) * v.cell_h, cols: u32::from(v.cols), rows: r1 - r0, z });
                 placed.push(id);
+                #[cfg(debug_assertions)]
+                self.mirror.shown.push((id, y, r0..r1, z));
             }
         }
         for id in std::mem::take(&mut self.placed) {

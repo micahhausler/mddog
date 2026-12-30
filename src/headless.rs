@@ -23,6 +23,8 @@ const WEBP_ROWS: u32 = 10;
 /// The most bytes a WebP tile may take: its 128,000 base64 characters plus the `Svg` markup stay under the
 /// desktop's 131,072.
 const WEBP_MAX_BYTES: usize = 96_000;
+const SVG_MARKUP: usize = 1024;
+const _: () = assert!(WEBP_MAX_BYTES.div_ceil(3) * 4 + SVG_MARKUP <= 131_072, "the desktop refuses the tile");
 /// The most bytes a small copy should take, so seven fill no more than 190,000 of a drawing's characters.
 const WEBP_SMALL_MAX: usize = 20_000;
 /// A tile under this is text: no lossy copy can save enough to matter.
@@ -202,9 +204,11 @@ impl Renderer {
             Ok(b) => b,
             Err(e) => {
                 eprintln!("mdd: {e}");
+                crate::trace::mark("unreadable");
                 return;
             }
         };
+        crate::trace::mark("read");
         if last.as_ref() != Some(&bytes) {
             self.rows = self.page.lay_out(&bytes, &self.file, self.cols, &self.page.shown);
             self.round += 1;

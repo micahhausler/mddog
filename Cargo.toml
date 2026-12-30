@@ -11,7 +11,7 @@ documentation = "https://mddog.dev/docs"
 readme = "README.md"
 keywords = ["markdown", "terminal", "viewer", "mermaid", "tui"]
 categories = ["command-line-utilities", "text-processing"]
-include = ["/src", "/build.rs", "/assets/textmate", "/assets/themes", "/fixtures/colrv1.ttf", "/fixtures/gfm.md", "/reference/probes/langs.md", "/tests/textmate.golden", "/website/content/docs/config.mdx", "/config.example.toml", "/LICENSE", "/NOTICE", "/README.md"]
+include = ["/src", "/build.rs", "/assets/textmate", "/assets/themes", "/fixtures/colrv1.ttf", "/fixtures/gfm.md", "/reference/probes/langs.md", "/tests/look", "/tests/textmate.golden", "/website/content/docs/config.mdx", "/config.example.toml", "/LICENSE", "/NOTICE", "/README.md"]
 
 [package.metadata.binstall]
 pkg-fmt = "tgz"
@@ -59,7 +59,7 @@ tree-sitter-ruby = "0.23.1"
 tree-sitter-rust = "0.24.2"
 tree-sitter-typescript = "0.23.2"
 unicode-bidi = "0.3"
-unicode-properties = { version = "0.1.4", default-features = false, features = ["emoji"] }
+unicode-properties = { version = "0.1.4", default-features = false, features = ["emoji", "general-category"] }
 unicode-segmentation = "1"
 unicode-width = "0.2"
 libc = "0.2"
@@ -106,6 +106,10 @@ regex = "1.13.1"
 
 [profile.dev.package."*"]
 opt-level = 2
+
+# The pty tests draw many pages, and take a quarter of the CPU time with it.
+[profile.test]
+opt-level = 1
 
 [profile.release]
 # Full LTO with one codegen unit: 2.4 MB smaller than thin LTO. Unwinding stays on: the remote image

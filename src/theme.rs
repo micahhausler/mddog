@@ -289,7 +289,8 @@ fn read_small(path: &Path) -> Result<String, String> {
     if bytes.len() as u64 > MAX_FILE {
         return Err(format!("over {} KiB, too big for a theme", MAX_FILE / 1024));
     }
-    String::from_utf8(bytes).map_err(|_| "not UTF-8 text".into())
+    // As a CSS reader does, so the scan below knows one line end.
+    String::from_utf8(bytes).map(|s| s.replace("\r\n", "\n").replace(['\r', '\x0c'], "\n")).map_err(|_| "not UTF-8 text".into())
 }
 
 fn load(path: &Path, seen: &mut Vec<PathBuf>) -> Result<Theme, String> {
@@ -441,7 +442,7 @@ fn masks(css: &str) -> (String, String) {
             }
             q @ (b'"' | b'\'') => {
                 let mut j = i + 1;
-                while j < b.len() && b[j] != q && !matches!(b[j], b'\n' | b'\r' | b'\x0c') {
+                while j < b.len() && b[j] != q && b[j] != b'\n' {
                     j += if b[j] == b'\\' { 2 } else { 1 };
                 }
                 let j = j.min(b.len());
@@ -640,6 +641,25 @@ mod tests {
         let e = file(&dir.join("a.css")).unwrap_err();
         let (a, b) = (dir.join("a.css").display().to_string(), dir.join("sub/b.css").display().to_string());
         assert_eq!(e, format!("{a}: --mddog-base: {b}: --mddog-base: the chain of base themes loops back to {}", dir.join("a.css").canonicalize().unwrap().display()));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_theme_reads_the_same_with_any_line_end() {
+        let dir = std::env::temp_dir().join(format!("mddog-theme-ends-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("x.css");
+        let read = |css: &str| {
+            std::fs::write(&path, css).unwrap();
+            file(&path).map(|t| (t.palette.bg, t.unknown))
+        };
+        for css in [":root {\n  color-scheme: dark;\n  /* a\n  */ --mddog-bg:\n #010203;\n}\n", ":root{color-scheme:dark;--x:\"a\\\nb;--mddog-bg:c\";--mddog-bg:#010203}"] {
+            let want = read(css);
+            assert_eq!(want.as_ref().map(|t| t.0), Ok(0x010203));
+            for end in ["\r\n", "\r"] {
+                assert_eq!(read(&css.replace('\n', end)), want, "{end:?}");
+            }
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

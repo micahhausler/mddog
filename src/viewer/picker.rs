@@ -9,7 +9,7 @@ use nucleo_matcher::pattern::{CaseMatching, Normalization, Pattern};
 use nucleo_matcher::{Config, Matcher, Utf32Str};
 
 use super::Event;
-use super::keys::{Bind, Cmd, Keymap};
+use super::keys::{Bind, Cmd, Keymap, delete_word};
 use crate::config::{ListPreview, Position};
 use crate::term::{self, Click, Key};
 use crate::theme::{Palette, bg, fg};
@@ -458,6 +458,11 @@ impl Picker {
         true
     }
 
+    #[cfg(debug_assertions)]
+    pub fn halted(&self) -> bool {
+        self.stop.load(Ordering::Relaxed)
+    }
+
     /// Stops the walk, if one is running. The next `list` starts over.
     pub fn halt(&self) {
         self.stop.store(true, Ordering::Relaxed);
@@ -477,6 +482,10 @@ impl Picker {
         self.stop = Arc::default();
         self.wake = Some(wake.clone());
         walk(self.root.clone(), self.all, tx, wake, self.stop.clone());
+    }
+
+    pub fn walking(&self) -> bool {
+        !self.done && !self.stop.load(Ordering::Relaxed)
     }
 
     /// Waits up to `limit` for the walker's first batch, so a small folder shows whole at once.
@@ -659,10 +668,7 @@ impl Picker {
                 q.pop();
             }),
             Key::Ctrl('u') => self.edit(String::clear),
-            Key::Ctrl('w') => self.edit(|q| {
-                let keep = q.trim_end().char_indices().rfind(|(_, c)| c.is_whitespace()).map_or(0, |(i, c)| i + c.len_utf8());
-                q.truncate(keep);
-            }),
+            Key::Ctrl('w') => self.edit(delete_word),
             Key::Char(c) if !c.is_control() => self.edit(|q| q.push(c)),
             Key::Mouse(Click::Press, col, row) => {
                 self.pressed = split.row_at(col, row).is_some();

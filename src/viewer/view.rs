@@ -24,6 +24,9 @@ use crate::term::{self, Click, Input, Key, Probe, Size, Tty};
 use crate::theme::Theme;
 use crate::{config, editor, resume, trace, watch};
 
+#[cfg(debug_assertions)]
+mod check;
+
 /// How long the page waits on its remote images before it ticks slowly again and prefetches.
 const LATE_LIMIT: Duration = Duration::from_secs(60);
 const DOUBLE_CLICK: Duration = Duration::from_millis(400);
@@ -31,6 +34,7 @@ const COPY_FEEDBACK: Duration = Duration::from_secs(2);
 const NOTICE: Duration = Duration::from_secs(3);
 const UNKNOWN_KEYS_NOTICE: Duration = Duration::from_secs(10);
 const PROBE_WAIT: Duration = Duration::from_secs(1);
+const _: () = assert!(PROBE_WAIT.as_millis() >= 1000, "an answer over a slow ssh link takes hundreds of ms");
 /// When a start with no background answer asks for the scheme again.
 const SCHEME_REASK: Duration = Duration::from_secs(1);
 const CLICK_AGAIN: Duration = Duration::from_millis(300);
@@ -262,6 +266,11 @@ fn code_page(file: &Path, text: &str) -> String {
     format!("{fence}{lang}\n{text}{end}{fence}\n")
 }
 
+#[cfg(debug_assertions)]
+fn pixel_rows(p: &Pixels) -> Vec<Vec<u32>> {
+    super::cache::ink(p.width, &p.rgba)
+}
+
 fn snapper(engine: &Engine, scale: f64) -> impl FnMut(u32, u32) -> Option<Pixels> + '_ {
     move |top, height| engine.snapshot(f64::from(top) / scale, f64::from(height) / scale, scale, |n| Shm::create(kitty::shm_name(), n))
 }
@@ -444,15 +453,15 @@ fn start(file: PathBuf, stdin: bool, list: Option<PathBuf>) -> i32 {
     if let Some(p) = picker.as_mut() {
         p.list(tx.clone());
     }
-    let _ = picker.is_none().then(|| {
-        std::thread::Builder::new().stack_size(crate::render::STACK).spawn(move || {
+    if picker.is_none() {
+        let _ = std::thread::Builder::new().stack_size(crate::render::STACK).spawn(move || {
             let bytes = std::fs::read(&f2);
             let _ = worker_tx.send(bytes.map(|b| {
                 let src = String::from_utf8_lossy(&b).into_owned();
                 (b, src)
             }));
-        })
-    });
+        });
+    }
     // The macOS appearance (about 2 ms) and the Linux portal (up to 500 ms) are read while the file renders.
     std::thread::spawn(appearance::system_dark);
     let desktop = std::thread::spawn(appearance::desktop_dark);
@@ -693,9 +702,23 @@ impl Viewer {
     }
 
     fn event_loop(&mut self) {
+        let (mut rested, mut idle, mut taken) = (false, false, 0);
         while !self.quit {
             self.note_unknown_keys();
             let busy = self.late.is_some() || self.resize.pending() || self.prefetch_target().is_some();
+            let listing = self.listing && (self.picker.as_ref().is_some_and(Picker::walking) || self.preview.as_ref().is_some_and(Preview::pending));
+            let moving = busy || listing || self.glide.is_some() || self.links_due.is_some();
+            if !moving && !rested {
+                #[cfg(debug_assertions)]
+                self.check();
+                trace::mark(&format!("at rest taken={taken} wrote={}", trace::WROTE.load(Ordering::Relaxed)));
+            }
+            rested = !moving;
+            let still = rested && self.notice_until.is_none() && !self.cache.has_bands();
+            if still && !idle {
+                trace::mark(&format!("idle taken={taken} wrote={}", trace::WROTE.load(Ordering::Relaxed)));
+            }
+            idle = still;
             let mut timeout = if self.glide.is_some() {
                 GLIDE_FRAME
             } else if busy {
@@ -715,7 +738,13 @@ impl Viewer {
             while let Ok(e) = self.rx.try_recv() {
                 events.push(e);
             }
+            events.retain(|e| {
+                let Event::Taken(n) = *e else { return true };
+                (taken, rested, idle) = (n, false, false);
+                false
+            });
             if !events.is_empty() {
+                (rested, idle) = (false, false);
                 self.last_event = Instant::now();
             }
             // Only the last of a run of moves matters, so a fast pointer costs one hit-test per batch.
@@ -852,6 +881,7 @@ impl Viewer {
             }
             Event::Listed => self.picker.as_mut().is_some_and(Picker::receive) && self.listing,
             Event::Previewed => self.take_previews(),
+            Event::Taken(_) => false,
             Event::Notice(m) => {
                 self.notify(&m);
                 false
@@ -2164,8 +2194,10 @@ impl Viewer {
 
     fn dump_view(&self, path: &Path) {
         let (y, h) = self.view_css();
-        if let Some(png) = self.engine.snapshot(y, h, self.scale, |n| Some(vec![0; n])).and_then(|b| kitty::png(b.width, b.height, &b.rgba)) {
-            let _ = std::fs::write(path, png);
+        if let Some(png) = self.engine.snapshot(y, h, self.scale, |n| Some(vec![0; n])).and_then(|b| kitty::png(b.width, b.height, &b.rgba))
+            && let Err(e) = std::fs::write(path, png)
+        {
+            trace::log(format_args!("no view dump: {e}"));
         }
     }
 
@@ -2344,7 +2376,11 @@ impl Viewer {
     }
 
     fn enter_screen(&mut self, read: bool) {
-        let _ = self.tty.raw();
+        if self.tty.raw().is_err() {
+            // The terminal closed while the editor or the shell had it, and no key can come anymore.
+            self.quit = true;
+            return;
+        }
         self.tty.write(term::enter(self.probe.pixel_mouse, self.title_saved.is_some()).as_bytes());
         self.tty.write(term::BACKGROUND_QUERY.as_bytes());
         self.tty.flush();
@@ -2653,6 +2689,7 @@ impl Viewer {
 fn input_loop(fd: i32, tx: Sender<Event>, paused: Arc<AtomicBool>, first: Vec<u8>) {
     let mut buf = first;
     let mut chunk = [0u8; 1024];
+    let mut taken = 0;
     loop {
         if paused.load(Ordering::SeqCst) {
             std::thread::sleep(Duration::from_millis(20));
@@ -2668,6 +2705,7 @@ fn input_loop(fd: i32, tx: Sender<Event>, paused: Arc<AtomicBool>, first: Vec<u8
                 let _ = tx.send(Event::Quit);
                 return;
             }
+            trace::READ.fetch_add(n as usize, Ordering::Relaxed);
             buf.extend_from_slice(&chunk[..n as usize]);
         }
         for input in term::parse_input(&mut buf, !ready) {
@@ -2681,6 +2719,11 @@ fn input_loop(fd: i32, tx: Sender<Event>, paused: Arc<AtomicBool>, first: Vec<u8
             if tx.send(e).is_err() {
                 return;
             }
+        }
+        let now = trace::READ.load(Ordering::Relaxed) - buf.len();
+        if trace::enabled() && now != taken {
+            taken = now;
+            let _ = tx.send(Event::Taken(taken));
         }
     }
 }

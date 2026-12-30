@@ -4,12 +4,13 @@ pub mod screen;
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::os::fd::AsRawFd;
+use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use unicode_width::UnicodeWidthStr;
 
 /// Held for each whole write to the terminal, so writes from two threads never mix their bytes.
-pub static WRITE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+static WRITE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 pub struct Tty {
     out: File,
@@ -291,8 +292,7 @@ impl Tty {
     }
 
     pub fn write(&mut self, bytes: &[u8]) {
-        let _held = WRITE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        let _ = self.out.write_all(bytes);
+        write(&mut self.out, bytes);
     }
 
     pub fn flush(&mut self) {
@@ -314,7 +314,10 @@ impl Tty {
                 continue;
             }
             match self.out.read(&mut chunk) {
-                Ok(n) if n > 0 => buf.extend_from_slice(&chunk[..n]),
+                Ok(n) if n > 0 => {
+                    crate::trace::READ.fetch_add(n, Ordering::Relaxed);
+                    buf.extend_from_slice(&chunk[..n]);
+                }
                 _ => break,
             }
         }
@@ -446,6 +449,13 @@ pub const MOUSE_OFF: &str = "\x1b[?1003l\x1b[?1006l\x1b[?1016l\x1b]22;\x1b\\";
 /// Pop it before leaving the alternate screen: each screen keeps its own stack.
 pub const KEYS_ON: &str = "\x1b[>1u";
 pub const KEYS_OFF: &str = "\x1b[<1u";
+
+/// The tests wait for `WROTE` bytes, so every byte must go through here.
+pub fn write(out: &mut File, bytes: &[u8]) {
+    let _held = WRITE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _ = out.write_all(bytes);
+    crate::trace::WROTE.fetch_add(bytes.len(), Ordering::Relaxed);
+}
 
 /// Asks the terminal for a pointer shape (OSC 22). Terminals without OSC 22 ignore it.
 pub fn pointer(shape: &str) -> String {

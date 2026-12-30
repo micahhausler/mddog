@@ -29,6 +29,8 @@ pub enum Event {
     /// A file list preview finished drawing.
     Previewed,
     Notice(String),
+    /// Every byte the terminal sent up to this count is handled. Only for a traced run.
+    Taken(usize),
     Quit,
 }
 

@@ -6,7 +6,7 @@ How to change, test, and release mddog.
 
 mddog turns a Markdown file into image tiles: `render::doc::parse` makes the block tree, `render::layout` makes the display list, `Engine::snapshot` draws tiles, and the viewer or headless mode sends them.
 
-These rules hold across modules.
+These rules hold across modules. `rules.mjs` checks the ones that a text search can see, and that the docs, the workflows, and the code agree on names, keys, and numbers. When you move the code a rule watches, the rule fails until you point it at the new place.
 
 - `render` doesn't use `viewer`, `term`, `headless`, or `config`. The caller passes in what it needs.
 - The engine keeps no bitmap of the whole page. It draws each tile from the display list when asked.
@@ -52,7 +52,11 @@ docker run --rm --shm-size=2g -v "$PWD":/src -w /src rust:1-bookworm sh -c 'apt-
 
 The pty tests need the bigger `--shm-size`, and the render tests need the fonts.
 
-- `UPDATE_GOLDEN=1 cargo test` rewrites the math and TextMate golden files.
+- `UPDATE_GOLDEN=1 cargo test` rewrites the golden files. Read their diff: each changed line in `tests/look/` is something a reader sees change.
+- `tests/look/page.md` holds every kind of block. When you add a kind, or fix how one draws, add it there.
+- A debug build checks itself: each time the viewer has nothing left to do, `src/viewer/view/check.rs` compares its state and the tiles on screen with a fresh drawing, and panics when they differ. So each pty test also looks for state that a change forgot to update. When you add state that has to agree with other state, add it there.
+- `tests/screen.rs` uses the viewer inside a model of the terminal. When you add a screen, a mode, or a key that moves the page, add a step to its walk.
+- Pty tests start `mdd` with the helpers in `tests/pty/`. Wait with `Keys::settle` or `until`, never with a sleep, because CI is slower than any sleep. A test also removes the files it makes.
 - A test that launches `mdd` sets `MDDOG_CACHE_DIR` to `$TMPDIR/mddog-test-cache`, so it leaves the real cache alone.
 - A pty test that clicks a given word or button sets `MDDOG_DISPLAY_SCALE=2`, since CI runners have a 1x screen. Other tests run at the screen's own scale, because a forced 2x changes how tiles line up.
 

@@ -14,6 +14,8 @@ use core_text::string_attributes::{kCTFontAttributeName, kCTForegroundColorFromC
 use std::collections::HashMap;
 
 pub struct Fonts {
+    #[cfg(test)]
+    pub fixed: bool,
     fonts: HashMap<FontKey, CTFont>,
     lines: HashMap<(FontKey, String), Line>,
     /// The theme's body and code font lists, first choice first.
@@ -25,7 +27,15 @@ pub struct Fonts {
 
 impl Fonts {
     pub fn new() -> Fonts {
-        Fonts { fonts: HashMap::new(), lines: HashMap::new(), body: vec![], code: vec![], scale: 1.0 }
+        Fonts {
+            #[cfg(test)]
+            fixed: false,
+            fonts: HashMap::new(),
+            lines: HashMap::new(),
+            body: vec![],
+            code: vec![],
+            scale: 1.0,
+        }
     }
 
     pub fn set_families(&mut self, body: Vec<String>, code: Vec<String>) {
@@ -52,6 +62,10 @@ impl Fonts {
     }
 
     pub fn ascent_descent(&mut self, k: FontKey) -> (f32, f32) {
+        #[cfg(test)]
+        if self.fixed {
+            return fixed::ascent_descent(k);
+        }
         let f = self.font(k);
         (f.ascent() as f32, f.descent() as f32)
     }
@@ -103,6 +117,10 @@ impl Fonts {
     }
 
     pub fn measure(&mut self, k: FontKey, s: &str) -> f32 {
+        #[cfg(test)]
+        if self.fixed {
+            return fixed::measure(k, s);
+        }
         let (k, s) = shaped(k, s);
         let s = &*s;
         self.line(k, s).width
@@ -110,6 +128,10 @@ impl Fonts {
 
     /// x offset of the char at `idx` (in chars) from the start of the string.
     pub fn char_x(&mut self, k: FontKey, s: &str, idx: usize) -> f32 {
+        #[cfg(test)]
+        if self.fixed {
+            return fixed::char_x(k, s, idx);
+        }
         let idx = if idx > 0 { idx + k.lead.chars().count() } else { 0 };
         let (k, s) = shaped(k, s);
         let s = &*s;

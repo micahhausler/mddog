@@ -10,6 +10,7 @@ permissions:
 jobs:
   prepare:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Check the tag matches both versions
@@ -50,6 +51,7 @@ jobs:
           - { os: macos-latest, target: x86_64-apple-darwin, name: mdd-macos-x86_64 }
           - { os: macos-latest, target: aarch64-apple-darwin, name: mdd-macos-arm64 }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     env:
       TARGET: ${{ matrix.target }}
       NAME: ${{ matrix.name }}
@@ -86,6 +88,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
@@ -97,6 +100,7 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:

@@ -1,4 +1,4 @@
-use super::keys::{Bind, Cmd, Keymap, Look};
+use super::keys::{Bind, Cmd, Keymap, Look, delete_word};
 use super::labels::{self, Labels};
 use crate::term::Key;
 
@@ -19,6 +19,7 @@ pub const TOC_BAR: u16 = 3;
 pub const RESIZE_DEBOUNCE: std::time::Duration = std::time::Duration::from_millis(120);
 /// A jump key this soon after the last one glides in `FAST_GLIDE`, so a held key keeps up.
 pub const REPEAT: std::time::Duration = std::time::Duration::from_millis(100);
+const _: () = assert!(REPEAT.as_millis() > 90, "macOS repeats a held key each 90 ms by default");
 pub const FAST_GLIDE: std::time::Duration = std::time::Duration::from_millis(50);
 /// How long a glide over one screen takes. A shorter glide takes its share.
 pub const GLIDE_PER_PAGE: std::time::Duration = std::time::Duration::from_millis(200);
@@ -665,8 +666,7 @@ impl App {
                     vec![Action::Status]
                 }
                 Key::Ctrl('w') => {
-                    let keep = draft.trim_end().rfind(char::is_whitespace).map_or(0, |i| i + 1);
-                    draft.truncate(keep);
+                    delete_word(draft);
                     vec![Action::Status]
                 }
                 Key::Char(c) if !c.is_control() => {
@@ -1627,6 +1627,13 @@ mod tests {
         assert_eq!(a.prompt.as_deref(), Some("a "));
         a.handle(Key::Ctrl('u'));
         assert_eq!(a.prompt.as_deref(), Some(""));
+    }
+
+    #[test]
+    fn ctrl_w_in_the_prompt_deletes_after_a_wide_space() {
+        let mut a = app(100, 20);
+        keys(&mut a, &[Key::Char('/'), Key::Char('a'), Key::Char('\u{3000}'), Key::Char('b'), Key::Ctrl('w')]);
+        assert_eq!(a.prompt.as_deref(), Some("a\u{3000}"));
     }
 
     #[test]

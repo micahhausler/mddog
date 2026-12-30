@@ -165,6 +165,8 @@ struct Line {
 }
 
 pub struct Fonts {
+    #[cfg(test)]
+    pub fixed: bool,
     fs: FontSystem,
     cache: SwashCache,
     lines: HashMap<(FontKey, String), Line>,
@@ -179,7 +181,18 @@ impl Fonts {
     pub fn new() -> Fonts {
         let sys = system();
         let fs = FontSystem::new_with_locale_and_db(sys.locale.clone(), sys.db.clone());
-        Fonts { fs, cache: SwashCache::new(), lines: HashMap::new(), metrics: HashMap::new(), weights: HashMap::new(), body: sys.sans.clone(), code: sys.mono.clone(), scale: 1.0 }
+        Fonts {
+            #[cfg(test)]
+            fixed: false,
+            fs,
+            cache: SwashCache::new(),
+            lines: HashMap::new(),
+            metrics: HashMap::new(),
+            weights: HashMap::new(),
+            body: sys.sans.clone(),
+            code: sys.mono.clone(),
+            scale: 1.0,
+        }
     }
 
     pub fn set_families(&mut self, body: Vec<String>, code: Vec<String>) {
@@ -228,6 +241,10 @@ fn attrs(name: &str, k: FontKey, weight: Weight) -> Attrs<'_> {
 
 impl Fonts {
     pub fn ascent_descent(&mut self, k: FontKey) -> (f32, f32) {
+        #[cfg(test)]
+        if self.fixed {
+            return fixed::ascent_descent(k);
+        }
         let k = FontKey { track: 0, ..k };
         if let Some(m) = self.metrics.get(&k) {
             return *m;
@@ -297,12 +314,20 @@ impl Fonts {
     }
 
     pub fn measure(&mut self, k: FontKey, s: &str) -> f32 {
+        #[cfg(test)]
+        if self.fixed {
+            return fixed::measure(k, s);
+        }
         let (k, s) = shaped(k, s);
         let s = &*s;
         self.line(k, s).w
     }
 
     pub fn char_x(&mut self, k: FontKey, s: &str, idx: usize) -> f32 {
+        #[cfg(test)]
+        if self.fixed {
+            return fixed::char_x(k, s, idx);
+        }
         let idx = if idx > 0 { idx + k.lead.chars().count() } else { 0 };
         let (k, s) = shaped(k, s);
         let s = &*s;

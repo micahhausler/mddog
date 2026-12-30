@@ -82,7 +82,7 @@ pub fn prefetch(blocks: &[Block], th: &Theme) {
     MEMO.set(memo);
 }
 
-fn svg(src: &str, th: &Theme) -> Option<String> {
+pub(super) fn svg(src: &str, th: &Theme) -> Option<String> {
     use mermaid_rs_renderer::DiagramKind;
     // The renderer's own parser skips comments, directives and front matter before the header.
     let kind = mermaid_rs_renderer::parse_mermaid(src).ok()?.graph.kind;

@@ -1,0 +1,1378 @@
+
+lines 1-4 gap 36.0 height 112.5 "title\tLook\ntags\t[one, two]\n"
+  111.0 0.0 240.9 1.5 c0 rect ffd1d9e0 r0.0
+  131.1 14.7 46.8 27.6 c0 text "title" 24.00px style 4b00 track 0 1f2328
+  219.0 14.7 52.8 27.6 c0 text "Look" 24.00px style 0 track 0 1f2328
+  111.0 56.0 240.9 55.0 c0 rect fff6f8fa r0.0
+  111.0 56.0 240.9 1.5 c0 rect ffd1d9e0 r0.0
+  130.5 70.2 48.0 27.6 c0 text "tags" 24.00px style 4b00 track 0 1f2328
+  219.0 70.2 55.2 27.6 c0 text "[one," 24.00px style 0 track 0 1f2328
+  281.4 70.2 48.0 27.6 c0 text "two]" 24.00px style 0 track 0 1f2328
+  111.0 111.0 240.9 1.5 c0 rect ffd1d9e0 r0.0
+  111.0 0.0 1.5 112.5 c0 rect ffd1d9e0 r0.0
+  200.0 0.0 1.5 112.5 c0 rect ffd1d9e0 r0.0
+  350.0 0.0 1.5 112.5 c0 rect ffd1d9e0 r0.0
+  76.2 20.1 10.8 20.7 c0 text "2" 18.00px style 14 track 0 59636e unsearched
+  76.2 75.6 10.8 20.7 c0 text "3" 18.00px style 14 track 0 59636e unsearched
+  number 2 36.3
+  number 3 91.8
+
+lines 6-6 gap 24.0 height 87.9 "Everything the page can draw\n"
+  111.0 14.4 254.4 55.2 c0 text "Everything" 48.00px style 4b00 track 0 1f2328
+  382.2 14.4 69.6 55.2 c0 text "the" 48.00px style 4b00 track 0 1f2328
+  468.6 14.4 105.6 55.2 c0 text "page" 48.00px style 4b00 track 0 1f2328
+  591.0 14.4 79.2 55.2 c0 text "can" 48.00px style 4b00 track 0 1f2328
+  687.0 14.4 115.2 55.2 c0 text "draw" 48.00px style 4b00 track 0 1f2328
+  111.0 86.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  76.2 41.4 10.8 20.7 c0 text "6" 18.00px style 14 track 0 59636e unsearched
+  head 1 12.0 "Everything the page can draw"
+  number 6 57.6
+  anchor everything-the-page-can-draw 12.0
+
+lines 8-11 gap 24.0 height 216.0 "Plain bold, italic, both, struck, single, code, bold code, ins, Ctrl + C, H2O and x2. A long-hyphenated-compound-word-that-wraps-at-its-hyphens and enough words after it that this paragraph takes three lines on the page, so its line height shows. Soft break here, hard break\nand one\nmore. Escapes: *stars*, $5, © →. An emoji 😀 👩\u{200d}👩\u{200d}👧, a flag 🇫🇷 and a shortcode :tada:.\n"
+  523.8 5.4 65.2 27.5 c0 rect ffeff1f3 r9.0
+  603.4 5.4 135.5 27.5 c0 rect ffeff1f3 r9.0
+  798.9 5.4 63.2 27.5 c0 rect fff6f8fa stroke 1.5 ffd1d9e0 r9.0
+  888.5 5.4 26.5 27.5 c0 rect fff6f8fa stroke 1.5 ffd1d9e0 r9.0
+  111.0 4.2 55.2 27.6 c0 text "Plain" 24.00px style 0 track 0 1f2328
+  173.4 4.2 48.0 27.6 c0 text "bold" 24.00px style 4b00 track 0 1f2328
+  221.4 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  235.8 4.2 52.8 27.6 c0 text "italic" 24.00px style 2 track 0 1f2328
+  288.6 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  303.0 4.2 48.0 27.6 c0 text "both" 24.00px style 4b02 track 0 1f2328
+  351.0 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  365.4 4.2 67.2 27.6 c0 text "struck" 24.00px style 0 track 0 1f2328 strike
+  432.6 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  447.0 4.2 62.4 27.6 c0 text "single" 24.00px style 0 track 0 1f2328 strike
+  509.4 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  532.0 7.5 48.9 23.4 c0 text "code" 20.38px style 4 track 0 1f2328
+  589.0 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  611.6 7.5 53.0 23.4 c0 text "bold" 20.38px style 4b04 track 0 1f2328
+  677.8 7.5 53.0 23.4 c0 text "code" 20.38px style 4b04 track 0 1f2328
+  738.9 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  753.3 4.2 31.2 27.6 c0 text "ins" 24.00px style 0 track 0 1f2328 under
+  784.5 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  806.1 7.5 48.9 23.4 c0 text "Ctrl" 20.38px style 4 track 0 1f2328
+  869.3 4.2 12.0 27.6 c0 text "+" 24.00px style 0 track 0 1f2328
+  895.7 7.5 12.2 23.4 c0 text "C" 20.38px style 4 track 0 1f2328
+  915.0 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  929.4 4.2 16.8 27.6 c0 text "H" 24.00px style 0 track 0 1f2328
+  946.2 14.4 9.0 20.7 c0 text "2" 18.00px style 0 track 0 1f2328
+  955.2 4.2 16.8 27.6 c0 text "O" 24.00px style 0 track 0 1f2328
+  979.2 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  1022.4 4.2 12.0 27.6 c0 text "x" 24.00px style 0 track 0 1f2328
+  1034.4 -0.0 9.0 20.7 c0 text "2" 18.00px style 0 track 0 1f2328
+  1043.4 4.2 7.2 27.6 c0 text "." 24.00px style 0 track 0 1f2328
+  1057.8 4.2 16.8 27.6 c0 text "A" 24.00px style 0 track 0 1f2328
+  111.0 40.2 55.2 27.6 c0 text "long-" 24.00px style 0 track 0 1f2328
+  166.2 40.2 127.2 27.6 c0 text "hyphenated-" 24.00px style 0 track 0 1f2328
+  293.4 40.2 112.8 27.6 c0 text "compound-" 24.00px style 0 track 0 1f2328
+  406.2 40.2 64.8 27.6 c0 text "word-" 24.00px style 0 track 0 1f2328
+  471.0 40.2 50.4 27.6 c0 text "that-" 24.00px style 0 track 0 1f2328
+  521.4 40.2 76.8 27.6 c0 text "wraps-" 24.00px style 0 track 0 1f2328
+  598.2 40.2 31.2 27.6 c0 text "at-" 24.00px style 0 track 0 1f2328
+  629.4 40.2 38.4 27.6 c0 text "its-" 24.00px style 0 track 0 1f2328
+  667.8 40.2 84.0 27.6 c0 text "hyphens" 24.00px style 0 track 0 1f2328
+  759.0 40.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  802.2 40.2 72.0 27.6 c0 text "enough" 24.00px style 0 track 0 1f2328
+  881.4 40.2 64.8 27.6 c0 text "words" 24.00px style 0 track 0 1f2328
+  953.4 40.2 50.4 27.6 c0 text "after" 24.00px style 0 track 0 1f2328
+  1011.0 40.2 14.4 27.6 c0 text "it" 24.00px style 0 track 0 1f2328
+  1032.6 40.2 38.4 27.6 c0 text "that" 24.00px style 0 track 0 1f2328
+  111.0 76.2 38.4 27.6 c0 text "this" 24.00px style 0 track 0 1f2328
+  156.6 76.2 108.0 27.6 c0 text "paragraph" 24.00px style 0 track 0 1f2328
+  271.8 76.2 55.2 27.6 c0 text "takes" 24.00px style 0 track 0 1f2328
+  334.2 76.2 55.2 27.6 c0 text "three" 24.00px style 0 track 0 1f2328
+  396.6 76.2 50.4 27.6 c0 text "lines" 24.00px style 0 track 0 1f2328
+  454.2 76.2 24.0 27.6 c0 text "on" 24.00px style 0 track 0 1f2328
+  485.4 76.2 31.2 27.6 c0 text "the" 24.00px style 0 track 0 1f2328
+  523.8 76.2 55.2 27.6 c0 text "page," 24.00px style 0 track 0 1f2328
+  586.2 76.2 24.0 27.6 c0 text "so" 24.00px style 0 track 0 1f2328
+  617.4 76.2 26.4 27.6 c0 text "its" 24.00px style 0 track 0 1f2328
+  651.0 76.2 38.4 27.6 c0 text "line" 24.00px style 0 track 0 1f2328
+  696.6 76.2 62.4 27.6 c0 text "height" 24.00px style 0 track 0 1f2328
+  766.2 76.2 72.0 27.6 c0 text "shows." 24.00px style 0 track 0 1f2328
+  845.4 76.2 43.2 27.6 c0 text "Soft" 24.00px style 0 track 0 1f2328
+  895.8 76.2 60.0 27.6 c0 text "break" 24.00px style 0 track 0 1f2328
+  963.0 76.2 55.2 27.6 c0 text "here," 24.00px style 0 track 0 1f2328
+  1025.4 76.2 48.0 27.6 c0 text "hard" 24.00px style 0 track 0 1f2328
+  111.0 112.2 60.0 27.6 c0 text "break" 24.00px style 0 track 0 1f2328
+  111.0 148.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  154.2 148.2 36.0 27.6 c0 text "one" 24.00px style 0 track 0 1f2328
+  111.0 184.2 60.0 27.6 c0 text "more." 24.00px style 0 track 0 1f2328
+  178.2 184.2 96.0 27.6 c0 text "Escapes:" 24.00px style 0 track 0 1f2328
+  281.4 184.2 86.4 27.6 c0 text "*stars*," 24.00px style 0 track 0 1f2328
+  375.0 184.2 31.2 27.6 c0 text "$5," 24.00px style 0 track 0 1f2328
+  413.4 184.2 12.0 27.6 c0 text "©" 24.00px style 0 track 0 1f2328
+  432.6 184.2 19.2 27.6 c0 text "→." 24.00px style 0 track 0 1f2328
+  459.0 184.2 28.8 27.6 c0 text "An" 24.00px style 0 track 0 1f2328
+  495.0 184.2 55.2 27.6 c0 text "emoji" 24.00px style 0 track 0 1f2328
+  557.4 184.2 24.0 27.6 c0 text "😀" 24.00px style 0 track 0 1f2328
+  588.6 184.2 103.2 27.6 c0 text "👩\u{200d}👩\u{200d}👧," 24.00px style 0 track 0 1f2328
+  699.0 184.2 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  718.2 184.2 38.4 27.6 c0 text "flag" 24.00px style 0 track 0 1f2328
+  763.8 184.2 48.0 27.6 c0 text "🇫🇷" 24.00px style 0 track 0 1f2328
+  819.0 184.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  862.2 184.2 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  881.4 184.2 103.2 27.6 c0 text "shortcode" 24.00px style 0 track 0 1f2328
+  991.8 184.2 64.8 27.6 c0 text ":tada:." 24.00px style 0 track 0 1f2328
+  76.2 9.6 10.8 20.7 c0 text "8" 18.00px style 14 track 0 59636e unsearched
+  number 8 25.8
+
+lines 13-13 gap 24.0 height 72.0 "Web, upper, local, code link, https://example.com/a, https://example.com/x?a=1. and www.example.org, top, heading. ==Marked== text.\n"
+  305.4 5.4 126.3 27.5 c0 rect ffeff1f3 r9.0
+  111.0 4.2 40.8 27.6 c0 text "Web" 24.00px style 0 track 0 0969da under
+  151.8 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  166.2 4.2 60.0 27.6 c0 text "upper" 24.00px style 0 track 0 0969da under
+  226.2 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  240.6 4.2 50.4 27.6 c0 text "local" 24.00px style 0 track 0 0969da under
+  291.0 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  313.6 7.5 48.9 23.4 c0 text "code" 20.38px style 4 track 0 0969da under
+  362.5 28.2 12.2 1.3 c0 rect ff0969da r0.0
+  374.7 7.5 48.9 23.4 c0 text "link" 20.38px style 4 track 0 0969da under
+  431.7 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  446.1 4.2 237.6 27.6 c0 text "https://example.com/a" 24.00px style 0 track 0 0969da under
+  683.7 4.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  698.1 4.2 285.6 27.6 c0 text "https://example.com/x?a=1" 24.00px style 0 track 0 0969da under
+  983.7 4.2 7.2 27.6 c0 text "." 24.00px style 0 track 0 1f2328
+  998.1 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  111.0 40.2 184.8 27.6 c0 text "www.example.org" 24.00px style 0 track 0 0969da under
+  295.8 40.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  310.2 40.2 31.2 27.6 c0 text "top" 24.00px style 0 track 0 0969da under
+  341.4 40.2 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  355.8 40.2 79.2 27.6 c0 text "heading" 24.00px style 0 track 0 0969da under
+  435.0 40.2 7.2 27.6 c0 text "." 24.00px style 0 track 0 1f2328
+  449.4 40.2 124.8 27.6 c0 text "==Marked==" 24.00px style 0 track 0 1f2328
+  581.4 40.2 45.6 27.6 c0 text "text." 24.00px style 0 track 0 1f2328
+  65.4 9.6 21.6 20.7 c0 text "13" 18.00px style 14 track 0 59636e unsearched
+  link 111.0 0.0 40.8 36.0 https://example.com
+  link 166.2 0.0 60.0 36.0 HTTPS://EXAMPLE.COM
+  link 240.6 0.0 50.4 36.0 page.md
+  link 305.4 0.0 126.3 36.0 https://example.com/c
+  link 446.1 0.0 237.6 36.0 https://example.com/a
+  link 698.1 0.0 285.6 36.0 https://example.com/x?a=1
+  link 111.0 36.0 184.8 36.0 http://www.example.org
+  link 310.2 36.0 31.2 36.0 #
+  link 355.8 36.0 79.2 36.0 #lists
+  number 13 25.8
+
+lines 15-15 gap 24.0 height 69.3 "Heading with code and a link\n"
+  346.8 15.6 104.1 41.3 c0 rect ffeff1f3 r9.0
+  111.0 13.8 138.6 41.4 c0 text "Heading" 36.00px style 4b00 track 0 1f2328
+  262.2 13.8 72.0 41.4 c0 text "with" 36.00px style 4b02 track 0 1f2328
+  359.0 18.6 79.6 35.2 c0 text "code" 30.62px style 4b04 track 0 1f2328
+  463.5 13.8 59.4 41.4 c0 text "and" 36.00px style 4b00 track 0 1f2328
+  535.5 13.8 19.8 41.4 c0 text "a" 36.00px style 4b00 track 0 1f2328
+  567.9 13.8 64.8 41.4 c0 text "link" 36.00px style 4b00 track 0 0969da under
+  111.0 67.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  65.4 30.0 21.6 20.7 c0 text "15" 18.00px style 14 track 0 59636e unsearched
+  link 567.9 12.0 64.8 45.0 https://example.com
+  head 2 12.0 "Heading with code and a link"
+  number 15 46.2
+  anchor heading-with-code-and-a-link 12.0
+
+lines 16-16 gap 24.0 height 49.5 "Three\n"
+  111.0 13.5 88.5 34.5 c0 text "Three" 30.00px style 4b00 track 0 1f2328
+  65.4 24.3 21.6 20.7 c0 text "16" 18.00px style 14 track 0 59636e unsearched
+  head 3 12.0 "Three"
+  number 16 40.5
+  anchor three 12.0
+
+lines 17-17 gap 24.0 height 36.0 "Text right under a heading.\n"
+  111.0 4.2 48.0 27.6 c0 text "Text" 24.00px style 0 track 0 1f2328
+  166.2 4.2 50.4 27.6 c0 text "right" 24.00px style 0 track 0 1f2328
+  223.8 4.2 60.0 27.6 c0 text "under" 24.00px style 0 track 0 1f2328
+  291.0 4.2 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  310.2 4.2 86.4 27.6 c0 text "heading." 24.00px style 0 track 0 1f2328
+  65.4 9.6 21.6 20.7 c0 text "17" 18.00px style 14 track 0 59636e unsearched
+  number 17 25.8
+
+lines 18-18 gap 24.0 height 42.0 "Four\n"
+  111.0 13.2 57.6 27.6 c0 text "Four" 24.00px style 4b00 track 0 1f2328
+  65.4 18.6 21.6 20.7 c0 text "18" 18.00px style 14 track 0 59636e unsearched
+  head 4 12.0 "Four"
+  number 18 34.8
+  anchor four 12.0
+
+lines 19-19 gap 24.0 height 38.2 "Five\n"
+  111.0 13.0 46.2 24.1 c0 text "Five" 21.00px style 4b00 track 0 1f2328
+  65.4 15.8 21.6 20.7 c0 text "19" 18.00px style 14 track 0 59636e unsearched
+  head 5 12.0 "Five"
+  number 19 32.0
+  anchor five 12.0
+
+lines 20-20 gap 24.0 height 37.5 "Six\n"
+  111.0 13.0 33.6 23.4 c0 text "Six" 20.38px style 4b00 track 0 59636e
+  65.4 15.2 21.6 20.7 c0 text "20" 18.00px style 14 track 0 59636e unsearched
+  head 6 12.0 "Six"
+  number 20 31.4
+  anchor six 12.0
+
+lines 22-25 gap 24.0 height 69.3 "Centered heading\n"
+  448.8 13.8 158.4 41.4 c0 text "Centered" 36.00px style 4b00 track 0 1f2328
+  619.8 13.8 131.4 41.4 c0 text "heading" 36.00px style 4b00 track 0 1f2328
+  111.0 67.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  65.4 30.0 21.6 20.7 c0 text "22" 18.00px style 14 track 0 59636e unsearched
+  head 2 12.0 "Centered heading"
+  number 22 46.2
+  anchor centered-heading 12.0
+
+lines 22-25 gap 24.0 height 49.5 "Right heading\n"
+  892.5 13.5 76.5 34.5 c0 text "Right" 30.00px style 4b00 track 0 1f2328
+  979.5 13.5 109.5 34.5 c0 text "heading" 30.00px style 4b00 track 0 1f2328
+  head 3 12.0 "Right heading"
+  anchor right-heading 12.0
+
+lines 22-25 gap 24.0 height 36.0 "Centered paragraph\n"
+  494.4 4.2 96.0 27.6 c0 text "Centered" 24.00px style 0 track 0 1f2328
+  597.6 4.2 108.0 27.6 c0 text "paragraph" 24.00px style 0 track 0 1f2328
+
+lines 22-31 gap 24.0 height 96.0 "Centered block\nLeft inside centered\n"
+  520.8 4.2 96.0 27.6 c0 text "Centered" 24.00px style 0 track 0 1f2328
+  624.0 4.2 55.2 27.6 c0 text "block" 24.00px style 0 track 0 1f2328
+  111.0 64.2 43.2 27.6 c0 text "Left" 24.00px style 0 track 0 1f2328
+  161.4 64.2 62.4 27.6 c0 text "inside" 24.00px style 0 track 0 1f2328
+  231.0 64.2 91.2 27.6 c0 text "centered" 24.00px style 0 track 0 1f2328
+  65.4 9.6 21.6 20.7 c0 text "27" 18.00px style 14 track 0 59636e unsearched
+  65.4 69.6 21.6 20.7 c0 text "29" 18.00px style 14 track 0 59636e unsearched
+  number 27 25.8
+  number 29 85.8
+
+lines 33-33 gap 24.0 height 69.3 "Lists\n"
+  111.0 13.8 91.8 41.4 c0 text "Lists" 36.00px style 4b00 track 0 1f2328
+  111.0 67.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  65.4 30.0 21.6 20.7 c0 text "33" 18.00px style 14 track 0 59636e unsearched
+  head 2 12.0 "Lists"
+  number 33 46.2
+  anchor lists 12.0
+
+lines 35-48 gap 24.0 height 555.9 "One\nNested one\nDeep one\nDeepest one\nDeep two\nTwo\nLoose paragraph\nHeading in an item\n\nAfter a rule\n"
+  132.6 4.2 19.2 27.6 c0 text "1." 24.00px style 0 track 0 1f2328 unsearched
+  159.0 4.2 40.8 27.6 c0 text "One" 24.00px style 0 track 0 1f2328
+  185.4 64.2 14.4 27.6 c0 text "i." 24.00px style 0 track 0 1f2328 unsearched
+  207.0 64.2 72.0 27.6 c0 text "Nested" 24.00px style 0 track 0 1f2328
+  286.2 64.2 36.0 27.6 c0 text "one" 24.00px style 0 track 0 1f2328
+  228.6 100.2 19.2 27.6 c0 text "a." 24.00px style 0 track 0 1f2328 unsearched
+  255.0 100.2 52.8 27.6 c0 text "Deep" 24.00px style 0 track 0 1f2328
+  315.0 100.2 36.0 27.6 c0 text "one" 24.00px style 0 track 0 1f2328
+  276.6 136.2 19.2 27.6 c0 text "a." 24.00px style 0 track 0 1f2328 unsearched
+  303.0 136.2 84.0 27.6 c0 text "Deepest" 24.00px style 0 track 0 1f2328
+  394.2 136.2 36.0 27.6 c0 text "one" 24.00px style 0 track 0 1f2328
+  228.6 178.2 19.2 27.6 c0 text "b." 24.00px style 0 track 0 1f2328 unsearched
+  255.0 178.2 52.8 27.6 c0 text "Deep" 24.00px style 0 track 0 1f2328
+  315.0 178.2 36.0 27.6 c0 text "two" 24.00px style 0 track 0 1f2328
+  132.6 238.2 19.2 27.6 c0 text "2." 24.00px style 0 track 0 1f2328 unsearched
+  159.0 238.2 45.6 27.6 c0 text "Two" 24.00px style 0 track 0 1f2328
+  159.0 298.2 64.8 27.6 c0 text "Loose" 24.00px style 0 track 0 1f2328
+  231.0 298.2 108.0 27.6 c0 text "paragraph" 24.00px style 0 track 0 1f2328
+  159.0 368.4 184.8 55.2 c0 text "Heading" 48.00px style 4b00 track 0 1f2328
+  360.6 368.4 43.2 55.2 c0 text "in" 48.00px style 4b00 track 0 1f2328
+  420.6 368.4 52.8 55.2 c0 text "an" 48.00px style 4b00 track 0 1f2328
+  490.2 368.4 96.0 55.2 c0 text "item" 48.00px style 4b00 track 0 1f2328
+  159.0 440.4 930.0 1.5 c0 rect ffd1d9e0 r0.0
+  159.0 477.9 930.0 6.0 c0 rect ffd1d9e0 r0.0
+  159.0 524.1 55.2 27.6 c0 text "After" 24.00px style 0 track 0 1f2328
+  221.4 524.1 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  240.6 524.1 43.2 27.6 c0 text "rule" 24.00px style 0 track 0 1f2328
+  65.4 9.6 21.6 20.7 c0 text "35" 18.00px style 14 track 0 59636e unsearched
+  65.4 69.6 21.6 20.7 c0 text "36" 18.00px style 14 track 0 59636e unsearched
+  65.4 105.6 21.6 20.7 c0 text "37" 18.00px style 14 track 0 59636e unsearched
+  65.4 141.6 21.6 20.7 c0 text "38" 18.00px style 14 track 0 59636e unsearched
+  65.4 183.6 21.6 20.7 c0 text "39" 18.00px style 14 track 0 59636e unsearched
+  65.4 243.6 21.6 20.7 c0 text "40" 18.00px style 14 track 0 59636e unsearched
+  65.4 303.6 21.6 20.7 c0 text "42" 18.00px style 14 track 0 59636e unsearched
+  65.4 395.4 21.6 20.7 c0 text "44" 18.00px style 14 track 0 59636e unsearched
+  65.4 472.5 21.6 20.7 c0 text "46" 18.00px style 14 track 0 59636e unsearched
+  65.4 529.5 21.6 20.7 c0 text "48" 18.00px style 14 track 0 59636e unsearched
+  head 1 366.0 "Heading in an item"
+  number 35 25.8
+  number 36 85.8
+  number 37 121.8
+  number 38 157.8
+  number 39 199.8
+  number 40 259.8
+  number 42 319.8
+  number 44 411.6
+  number 46 488.7
+  number 48 545.7
+  anchor heading-in-an-item 366.0
+
+lines 49-53 gap 24.0 height 144.0 "a\nb\nc\nd\n"
+  133.8 13.7 8.4 8.4 c0 rect ff1f2328 r4.2
+  159.0 4.2 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  181.8 49.7 8.4 8.4 c0 rect 00000000 stroke 1.5 ff1f2328 r4.2
+  207.0 40.2 12.0 27.6 c0 text "b" 24.00px style 0 track 0 1f2328
+  229.8 85.7 8.4 8.4 c0 rect ff1f2328 r0.0
+  255.0 76.2 12.0 27.6 c0 text "c" 24.00px style 0 track 0 1f2328
+  277.8 121.7 8.4 8.4 c0 rect ff1f2328 r0.0
+  303.0 112.2 12.0 27.6 c0 text "d" 24.00px style 0 track 0 1f2328
+  65.4 9.6 21.6 20.7 c0 text "49" 18.00px style 14 track 0 59636e unsearched
+  65.4 45.6 21.6 20.7 c0 text "50" 18.00px style 14 track 0 59636e unsearched
+  65.4 81.6 21.6 20.7 c0 text "51" 18.00px style 14 track 0 59636e unsearched
+  65.4 117.6 21.6 20.7 c0 text "52" 18.00px style 14 track 0 59636e unsearched
+  number 49 25.8
+  number 50 61.8
+  number 51 97.8
+  number 52 133.8
+
+lines 54-56 gap 24.0 height 78.0 "Seven\nEight\n"
+  132.6 4.2 19.2 27.6 c0 text "7." 24.00px style 0 track 0 1f2328 unsearched
+  159.0 4.2 64.8 27.6 c0 text "Seven" 24.00px style 0 track 0 1f2328
+  132.6 46.2 19.2 27.6 c0 text "8." 24.00px style 0 track 0 1f2328 unsearched
+  159.0 46.2 55.2 27.6 c0 text "Eight" 24.00px style 0 track 0 1f2328
+  65.4 9.6 21.6 20.7 c0 text "54" 18.00px style 14 track 0 59636e unsearched
+  65.4 51.6 21.6 20.7 c0 text "55" 18.00px style 14 track 0 59636e unsearched
+  number 54 25.8
+  number 55 67.8
+
+lines 57-61 gap 24.0 height 120.0 "Done bold code link\nOpen\nNested\n"
+  125.4 9.8 19.5 19.5 c0 rect ffd1d1d1 stroke 1.5 ffd1d1d1 r3.0
+  125.4 9.8 19.5 19.5 c0 poly 3 points ffededed 2.8 fill=false
+  274.2 5.4 65.2 27.5 c0 rect ffeff1f3 r9.0
+  159.0 4.2 52.8 27.6 c0 text "Done" 24.00px style 0 track 0 1f2328
+  219.0 4.2 48.0 27.6 c0 text "bold" 24.00px style 4b00 track 0 1f2328
+  282.4 7.5 48.9 23.4 c0 text "code" 20.38px style 4 track 0 1f2328
+  346.6 4.2 38.4 27.6 c0 text "link" 24.00px style 0 track 0 0969da under
+  125.4 51.8 19.5 19.5 c0 rect fff8f8f8 stroke 1.5 ffd1d1d1 r3.0
+  159.0 46.2 52.8 27.6 c0 text "Open" 24.00px style 0 track 0 1f2328
+  125.4 93.8 19.5 19.5 c0 rect fff8f8f8 stroke 1.5 ffd1d1d1 r3.0
+  173.4 93.8 19.5 19.5 c0 rect ffd1d1d1 stroke 1.5 ffd1d1d1 r3.0
+  173.4 93.8 19.5 19.5 c0 poly 3 points ffededed 2.8 fill=false
+  207.0 88.2 72.0 27.6 c0 text "Nested" 24.00px style 0 track 0 1f2328
+  65.4 9.6 21.6 20.7 c0 text "57" 18.00px style 14 track 0 59636e unsearched
+  65.4 51.6 21.6 20.7 c0 text "58" 18.00px style 14 track 0 59636e unsearched
+  65.4 93.6 21.6 20.7 c0 text "60" 18.00px style 14 track 0 59636e unsearched
+  link 346.6 0.0 38.4 36.0 https://example.com
+  number 57 25.8
+  number 58 67.8
+  number 60 109.8
+
+lines 62-65 gap 24.0 height 96.0 "Loose done\nLoose open\n"
+  125.4 9.8 19.5 19.5 c0 rect ffd1d1d1 stroke 1.5 ffd1d1d1 r3.0
+  125.4 9.8 19.5 19.5 c0 poly 3 points ffededed 2.8 fill=false
+  159.0 4.2 64.8 27.6 c0 text "Loose" 24.00px style 0 track 0 1f2328
+  231.0 4.2 48.0 27.6 c0 text "done" 24.00px style 0 track 0 1f2328
+  125.4 69.8 19.5 19.5 c0 rect fff8f8f8 stroke 1.5 ffd1d1d1 r3.0
+  159.0 64.2 64.8 27.6 c0 text "Loose" 24.00px style 0 track 0 1f2328
+  231.0 64.2 48.0 27.6 c0 text "open" 24.00px style 0 track 0 1f2328
+  65.4 9.6 21.6 20.7 c0 text "62" 18.00px style 14 track 0 59636e unsearched
+  65.4 69.6 21.6 20.7 c0 text "64" 18.00px style 14 track 0 59636e unsearched
+  number 62 25.8
+  number 64 85.8
+
+lines 66-69 gap 24.0 height 120.0 "After empty tasks\n"
+  125.4 9.8 19.5 19.5 c0 rect fff8f8f8 stroke 1.5 ffd1d1d1 r3.0
+  125.4 51.8 19.5 19.5 c0 rect ffd1d1d1 stroke 1.5 ffd1d1d1 r3.0
+  125.4 51.8 19.5 19.5 c0 poly 3 points ffededed 2.8 fill=false
+  133.8 97.7 8.4 8.4 c0 rect ff1f2328 r4.2
+  159.0 88.2 55.2 27.6 c0 text "After" 24.00px style 0 track 0 1f2328
+  221.4 88.2 60.0 27.6 c0 text "empty" 24.00px style 0 track 0 1f2328
+  288.6 88.2 55.2 27.6 c0 text "tasks" 24.00px style 0 track 0 1f2328
+  65.4 9.6 21.6 20.7 c0 text "66" 18.00px style 14 track 0 59636e unsearched
+  65.4 51.6 21.6 20.7 c0 text "67" 18.00px style 14 track 0 59636e unsearched
+  65.4 93.6 21.6 20.7 c0 text "68" 18.00px style 14 track 0 59636e unsearched
+  number 66 25.8
+  number 67 67.8
+  number 68 109.8
+
+lines 70-70 gap 24.0 height 69.3 "Quotes and alerts\n"
+  111.0 13.8 118.8 41.4 c0 text "Quotes" 36.00px style 4b00 track 0 1f2328
+  242.4 13.8 59.4 41.4 c0 text "and" 36.00px style 4b00 track 0 1f2328
+  314.4 13.8 104.4 41.4 c0 text "alerts" 36.00px style 4b00 track 0 1f2328
+  111.0 67.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  65.4 30.0 21.6 20.7 c0 text "70" 18.00px style 14 track 0 59636e unsearched
+  head 2 12.0 "Quotes and alerts"
+  number 70 46.2
+  anchor quotes-and-alerts 12.0
+
+lines 72-76 gap 24.0 height 207.9 "Quote with bold and link\nFirst heading in a quote\nNested\n"
+  111.0 0.0 6.0 207.9 c0 rect ffd1d9e0 r0.0
+  141.0 4.2 60.0 27.6 c0 text "Quote" 24.00px style 0 track 0 59636e
+  208.2 4.2 43.2 27.6 c0 text "with" 24.00px style 0 track 0 59636e
+  258.6 4.2 48.0 27.6 c0 text "bold" 24.00px style 4b00 track 0 59636e
+  313.8 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 59636e
+  357.0 4.2 38.4 27.6 c0 text "link" 24.00px style 0 track 0 0969da under
+  141.0 74.4 122.4 55.2 c0 text "First" 48.00px style 4b00 track 0 1f2328
+  280.2 74.4 175.2 55.2 c0 text "heading" 48.00px style 4b00 track 0 1f2328
+  472.2 74.4 43.2 55.2 c0 text "in" 48.00px style 4b00 track 0 1f2328
+  532.2 74.4 26.4 55.2 c0 text "a" 48.00px style 4b00 track 0 1f2328
+  575.4 74.4 122.4 55.2 c0 text "quote" 48.00px style 4b00 track 0 1f2328
+  141.0 146.4 948.0 1.5 c0 rect ffd1d9e0 r0.0
+  141.0 171.9 6.0 36.0 c0 rect ffd1d9e0 r0.0
+  171.0 176.1 72.0 27.6 c0 text "Nested" 24.00px style 0 track 0 59636e
+  65.4 9.6 21.6 20.7 c0 text "72" 18.00px style 14 track 0 59636e unsearched
+  65.4 101.4 21.6 20.7 c0 text "74" 18.00px style 14 track 0 59636e unsearched
+  65.4 181.5 21.6 20.7 c0 text "76" 18.00px style 14 track 0 59636e unsearched
+  link 357.0 0.0 38.4 36.0 https://example.com
+  head 1 72.0 "First heading in a quote"
+  number 72 25.8
+  number 74 117.6
+  number 76 197.7
+  anchor first-heading-in-a-quote 72.0
+
+lines 78-79 gap 24.0 height 108.0 "Note\nNote text.\n"
+  111.0 0.0 6.0 108.0 c0 rect ff0969da r0.0
+  141.0 12.0 24.0 24.0 c0 img 24x24 [09, 69, da, ff]
+  177.0 10.2 48.0 27.6 c0 text "Note" 24.00px style 3e80 track 0 0969da
+  141.0 64.2 48.0 27.6 c0 text "Note" 24.00px style 0 track 0 1f2328
+  196.2 64.2 45.6 27.6 c0 text "text." 24.00px style 0 track 0 1f2328
+  65.4 15.6 21.6 20.7 c0 text "78" 18.00px style 14 track 0 59636e unsearched
+  65.4 69.6 21.6 20.7 c0 text "79" 18.00px style 14 track 0 59636e unsearched
+  number 78 31.8
+  number 79 85.8
+
+lines 81-82 gap 24.0 height 108.0 "Tip\nTip text.\n"
+  111.0 0.0 6.0 108.0 c0 rect ff1a7f37 r0.0
+  141.0 12.0 24.0 24.0 c0 img 24x24 [00, 00, 00, 00]
+  177.0 10.2 36.0 27.6 c0 text "Tip" 24.00px style 3e80 track 0 1a7f37
+  141.0 64.2 36.0 27.6 c0 text "Tip" 24.00px style 0 track 0 1f2328
+  184.2 64.2 45.6 27.6 c0 text "text." 24.00px style 0 track 0 1f2328
+  65.4 15.6 21.6 20.7 c0 text "81" 18.00px style 14 track 0 59636e unsearched
+  65.4 69.6 21.6 20.7 c0 text "82" 18.00px style 14 track 0 59636e unsearched
+  number 81 31.8
+  number 82 85.8
+
+lines 84-85 gap 24.0 height 108.0 "Important\nImportant text.\n"
+  111.0 0.0 6.0 108.0 c0 rect ff8250df r0.0
+  141.0 12.0 24.0 24.0 c0 img 24x24 [72, 46, c3, df]
+  177.0 10.2 108.0 27.6 c0 text "Important" 24.00px style 3e80 track 0 8250df
+  141.0 64.2 108.0 27.6 c0 text "Important" 24.00px style 0 track 0 1f2328
+  256.2 64.2 45.6 27.6 c0 text "text." 24.00px style 0 track 0 1f2328
+  65.4 15.6 21.6 20.7 c0 text "84" 18.00px style 14 track 0 59636e unsearched
+  65.4 69.6 21.6 20.7 c0 text "85" 18.00px style 14 track 0 59636e unsearched
+  number 84 31.8
+  number 85 85.8
+
+lines 87-89 gap 24.0 height 201.3 "Warning\nHeading in an alert\nWarning text.\n"
+  111.0 0.0 6.0 201.3 c0 rect ff9a6700 r0.0
+  141.0 12.0 24.0 24.0 c0 img 24x24 [9a, 67, 00, ff]
+  177.0 10.2 84.0 27.6 c0 text "Warning" 24.00px style 3e80 track 0 9a6700
+  141.0 73.8 138.6 41.4 c0 text "Heading" 36.00px style 4b00 track 0 1f2328
+  292.2 73.8 32.4 41.4 c0 text "in" 36.00px style 4b00 track 0 1f2328
+  337.2 73.8 39.6 41.4 c0 text "an" 36.00px style 4b00 track 0 1f2328
+  389.4 73.8 84.6 41.4 c0 text "alert" 36.00px style 4b00 track 0 1f2328
+  141.0 127.8 948.0 1.5 c0 rect ffd1d9e0 r0.0
+  141.0 157.5 84.0 27.6 c0 text "Warning" 24.00px style 0 track 0 1f2328
+  232.2 157.5 45.6 27.6 c0 text "text." 24.00px style 0 track 0 1f2328
+  65.4 15.6 21.6 20.7 c0 text "87" 18.00px style 14 track 0 59636e unsearched
+  65.4 90.0 21.6 20.7 c0 text "88" 18.00px style 14 track 0 59636e unsearched
+  65.4 162.9 21.6 20.7 c0 text "89" 18.00px style 14 track 0 59636e unsearched
+  head 2 72.0 "Heading in an alert"
+  number 87 31.8
+  number 88 106.2
+  number 89 179.1
+  anchor heading-in-an-alert 72.0
+
+lines 91-92 gap 24.0 height 144.0 "Caution\nCaution text that is long enough to need a second line inside of the box, so that the padding on the right side of it shows too.\n"
+  111.0 0.0 6.0 144.0 c0 rect ffcf222e r0.0
+  141.0 12.0 24.0 24.0 c0 img 24x24 [d1, 24, 2f, ff]
+  177.0 10.2 79.2 27.6 c0 text "Caution" 24.00px style 3e80 track 0 d1242f
+  141.0 64.2 79.2 27.6 c0 text "Caution" 24.00px style 0 track 0 1f2328
+  227.4 64.2 38.4 27.6 c0 text "text" 24.00px style 0 track 0 1f2328
+  273.0 64.2 38.4 27.6 c0 text "that" 24.00px style 0 track 0 1f2328
+  318.6 64.2 19.2 27.6 c0 text "is" 24.00px style 0 track 0 1f2328
+  345.0 64.2 43.2 27.6 c0 text "long" 24.00px style 0 track 0 1f2328
+  395.4 64.2 72.0 27.6 c0 text "enough" 24.00px style 0 track 0 1f2328
+  474.6 64.2 19.2 27.6 c0 text "to" 24.00px style 0 track 0 1f2328
+  501.0 64.2 48.0 27.6 c0 text "need" 24.00px style 0 track 0 1f2328
+  556.2 64.2 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  575.4 64.2 72.0 27.6 c0 text "second" 24.00px style 0 track 0 1f2328
+  654.6 64.2 38.4 27.6 c0 text "line" 24.00px style 0 track 0 1f2328
+  700.2 64.2 62.4 27.6 c0 text "inside" 24.00px style 0 track 0 1f2328
+  769.8 64.2 19.2 27.6 c0 text "of" 24.00px style 0 track 0 1f2328
+  796.2 64.2 31.2 27.6 c0 text "the" 24.00px style 0 track 0 1f2328
+  834.6 64.2 43.2 27.6 c0 text "box," 24.00px style 0 track 0 1f2328
+  885.0 64.2 24.0 27.6 c0 text "so" 24.00px style 0 track 0 1f2328
+  916.2 64.2 38.4 27.6 c0 text "that" 24.00px style 0 track 0 1f2328
+  961.8 64.2 31.2 27.6 c0 text "the" 24.00px style 0 track 0 1f2328
+  1000.2 64.2 79.2 27.6 c0 text "padding" 24.00px style 0 track 0 1f2328
+  141.0 100.2 24.0 27.6 c0 text "on" 24.00px style 0 track 0 1f2328
+  172.2 100.2 31.2 27.6 c0 text "the" 24.00px style 0 track 0 1f2328
+  210.6 100.2 50.4 27.6 c0 text "right" 24.00px style 0 track 0 1f2328
+  268.2 100.2 43.2 27.6 c0 text "side" 24.00px style 0 track 0 1f2328
+  318.6 100.2 19.2 27.6 c0 text "of" 24.00px style 0 track 0 1f2328
+  345.0 100.2 14.4 27.6 c0 text "it" 24.00px style 0 track 0 1f2328
+  366.6 100.2 64.8 27.6 c0 text "shows" 24.00px style 0 track 0 1f2328
+  438.6 100.2 38.4 27.6 c0 text "too." 24.00px style 0 track 0 1f2328
+  65.4 15.6 21.6 20.7 c0 text "91" 18.00px style 14 track 0 59636e unsearched
+  65.4 69.6 21.6 20.7 c0 text "92" 18.00px style 14 track 0 59636e unsearched
+  number 91 31.8
+  number 92 85.8
+
+lines 94-97 gap 24.0 height 108.0 "Note\n[!TIP] Nested alerts are quotes on GitHub.\n"
+  111.0 0.0 6.0 108.0 c0 rect ff0969da r0.0
+  141.0 12.0 24.0 24.0 c0 img 24x24 [09, 69, da, ff]
+  177.0 10.2 48.0 27.6 c0 text "Note" 24.00px style 3e80 track 0 0969da
+  141.0 60.0 6.0 36.0 c0 rect ffd1d9e0 r0.0
+  171.0 64.2 86.4 27.6 c0 text "[!TIP]" 24.00px style 0 track 0 59636e
+  264.6 64.2 72.0 27.6 c0 text "Nested" 24.00px style 0 track 0 59636e
+  343.8 64.2 62.4 27.6 c0 text "alerts" 24.00px style 0 track 0 59636e
+  413.4 64.2 36.0 27.6 c0 text "are" 24.00px style 0 track 0 59636e
+  456.6 64.2 67.2 27.6 c0 text "quotes" 24.00px style 0 track 0 59636e
+  531.0 64.2 24.0 27.6 c0 text "on" 24.00px style 0 track 0 59636e
+  562.2 64.2 79.2 27.6 c0 text "GitHub." 24.00px style 0 track 0 59636e
+  65.4 15.6 21.6 20.7 c0 text "94" 18.00px style 14 track 0 59636e unsearched
+  65.4 69.6 21.6 20.7 c0 text "96" 18.00px style 14 track 0 59636e unsearched
+  number 94 31.8
+  number 96 85.8
+
+lines 99-99 gap 24.0 height 36.0 "[!WARNING]\n"
+  111.0 0.0 6.0 36.0 c0 rect ffd1d9e0 r0.0
+  141.0 4.2 153.6 27.6 c0 text "[!WARNING]" 24.00px style 0 track 0 59636e
+  65.4 9.6 21.6 20.7 c0 text "99" 18.00px style 14 track 0 59636e unsearched
+  number 99 25.8
+
+lines 101-102 gap 24.0 height 36.0 "[!tip]- A folded callout with a title Folded text.\n"
+  111.0 0.0 6.0 36.0 c0 rect ffd1d9e0 r0.0
+  141.0 4.2 74.4 27.6 c0 text "[!tip]-" 24.00px style 0 track 0 59636e
+  222.6 4.2 16.8 27.6 c0 text "A" 24.00px style 0 track 0 59636e
+  246.6 4.2 62.4 27.6 c0 text "folded" 24.00px style 0 track 0 59636e
+  316.2 4.2 69.6 27.6 c0 text "callout" 24.00px style 0 track 0 59636e
+  393.0 4.2 43.2 27.6 c0 text "with" 24.00px style 0 track 0 59636e
+  443.4 4.2 12.0 27.6 c0 text "a" 24.00px style 0 track 0 59636e
+  462.6 4.2 40.8 27.6 c0 text "title" 24.00px style 0 track 0 59636e
+  510.6 4.2 72.0 27.6 c0 text "Folded" 24.00px style 0 track 0 59636e
+  589.8 4.2 45.6 27.6 c0 text "text." 24.00px style 0 track 0 59636e
+  54.6 9.6 32.4 20.7 c0 text "101" 18.00px style 14 track 0 59636e unsearched
+  number 101 25.8
+
+lines 104-104 gap 24.0 height 69.3 "Code\n"
+  111.0 13.8 86.4 41.4 c0 text "Code" 36.00px style 4b00 track 0 1f2328
+  111.0 67.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  54.6 30.0 32.4 20.7 c0 text "104" 18.00px style 14 track 0 59636e unsearched
+  head 2 12.0 "Code"
+  number 104 46.2
+  anchor code 12.0
+
+lines 106-112 gap 24.0 height 195.9 "/// Doc comment.\nfn main() -> Result<(), String> {\n    let x: u32 = 0xff + 12; // a comment\n    println!(\"a \\\"string\\\" {x}\");\n}\n"
+  111.0 0.0 978.0 195.9 c0 rect fff6f8fa r9.0
+  135.0 27.1 195.6 23.4 c0 text "/// Doc comment." 20.38px style 4 track 0 59636e
+  135.0 56.7 24.4 23.4 c0 text "fn" 20.38px style 4 track 0 cf222e
+  159.4 56.7 12.2 23.4 c0 text " " 20.38px style 4 track 0 1f2328
+  171.7 56.7 48.9 23.4 c0 text "main" 20.38px style 4 track 0 6639ba
+  220.6 56.7 73.3 23.4 c0 text "() -> " 20.38px style 4 track 0 1f2328
+  293.9 56.7 73.3 23.4 c0 text "Result" 20.38px style 4 track 0 1f2328
+  367.3 56.7 61.1 23.4 c0 text "<(), " 20.38px style 4 track 0 1f2328
+  428.4 56.7 73.3 23.4 c0 text "String" 20.38px style 4 track 0 1f2328
+  501.7 56.7 36.7 23.4 c0 text "> {" 20.38px style 4 track 0 1f2328
+  135.0 86.2 48.9 23.4 c0 text "    " 20.38px style 4 track 0 1f2328
+  183.9 86.2 36.7 23.4 c0 text "let" 20.38px style 4 track 0 cf222e
+  220.6 86.2 48.9 23.4 c0 text " x: " 20.38px style 4 track 0 1f2328
+  269.5 86.2 36.7 23.4 c0 text "u32" 20.38px style 4 track 0 1f2328
+  306.1 86.2 36.7 23.4 c0 text " = " 20.38px style 4 track 0 1f2328
+  342.8 86.2 48.9 23.4 c0 text "0xff" 20.38px style 4 track 0 0550ae
+  391.7 86.2 36.7 23.4 c0 text " + " 20.38px style 4 track 0 1f2328
+  428.4 86.2 24.4 23.4 c0 text "12" 20.38px style 4 track 0 0550ae
+  452.8 86.2 24.4 23.4 c0 text "; " 20.38px style 4 track 0 1f2328
+  477.3 86.2 146.7 23.4 c0 text "// a comment" 20.38px style 4 track 0 59636e
+  135.0 115.8 48.9 23.4 c0 text "    " 20.38px style 4 track 0 1f2328
+  183.9 115.8 97.8 23.4 c0 text "println!" 20.38px style 4 track 0 6639ba
+  281.7 115.8 12.2 23.4 c0 text "(" 20.38px style 4 track 0 1f2328
+  293.9 115.8 36.7 23.4 c0 text "\"a " 20.38px style 4 track 0 0a3069
+  330.6 115.8 24.4 23.4 c0 text "\\\"" 20.38px style 4 track 0 0a3069
+  355.0 115.8 73.3 23.4 c0 text "string" 20.38px style 4 track 0 0a3069
+  428.4 115.8 24.4 23.4 c0 text "\\\"" 20.38px style 4 track 0 0a3069
+  452.8 115.8 61.1 23.4 c0 text " {x}\"" 20.38px style 4 track 0 0a3069
+  514.0 115.8 24.4 23.4 c0 text ");" 20.38px style 4 track 0 1f2328
+  135.0 145.4 12.2 23.4 c0 text "}" 20.38px style 4 track 0 1f2328
+  54.6 29.2 32.4 20.7 c0 text "107" 18.00px style 14 track 0 59636e unsearched
+  54.6 58.8 32.4 20.7 c0 text "108" 18.00px style 14 track 0 59636e unsearched
+  54.6 88.4 32.4 20.7 c0 text "109" 18.00px style 14 track 0 59636e unsearched
+  54.6 118.0 32.4 20.7 c0 text "110" 18.00px style 14 track 0 59636e unsearched
+  54.6 147.5 32.4 20.7 c0 text "111" 18.00px style 14 track 0 59636e unsearched
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 107 45.4
+  number 108 75.0
+  number 109 104.6
+  number 110 134.2
+  number 111 163.7
+
+lines 114-116 gap 24.0 height 77.6 "no language, and a line that is far too long for the page, so it needs to scroll sideways and to have a scroll bar under it, which takes its own room\n"
+  111.0 0.0 978.0 77.6 c0 rect fff6f8fa r9.0
+  135.0 27.1 1821.5 23.4 c1 text "no language, and a line that is far too long for the page, so it needs to scroll sideways and to have a scroll bar under it, which takes its own room" 20.38px style 4 track 0 1f2328
+  54.6 29.2 32.4 20.7 c0 text "115" 18.00px style 14 track 0 59636e unsearched
+  scroll 111.0 0.0 978.0 77.6 max 891.5 bar 62.6
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 115 45.4
+
+lines 118-121 gap 24.0 height 107.2 "- old\n+ new\n"
+  111.0 0.0 978.0 107.2 c0 rect fff6f8fa r9.0
+  111.0 24.0 978.0 29.6 c0 rect ffffebe9 r0.0
+  111.0 53.6 978.0 29.6 c0 rect ffdafbe1 r0.0
+  135.0 27.1 61.1 23.4 c0 text "- old" 20.38px style 4 track 0 82071e
+  135.0 56.7 61.1 23.4 c0 text "+ new" 20.38px style 4 track 0 116329
+  54.6 29.2 32.4 20.7 c0 text "119" 18.00px style 14 track 0 59636e unsearched
+  54.6 58.8 32.4 20.7 c0 text "120" 18.00px style 14 track 0 59636e unsearched
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 119 45.4
+  number 120 75.0
+
+lines 123-125 gap 24.0 height 77.6 "puts :sym, /re+/, \"a#{b}\", nil\n"
+  111.0 0.0 978.0 77.6 c0 rect fff6f8fa r9.0
+  135.0 27.1 48.9 23.4 c0 text "puts" 20.38px style 4 track 0 6639ba
+  183.9 27.1 12.2 23.4 c0 text " " 20.38px style 4 track 0 1f2328
+  196.1 27.1 48.9 23.4 c0 text ":sym" 20.38px style 4 track 0 0a3069
+  245.0 27.1 24.4 23.4 c0 text ", " 20.38px style 4 track 0 1f2328
+  269.5 27.1 61.1 23.4 c0 text "/re+/" 20.38px style 4 track 0 0a3069
+  330.6 27.1 24.4 23.4 c0 text ", " 20.38px style 4 track 0 1f2328
+  355.0 27.1 24.4 23.4 c0 text "\"a" 20.38px style 4 track 0 0a3069
+  379.5 27.1 24.4 23.4 c0 text "#{" 20.38px style 4 track 0 1f2328
+  403.9 27.1 12.2 23.4 c0 text "b" 20.38px style 4 track 0 6639ba
+  416.2 27.1 12.2 23.4 c0 text "}" 20.38px style 4 track 0 1f2328
+  428.4 27.1 12.2 23.4 c0 text "\"" 20.38px style 4 track 0 0a3069
+  440.6 27.1 24.4 23.4 c0 text ", " 20.38px style 4 track 0 1f2328
+  465.1 27.1 36.7 23.4 c0 text "nil" 20.38px style 4 track 0 0550ae
+  54.6 29.2 32.4 20.7 c0 text "124" 18.00px style 14 track 0 59636e unsearched
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 124 45.4
+
+lines 127-129 gap 24.0 height 77.6 "{\"key\": [1, true, null, \"s\"]}\n"
+  111.0 0.0 978.0 77.6 c0 rect fff6f8fa r9.0
+  135.0 27.1 12.2 23.4 c0 text "{" 20.38px style 4 track 0 1f2328
+  147.2 27.1 61.1 23.4 c0 text "\"key\"" 20.38px style 4 track 0 116329
+  208.4 27.1 36.7 23.4 c0 text ": [" 20.38px style 4 track 0 1f2328
+  245.0 27.1 12.2 23.4 c0 text "1" 20.38px style 4 track 0 0550ae
+  257.2 27.1 24.4 23.4 c0 text ", " 20.38px style 4 track 0 1f2328
+  281.7 27.1 48.9 23.4 c0 text "true" 20.38px style 4 track 0 0550ae
+  330.6 27.1 24.4 23.4 c0 text ", " 20.38px style 4 track 0 1f2328
+  355.0 27.1 48.9 23.4 c0 text "null" 20.38px style 4 track 0 0550ae
+  403.9 27.1 24.4 23.4 c0 text ", " 20.38px style 4 track 0 1f2328
+  428.4 27.1 36.7 23.4 c0 text "\"s\"" 20.38px style 4 track 0 0a3069
+  465.1 27.1 24.4 23.4 c0 text "]}" 20.38px style 4 track 0 1f2328
+  54.6 29.2 32.4 20.7 c0 text "128" 18.00px style 14 track 0 59636e unsearched
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 128 45.4
+
+lines 131-134 gap 24.0 height 166.3 "indented code\n  keeps its spaces and \\$5\n$$\nx\n"
+  111.0 0.0 978.0 166.3 c0 rect fff6f8fa r9.0
+  135.0 27.1 158.9 23.4 c0 text "indented code" 20.38px style 4 track 0 1f2328
+  135.0 56.7 317.8 23.4 c0 text "  keeps its spaces and \\$5" 20.38px style 4 track 0 1f2328
+  135.0 86.2 24.4 23.4 c0 text "$$" 20.38px style 4 track 0 1f2328
+  135.0 115.8 12.2 23.4 c0 text "x" 20.38px style 4 track 0 1f2328
+  54.6 29.2 32.4 20.7 c0 text "131" 18.00px style 14 track 0 59636e unsearched
+  54.6 58.8 32.4 20.7 c0 text "132" 18.00px style 14 track 0 59636e unsearched
+  54.6 88.4 32.4 20.7 c0 text "133" 18.00px style 14 track 0 59636e unsearched
+  54.6 118.0 32.4 20.7 c0 text "134" 18.00px style 14 track 0 59636e unsearched
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 131 45.4
+  number 132 75.0
+  number 133 104.6
+  number 134 134.2
+
+lines 136-136 gap 24.0 height 36.0 "\\$ in quoted code, and $5 beside it\n"
+  111.0 0.0 6.0 36.0 c0 rect ffd1d9e0 r0.0
+  141.0 5.4 40.8 27.5 c0 rect ffeff1f3 r9.0
+  149.2 7.5 24.5 23.4 c0 text "\\$" 20.38px style 4 track 0 59636e
+  189.0 4.2 19.2 27.6 c0 text "in" 24.00px style 0 track 0 59636e
+  215.4 4.2 67.2 27.6 c0 text "quoted" 24.00px style 0 track 0 59636e
+  289.8 4.2 55.2 27.6 c0 text "code," 24.00px style 0 track 0 59636e
+  352.2 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 59636e
+  395.4 4.2 24.0 27.6 c0 text "$5" 24.00px style 0 track 0 59636e
+  426.6 4.2 67.2 27.6 c0 text "beside" 24.00px style 0 track 0 59636e
+  501.0 4.2 14.4 27.6 c0 text "it" 24.00px style 0 track 0 59636e
+  54.6 9.6 32.4 20.7 c0 text "136" 18.00px style 14 track 0 59636e unsearched
+  number 136 25.8
+
+lines 138-138 gap 24.0 height 69.3 "Tables\n"
+  111.0 13.8 118.8 41.4 c0 text "Tables" 36.00px style 4b00 track 0 1f2328
+  111.0 67.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  54.6 30.0 32.4 20.7 c0 text "138" 18.00px style 14 track 0 59636e unsearched
+  head 2 12.0 "Tables"
+  number 138 46.2
+  anchor tables 12.0
+
+lines 140-144 gap 24.0 height 259.3 "Left\tCenter\tRight\tPlain\na\tb\tc\td\nbold\tcode\ta | b\tx2\nA cell with so many words that it has to wrap onto a second line, or even onto a third one\tshort\t3\tlink\n"
+  111.0 -0.2 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  130.5 14.7 48.0 27.6 c0 text "Left" 24.00px style 4b00 track 0 1f2328
+  783.9 14.7 79.2 27.6 c0 text "Center" 24.00px style 4b00 track 0 1f2328
+  903.6 14.7 61.2 27.6 c0 text "Right" 24.00px style 4b00 track 0 1f2328
+  1005.3 14.7 61.2 27.6 c0 text "Plain" 24.00px style 4b00 track 0 1f2328
+  111.0 55.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  130.5 70.2 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  817.5 70.2 12.0 27.6 c0 text "b" 24.00px style 0 track 0 1f2328
+  952.8 70.2 12.0 27.6 c0 text "c" 24.00px style 0 track 0 1f2328
+  1005.3 70.2 12.0 27.6 c0 text "d" 24.00px style 0 track 0 1f2328
+  111.0 110.8 978.0 56.0 c0 rect fff6f8fa r0.0
+  111.0 110.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  130.5 125.8 48.0 27.6 c0 text "bold" 24.00px style 4b00 track 0 1f2328
+  790.9 127.0 65.2 27.5 c0 rect ffeff1f3 r9.0
+  799.0 129.0 48.9 23.4 c0 text "code" 20.38px style 4 track 0 1f2328
+  914.4 125.8 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  933.6 125.8 12.0 27.6 c0 text "|" 24.00px style 0 track 0 1f2328
+  952.8 125.8 12.0 27.6 c0 text "b" 24.00px style 0 track 0 1f2328
+  1005.3 125.8 12.0 27.6 c0 text "x" 24.00px style a track 0 1f2328
+  1017.3 120.6 8.4 19.3 c0 text "2" 16.81px style 8 track 0 1f2328
+  111.0 166.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  130.5 181.3 16.8 27.6 c0 text "A" 24.00px style 0 track 0 1f2328
+  154.5 181.3 38.4 27.6 c0 text "cell" 24.00px style 0 track 0 1f2328
+  200.1 181.3 43.2 27.6 c0 text "with" 24.00px style 0 track 0 1f2328
+  250.5 181.3 24.0 27.6 c0 text "so" 24.00px style 0 track 0 1f2328
+  281.7 181.3 52.8 27.6 c0 text "many" 24.00px style 0 track 0 1f2328
+  341.7 181.3 64.8 27.6 c0 text "words" 24.00px style 0 track 0 1f2328
+  413.7 181.3 38.4 27.6 c0 text "that" 24.00px style 0 track 0 1f2328
+  459.3 181.3 14.4 27.6 c0 text "it" 24.00px style 0 track 0 1f2328
+  480.9 181.3 36.0 27.6 c0 text "has" 24.00px style 0 track 0 1f2328
+  524.1 181.3 19.2 27.6 c0 text "to" 24.00px style 0 track 0 1f2328
+  550.5 181.3 52.8 27.6 c0 text "wrap" 24.00px style 0 track 0 1f2328
+  610.5 181.3 43.2 27.6 c0 text "onto" 24.00px style 0 track 0 1f2328
+  660.9 181.3 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  130.5 217.3 72.0 27.6 c0 text "second" 24.00px style 0 track 0 1f2328
+  209.7 217.3 45.6 27.6 c0 text "line," 24.00px style 0 track 0 1f2328
+  262.5 217.3 24.0 27.6 c0 text "or" 24.00px style 0 track 0 1f2328
+  293.7 217.3 48.0 27.6 c0 text "even" 24.00px style 0 track 0 1f2328
+  348.9 217.3 43.2 27.6 c0 text "onto" 24.00px style 0 track 0 1f2328
+  399.3 217.3 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  418.5 217.3 50.4 27.6 c0 text "third" 24.00px style 0 track 0 1f2328
+  476.1 217.3 36.0 27.6 c0 text "one" 24.00px style 0 track 0 1f2328
+  795.9 199.3 55.2 27.6 c0 text "short" 24.00px style 0 track 0 1f2328
+  952.8 199.3 12.0 27.6 c0 text "3" 24.00px style 0 track 0 1f2328
+  1005.3 199.3 38.4 27.6 c0 text "link" 24.00px style 0 track 0 0969da under
+  111.0 257.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  111.0 -0.2 1.5 259.5 c0 rect ffd1d9e0 r0.0
+  764.0 -0.2 1.5 259.5 c0 rect ffd1d9e0 r0.0
+  884.0 -0.2 1.5 259.5 c0 rect ffd1d9e0 r0.0
+  986.0 -0.2 1.5 259.5 c0 rect ffd1d9e0 r0.0
+  1088.0 -0.2 1.5 259.5 c0 rect ffd1d9e0 r0.0
+  54.6 20.1 32.4 20.7 c0 text "140" 18.00px style 14 track 0 59636e unsearched
+  54.6 75.6 32.4 20.7 c0 text "142" 18.00px style 14 track 0 59636e unsearched
+  54.6 131.2 32.4 20.7 c0 text "143" 18.00px style 14 track 0 59636e unsearched
+  54.6 186.7 32.4 20.7 c0 text "144" 18.00px style 14 track 0 59636e unsearched
+  link 1005.3 195.1 38.4 36.0 https://example.com
+  number 140 36.3
+  number 142 91.8
+  number 143 147.4
+  number 144 202.9
+
+lines 146-148 gap 24.0 height 131.0 "A table that is far too wide\tfor\tthe\tpage\na_very_long_unbreakable_code_span_that_does_not_wrap_anywhere\tanother_very_long_unbreakable_code_span_that_does_not_wrap\tthird_very_long_unbreakable_code_span\tx\n"
+  111.0 0.5 2172.4 1.5 c2 rect ffd1d9e0 r0.0
+  355.5 14.7 18.0 27.6 c2 text "A" 24.00px style 4b00 track 0 1f2328
+  381.9 14.7 56.4 27.6 c2 text "table" 24.00px style 4b00 track 0 1f2328
+  446.7 14.7 43.2 27.6 c2 text "that" 24.00px style 4b00 track 0 1f2328
+  498.3 14.7 21.6 27.6 c2 text "is" 24.00px style 4b00 track 0 1f2328
+  528.3 14.7 34.8 27.6 c2 text "far" 24.00px style 4b00 track 0 1f2328
+  571.5 14.7 34.8 27.6 c2 text "too" 24.00px style 4b00 track 0 1f2328
+  614.7 14.7 52.8 27.6 c2 text "wide" 24.00px style 4b00 track 0 1f2328
+  1278.3 14.7 34.8 27.6 c2 text "for" 24.00px style 4b00 track 0 1f2328
+  1915.8 14.7 34.8 27.6 c2 text "the" 24.00px style 4b00 track 0 1f2328
+  2208.1 14.7 52.8 27.6 c2 text "page" 24.00px style 4b00 track 0 1f2328
+  111.0 55.5 2172.4 1.5 c2 rect ffd1d9e0 r0.0
+  130.5 71.4 762.0 27.5 c2 rect ffeff1f3 r9.0
+  138.7 73.5 745.7 23.4 c2 text "a_very_long_unbreakable_code_span_that_does_not_wrap_anywhere" 20.38px style 4 track 0 1f2328
+  933.0 71.4 725.4 27.5 c2 rect ffeff1f3 r9.0
+  941.2 73.5 709.0 23.4 c2 text "another_very_long_unbreakable_code_span_that_does_not_wrap" 20.38px style 4 track 0 1f2328
+  1698.9 71.4 468.6 27.5 c2 rect ffeff1f3 r9.0
+  1707.1 73.5 452.3 23.4 c2 text "third_very_long_unbreakable_code_span" 20.38px style 4 track 0 1f2328
+  2208.1 70.2 12.0 27.6 c2 text "x" 24.00px style 0 track 0 1f2328
+  111.0 111.5 2172.4 1.5 c2 rect ffd1d9e0 r0.0
+  111.0 0.5 1.5 112.5 c2 rect ffd1d9e0 r0.0
+  914.0 0.5 1.5 112.5 c2 rect ffd1d9e0 r0.0
+  1679.0 0.5 1.5 112.5 c2 rect ffd1d9e0 r0.0
+  2189.0 0.5 1.5 112.5 c2 rect ffd1d9e0 r0.0
+  2282.0 0.5 1.5 112.5 c2 rect ffd1d9e0 r0.0
+  54.6 20.1 32.4 20.7 c0 text "146" 18.00px style 14 track 0 59636e unsearched
+  54.6 75.6 32.4 20.7 c0 text "148" 18.00px style 14 track 0 59636e unsearched
+  scroll 111.0 0.0 978.0 131.0 max 1194.4 bar 119.0
+  number 146 36.3
+  number 148 91.8
+
+lines 150-152 gap 24.0 height 158.0 "\tHeader\nmissing\ta\nb\n"
+  111.0 0.5 354.5 1.5 c0 rect ffd1d9e0 r0.0
+  130.5 12.5 188.0 33.0 c0 img 188x33 [1f, 6f, eb, ff]
+  359.0 19.3 84.0 27.6 c0 text "Header" 24.00px style 4b00 track 0 1f2328
+  111.0 64.5 354.5 1.5 c0 rect ffd1d9e0 r0.0
+  130.5 97.4 79.2 27.6 c0 text "missing" 24.00px style 2 track 0 59636e
+  359.0 79.4 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  359.0 115.4 12.0 27.6 c0 text "b" 24.00px style 0 track 0 1f2328
+  111.0 156.5 354.5 1.5 c0 rect ffd1d9e0 r0.0
+  111.0 0.5 1.5 157.5 c0 rect ffd1d9e0 r0.0
+  340.0 0.5 1.5 157.5 c0 rect ffd1d9e0 r0.0
+  464.0 0.5 1.5 157.5 c0 rect ffd1d9e0 r0.0
+  54.6 29.3 32.4 20.7 c0 text "150" 18.00px style 14 track 0 59636e unsearched
+  54.6 102.8 32.4 20.7 c0 text "152" 18.00px style 14 track 0 59636e unsearched
+  number 150 45.5
+  number 152 119.0
+
+lines 154-154 gap 24.0 height 69.3 "Math\n"
+  111.0 13.8 79.2 41.4 c0 text "Math" 36.00px style 4b00 track 0 1f2328
+  111.0 67.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  286.2 92.0 9.6 22.1 c0 text "1" 19.19px style 8 track 0 1f2328
+  54.6 30.0 32.4 20.7 c0 text "154" 18.00px style 14 track 0 59636e unsearched
+  head 2 12.0 "Math"
+  number 154 46.2
+  anchor math 12.0
+
+lines 156-156 gap 24.0 height 48.7 "Inline a+b=c, 12, x1, $5 and 6,$x$and\\text{a}$.\n"
+  111.0 8.8 67.2 27.6 c0 text "Inline" 24.00px style 0 track 0 1f2328
+  185.4 8.8 12.0 27.6 c0 text "a" 24.00px style a track 0 1f2328
+  202.7 8.8 12.0 27.6 c0 text "+" 24.00px style 8 track 0 1f2328
+  220.1 8.8 12.0 27.6 c0 text "b" 24.00px style a track 0 1f2328
+  238.7 8.8 12.0 27.6 c0 text "=" 24.00px style 8 track 0 1f2328
+  257.4 8.8 12.0 27.6 c0 text "c" 24.00px style a track 0 1f2328
+  269.4 8.8 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  286.2 25.2 9.6 22.1 c0 text "2" 19.19px style 8 track 0 1f2328
+  285.0 23.7 12.0 1.3 c0 rect ff1f2328 r0.0
+  298.2 8.8 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  312.6 8.8 12.0 27.6 c0 text "x" 24.00px style a track 0 1f2328
+  324.6 20.0 8.4 19.3 c0 text "1" 16.81px style 8 track 0 1f2328
+  333.7 8.8 7.2 27.6 c0 text "," 24.00px style 0 track 0 1f2328
+  348.1 8.8 24.0 27.6 c0 text "$5" 24.00px style 0 track 0 1f2328
+  379.3 8.8 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  422.5 8.8 12.0 27.6 c0 text "6" 24.00px style 8 track 0 1f2328
+  434.5 8.8 7.2 27.6 c0 text "," 24.00px style 8 track 0 1f2328
+  445.7 8.8 12.0 27.6 c0 text "$" 24.00px style 8 track 0 1f2328
+  457.7 8.8 12.0 27.6 c0 text "x" 24.00px style a track 0 1f2328
+  469.7 8.8 12.0 27.6 c0 text "$" 24.00px style 8 track 0 1f2328
+  481.7 8.8 12.0 27.6 c0 text "a" 24.00px style a track 0 1f2328
+  493.7 8.8 12.0 27.6 c0 text "n" 24.00px style a track 0 1f2328
+  505.7 8.8 12.0 27.6 c0 text "d" 24.00px style a track 0 1f2328
+  517.7 8.8 105.6 27.6 c0 text "\\text{a}$." 24.00px style 0 track 0 1f2328
+  54.6 14.2 32.4 20.7 c0 text "156" 18.00px style 14 track 0 59636e unsearched
+  number 156 30.4
+
+lines 158-160 gap 24.0 height 87.9 "∫10xdx=12\n"
+  532.7 21.6 22.1 50.8 c0 text "∫" 44.19px style 8 track 0 1f2328
+  557.6 18.5 9.7 22.2 c0 text "1" 19.31px style 8 track 0 1f2328
+  557.6 40.4 9.7 22.2 c0 text "0" 19.31px style 8 track 0 1f2328
+  572.7 26.0 13.8 31.8 c0 text "x" 27.62px style a track 0 1f2328
+  591.2 26.0 13.8 31.8 c0 text "d" 27.62px style a track 0 1f2328
+  605.0 26.0 13.8 31.8 c0 text "x" 27.62px style a track 0 1f2328
+  626.5 26.0 13.8 31.8 c0 text "=" 27.62px style 8 track 0 1f2328
+  650.7 7.3 13.8 31.8 c0 text "1" 27.62px style 8 track 0 1f2328
+  650.7 45.0 13.8 31.8 c0 text "2" 27.62px style 8 track 0 1f2328
+  649.3 43.2 16.6 1.5 c0 rect ff1f2328 r0.0
+  54.6 34.6 32.4 20.7 c0 text "158" 18.00px style 14 track 0 59636e unsearched
+  number 158 50.8
+
+lines 162-162 gap 24.0 height 53.0 "x=y\n"
+  571.6 9.2 13.8 31.8 c0 text "x" 27.62px style a track 0 1f2328
+  593.1 9.2 13.8 31.8 c0 text "=" 27.62px style 8 track 0 1f2328
+  614.6 9.2 13.8 31.8 c0 text "y" 27.62px style a track 0 1f2328
+  54.6 17.9 32.4 20.7 c0 text "162" 18.00px style 14 track 0 59636e unsearched
+  number 162 34.1
+
+lines 164-164 gap 24.0 height 73.9 "a1+a2+a3+a4+a5+a6+a7+a8+a9+a10+a11+a12+a13+a14+a15+a16+a17+a18+a19+a20+a21+a22+a23+a24+a25+a26+a27+a28+a29+a30+a31+a32\n"
+  111.0 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  124.8 22.2 9.7 22.2 c3 text "1" 19.31px style 8 track 0 1f2328
+  141.4 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  161.4 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  175.2 22.2 9.7 22.2 c3 text "2" 19.31px style 8 track 0 1f2328
+  191.8 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  211.7 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  225.5 22.2 9.7 22.2 c3 text "3" 19.31px style 8 track 0 1f2328
+  242.2 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  262.1 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  275.9 22.2 9.7 22.2 c3 text "4" 19.31px style 8 track 0 1f2328
+  292.5 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  312.5 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  326.3 22.2 9.7 22.2 c3 text "5" 19.31px style 8 track 0 1f2328
+  342.9 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  362.8 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  376.6 22.2 9.7 22.2 c3 text "6" 19.31px style 8 track 0 1f2328
+  393.2 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  413.2 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  427.0 22.2 9.7 22.2 c3 text "7" 19.31px style 8 track 0 1f2328
+  443.6 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  463.5 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  477.4 22.2 9.7 22.2 c3 text "8" 19.31px style 8 track 0 1f2328
+  494.0 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  513.9 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  527.7 22.2 9.7 22.2 c3 text "9" 19.31px style 8 track 0 1f2328
+  544.3 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  564.3 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  578.1 22.2 19.3 22.2 c3 text "10" 19.31px style 8 track 0 1f2328
+  604.4 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  624.3 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  638.1 22.2 19.3 22.2 c3 text "11" 19.31px style 8 track 0 1f2328
+  664.4 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  684.3 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  698.1 22.2 19.3 22.2 c3 text "12" 19.31px style 8 track 0 1f2328
+  724.4 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  744.3 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  758.1 22.2 19.3 22.2 c3 text "13" 19.31px style 8 track 0 1f2328
+  784.4 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  804.4 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  818.2 22.2 19.3 22.2 c3 text "14" 19.31px style 8 track 0 1f2328
+  844.4 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  864.4 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  878.2 22.2 19.3 22.2 c3 text "15" 19.31px style 8 track 0 1f2328
+  904.5 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  924.4 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  938.2 22.2 19.3 22.2 c3 text "16" 19.31px style 8 track 0 1f2328
+  964.5 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  984.4 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  998.2 22.2 19.3 22.2 c3 text "17" 19.31px style 8 track 0 1f2328
+  1024.5 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1044.4 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1058.2 22.2 19.3 22.2 c3 text "18" 19.31px style 8 track 0 1f2328
+  1084.5 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1104.5 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1118.3 22.2 19.3 22.2 c3 text "19" 19.31px style 8 track 0 1f2328
+  1144.5 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1164.5 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1178.3 22.2 19.3 22.2 c3 text "20" 19.31px style 8 track 0 1f2328
+  1204.6 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1224.5 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1238.3 22.2 19.3 22.2 c3 text "21" 19.31px style 8 track 0 1f2328
+  1264.6 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1284.5 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1298.3 22.2 19.3 22.2 c3 text "22" 19.31px style 8 track 0 1f2328
+  1324.6 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1344.5 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1358.3 22.2 19.3 22.2 c3 text "23" 19.31px style 8 track 0 1f2328
+  1384.6 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1404.6 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1418.4 22.2 19.3 22.2 c3 text "24" 19.31px style 8 track 0 1f2328
+  1444.6 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1464.6 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1478.4 22.2 19.3 22.2 c3 text "25" 19.31px style 8 track 0 1f2328
+  1504.7 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1524.6 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1538.4 22.2 19.3 22.2 c3 text "26" 19.31px style 8 track 0 1f2328
+  1564.7 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1584.6 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1598.4 22.2 19.3 22.2 c3 text "27" 19.31px style 8 track 0 1f2328
+  1624.7 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1644.6 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1658.4 22.2 19.3 22.2 c3 text "28" 19.31px style 8 track 0 1f2328
+  1684.7 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1704.7 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1718.5 22.2 19.3 22.2 c3 text "29" 19.31px style 8 track 0 1f2328
+  1744.7 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1764.7 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1778.5 22.2 19.3 22.2 c3 text "30" 19.31px style 8 track 0 1f2328
+  1804.8 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1824.7 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1838.5 22.2 19.3 22.2 c3 text "31" 19.31px style 8 track 0 1f2328
+  1864.8 9.2 13.8 31.8 c3 text "+" 27.62px style 8 track 0 1f2328
+  1884.7 9.2 13.8 31.8 c3 text "a" 27.62px style a track 0 1f2328
+  1898.5 22.2 19.3 22.2 c3 text "32" 19.31px style 8 track 0 1f2328
+  54.6 17.9 32.4 20.7 c0 text "164" 18.00px style 14 track 0 59636e unsearched
+  scroll 111.0 0.0 978.0 73.9 max 829.7 bar 61.9
+  number 164 34.1
+
+lines 166-168 gap 24.0 height 58.4 "E=mc2\n"
+  553.9 14.6 19.3 31.8 c0 text "E" 27.62px style a track 0 1f2328
+  580.9 14.6 13.8 31.8 c0 text "=" 27.62px style 8 track 0 1f2328
+  602.4 14.6 19.3 31.8 c0 text "m" 27.62px style a track 0 1f2328
+  621.8 14.6 13.8 31.8 c0 text "c" 27.62px style a track 0 1f2328
+  635.6 8.7 9.7 22.2 c0 text "2" 19.31px style 8 track 0 1f2328
+  54.6 23.3 32.4 20.7 c0 text "166" 18.00px style 14 track 0 59636e unsearched
+  number 166 39.5
+
+lines 170-172 gap 24.0 height 53.0 "q=1\n"
+  111.0 0.0 6.0 53.0 c0 rect ffd1d9e0 r0.0
+  586.6 9.2 13.8 31.8 c0 text "q" 27.62px style a track 0 1f2328
+  608.1 9.2 13.8 31.8 c0 text "=" 27.62px style 8 track 0 1f2328
+  629.6 9.2 13.8 31.8 c0 text "1" 27.62px style 8 track 0 1f2328
+  54.6 17.9 32.4 20.7 c0 text "170" 18.00px style 14 track 0 59636e unsearched
+  number 170 34.1
+
+lines 174-174 gap 24.0 height 36.0 "$$\n"
+  111.0 4.2 24.0 27.6 c0 text "$$" 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "174" 18.00px style 14 track 0 59636e unsearched
+  number 174 25.8
+
+lines 176-178 gap 24.0 height 77.6 "$$\n"
+  111.0 0.0 978.0 77.6 c0 rect fff6f8fa r9.0
+  135.0 27.1 24.4 23.4 c0 text "$$" 20.38px style 4 track 0 1f2328
+  54.6 29.2 32.4 20.7 c0 text "177" 18.00px style 14 track 0 59636e unsearched
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 177 45.4
+
+lines 180-180 gap 24.0 height 36.0 "An unmatched pair above, then emphasis and code.\n"
+  583.8 5.4 65.2 27.5 c0 rect ffeff1f3 r9.0
+  111.0 4.2 28.8 27.6 c0 text "An" 24.00px style 0 track 0 1f2328
+  147.0 4.2 108.0 27.6 c0 text "unmatched" 24.00px style 0 track 0 1f2328
+  262.2 4.2 43.2 27.6 c0 text "pair" 24.00px style 0 track 0 1f2328
+  312.6 4.2 67.2 27.6 c0 text "above," 24.00px style 0 track 0 1f2328
+  387.0 4.2 43.2 27.6 c0 text "then" 24.00px style 0 track 0 1f2328
+  437.4 4.2 96.0 27.6 c0 text "emphasis" 24.00px style 2 track 0 1f2328
+  540.6 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  592.0 7.5 48.9 23.4 c0 text "code" 20.38px style 4 track 0 1f2328
+  649.0 4.2 7.2 27.6 c0 text "." 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "180" 18.00px style 14 track 0 59636e unsearched
+  number 180 25.8
+
+lines 182-182 gap 24.0 height 69.3 "Images\n"
+  111.0 13.8 133.2 41.4 c0 text "Images" 36.00px style 4b00 track 0 1f2328
+  111.0 67.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  54.6 30.0 32.4 20.7 c0 text "182" 18.00px style 14 track 0 59636e unsearched
+  head 2 12.0 "Images"
+  number 182 46.2
+  anchor images 12.0
+
+lines 184-184 gap 24.0 height 45.2 ""
+  111.0 2.0 188.0 33.0 c0 img 188x33 [1f, 6f, eb, ff]
+  54.6 18.8 32.4 20.7 c0 text "184" 18.00px style 14 track 0 59636e unsearched
+  number 184 35.0
+
+lines 186-186 gap 24.0 height 36.0 "alt text of a missing one and text beside it.\n"
+  111.0 4.2 26.4 27.6 c0 text "alt" 24.00px style 2 track 0 59636e
+  144.6 4.2 38.4 27.6 c0 text "text" 24.00px style 2 track 0 59636e
+  190.2 4.2 19.2 27.6 c0 text "of" 24.00px style 2 track 0 59636e
+  216.6 4.2 12.0 27.6 c0 text "a" 24.00px style 2 track 0 59636e
+  235.8 4.2 79.2 27.6 c0 text "missing" 24.00px style 2 track 0 59636e
+  322.2 4.2 36.0 27.6 c0 text "one" 24.00px style 2 track 0 59636e
+  365.4 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  408.6 4.2 38.4 27.6 c0 text "text" 24.00px style 0 track 0 1f2328
+  454.2 4.2 67.2 27.6 c0 text "beside" 24.00px style 0 track 0 1f2328
+  528.6 4.2 21.6 27.6 c0 text "it." 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "186" 18.00px style 14 track 0 59636e unsearched
+  number 186 25.8
+
+lines 188-188 gap 24.0 height 36.0 ""
+  111.0 14.8 60.0 11.0 c0 img 60x11 [1f, 6f, eb, ff]
+  54.6 9.6 32.4 20.7 c0 text "188" 18.00px style 14 track 0 59636e unsearched
+  number 188 25.8
+
+lines 190-190 gap 24.0 height 36.0 "Text beside an aligned image.\n"
+  111.0 12.8 75.0 13.0 c0 img 75x13 [1f, 6f, eb, ff]
+  193.2 4.2 48.0 27.6 c0 text "Text" 24.00px style 0 track 0 1f2328
+  248.4 4.2 67.2 27.6 c0 text "beside" 24.00px style 0 track 0 1f2328
+  322.8 4.2 24.0 27.6 c0 text "an" 24.00px style 0 track 0 1f2328
+  354.0 4.2 74.4 27.6 c0 text "aligned" 24.00px style 0 track 0 1f2328
+  435.6 4.2 67.2 27.6 c0 text "image." 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "190" 18.00px style 14 track 0 59636e unsearched
+  number 190 25.8
+
+lines 192-192 gap 24.0 height 69.3 "HTML\n"
+  111.0 13.8 108.0 41.4 c0 text "HTML" 36.00px style 4b00 track 0 1f2328
+  111.0 67.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  54.6 30.0 32.4 20.7 c0 text "192" 18.00px style 14 track 0 59636e unsearched
+  head 2 12.0 "HTML"
+  number 192 46.2
+  anchor html 12.0
+
+lines 194-199 gap 24.0 height 36.0 "Closed summary\n"
+  117.0 12.0 12.0 12.0 c0 poly 3 points ff1f2328 1.0 fill=true
+  141.0 4.2 79.2 27.6 c0 text "Closed" 24.00px style 1 track 0 1f2328
+  228.6 4.2 102.0 27.6 c0 text "summary" 24.00px style 4b01 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "194" 18.00px style 14 track 0 59636e unsearched
+  toggle 1 111.0 0.0 978.0 36.0
+  number 194 25.8
+
+lines 201-206 gap 24.0 height 84.0 "Open summary Shown.\n"
+  117.0 15.0 12.0 12.0 c0 poly 3 points ff1f2328 1.0 fill=true
+  141.0 4.2 57.6 27.6 c0 text "Open" 24.00px style 1 track 0 1f2328
+  207.0 4.2 102.0 27.6 c0 text "summary" 24.00px style 1 track 0 1f2328
+  111.0 52.2 76.8 27.6 c0 text "Shown." 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "201" 18.00px style 14 track 0 59636e unsearched
+  54.6 57.6 32.4 20.7 c0 text "204" 18.00px style 14 track 0 59636e unsearched
+  toggle 2 111.0 0.0 978.0 36.0
+  number 201 25.8
+  number 204 73.8
+
+lines 208-208 gap 24.0 height 36.0 "Loose text in a div\n"
+  111.0 4.2 64.8 27.6 c0 text "Loose" 24.00px style 0 track 0 1f2328
+  183.0 4.2 38.4 27.6 c0 text "text" 24.00px style 0 track 0 1f2328
+  228.6 4.2 19.2 27.6 c0 text "in" 24.00px style 0 track 0 1f2328
+  255.0 4.2 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  274.2 4.2 31.2 27.6 c0 text "div" 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "208" 18.00px style 14 track 0 59636e unsearched
+  number 208 25.8
+
+lines 210-212 gap 0.0 height 36.0 "first loose text\n"
+  111.0 4.2 45.6 27.6 c0 text "first" 24.00px style 0 track 0 1f2328
+  163.8 4.2 61.2 27.6 c0 text "loose" 24.00px style 4b00 track 0 1f2328
+  232.2 4.2 38.4 27.6 c0 text "text" 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "210" 18.00px style 14 track 0 59636e unsearched
+  number 210 25.8
+
+lines 210-212 gap 0.0 height 36.0 "then a paragraph\n"
+  111.0 4.2 43.2 27.6 c0 text "then" 24.00px style 0 track 0 1f2328
+  161.4 4.2 12.0 27.6 c0 text "a" 24.00px style 0 track 0 1f2328
+  180.6 4.2 108.0 27.6 c0 text "paragraph" 24.00px style 0 track 0 1f2328
+
+lines 210-212 gap 24.0 height 36.0 "and loose again\n"
+  111.0 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  154.2 4.2 55.2 27.6 c0 text "loose" 24.00px style 0 track 0 1f2328
+  216.6 4.2 55.2 27.6 c0 text "again" 24.00px style 0 track 0 1f2328
+
+lines 214-214 gap 0.0 height 36.0 "<script>alert(\"shown as text\")</script>\n"
+  111.0 4.2 220.8 27.6 c0 text "<script>alert(\"shown" 24.00px style 0 track 0 1f2328
+  339.0 4.2 24.0 27.6 c0 text "as" 24.00px style 0 track 0 1f2328
+  370.2 4.2 156.0 27.6 c0 text "text\")</script>" 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "214" 18.00px style 14 track 0 59636e unsearched
+  number 214 25.8
+
+lines 215-215 gap 0.0 height 36.0 "<style>p { color: red }</style>\n"
+  111.0 4.2 86.4 27.6 c0 text "<style>p" 24.00px style 0 track 0 1f2328
+  204.6 4.2 12.0 27.6 c0 text "{" 24.00px style 0 track 0 1f2328
+  223.8 4.2 62.4 27.6 c0 text "color:" 24.00px style 0 track 0 1f2328
+  293.4 4.2 36.0 27.6 c0 text "red" 24.00px style 0 track 0 1f2328
+  336.6 4.2 98.4 27.6 c0 text "}</style>" 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "215" 18.00px style 14 track 0 59636e unsearched
+  number 215 25.8
+
+lines 217-219 gap 0.0 height 36.0 "kept spaces \\$x and y\n"
+  111.0 4.2 43.2 27.6 c0 text "kept" 24.00px style 0 track 0 1f2328
+  161.4 4.2 72.0 27.6 c0 text "spaces" 24.00px style 0 track 0 1f2328
+  240.6 4.2 36.0 27.6 c0 text "\\$x" 24.00px style 0 track 0 1f2328
+  283.8 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  327.0 4.2 12.0 27.6 c0 text "y" 24.00px style a track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "217" 18.00px style 14 track 0 59636e unsearched
+  number 217 25.8
+
+lines 221-221 gap 0.0 height 36.0 "HTML quote\n"
+  111.0 4.2 67.2 27.6 c0 text "HTML" 24.00px style 0 track 0 1f2328
+  185.4 4.2 55.2 27.6 c0 text "quote" 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "221" 18.00px style 14 track 0 59636e unsearched
+  number 221 25.8
+
+lines 223-223 gap 0.0 height 72.0 "html item\nsecond\n"
+  111.0 4.2 43.2 27.6 c0 text "html" 24.00px style 0 track 0 1f2328
+  161.4 4.2 43.2 27.6 c0 text "item" 24.00px style 0 track 0 1f2328
+  111.0 40.2 72.0 27.6 c0 text "second" 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "223" 18.00px style 14 track 0 59636e unsearched
+  number 223 25.8
+
+lines 225-225 gap 0.0 height 72.0 "H\ncell\n"
+  111.0 4.2 16.8 27.6 c0 text "H" 24.00px style 0 track 0 1f2328
+  111.0 40.2 38.4 27.6 c0 text "cell" 24.00px style 0 track 0 1f2328
+  54.6 9.6 32.4 20.7 c0 text "225" 18.00px style 14 track 0 59636e unsearched
+  number 225 25.8
+
+lines 227-227 gap 0.0 height 47.6 "漢 after ruby, https://example.com/in\"quote.\n"
+  111.0 2.0 12.0 13.8 c0 text "か" 12.00px style 0 track 0 1f2328 unsearched
+  123.0 2.0 12.0 13.8 c0 text "ん" 12.00px style 0 track 0 1f2328 unsearched
+  111.0 15.8 24.0 27.6 c0 text "漢" 24.00px style 0 track 0 1f2328
+  142.2 15.8 50.4 27.6 c0 text "after" 24.00px style 0 track 0 1f2328
+  199.8 15.8 55.2 27.6 c0 text "ruby," 24.00px style 0 track 0 1f2328
+  262.2 15.8 244.8 27.6 c0 text "https://example.com/in" 24.00px style 0 track 0 0969da under
+  507.0 15.8 74.4 27.6 c0 text "\"quote." 24.00px style 0 track 0 1f2328
+  111.0 75.8 28.8 27.6 c0 text "An" 24.00px style 0 track 0 1f2328
+  147.0 75.8 91.2 27.6 c0 text "unclosed" 24.00px style 0 track 0 1f2328
+  245.4 75.8 38.4 27.6 c0 text "link" 24.00px style 0 track 0 0969da under
+  283.8 100.3 7.2 1.5 c0 rect ff0969da r0.0
+  291.0 75.8 36.0 27.6 c0 text "and" 24.00px style 0 track 0 0969da under
+  327.0 100.3 7.2 1.5 c0 rect ff0969da r0.0
+  334.2 75.8 48.0 27.6 c0 text "bold" 24.00px style 4b00 track 0 0969da under
+  111.0 135.8 18.0 27.6 c0 text "A" 24.00px style 4b00 track 0 0969da under
+  129.0 160.3 8.4 1.5 c0 rect ff0969da r0.0
+  137.4 135.8 44.4 27.6 c0 text "new" 24.00px style 4b00 track 0 0969da under
+  181.8 160.3 8.4 1.5 c0 rect ff0969da r0.0
+  190.2 135.8 118.8 27.6 c0 text "paragraph" 24.00px style 4b00 track 0 0969da under
+  309.0 160.3 8.4 1.5 c0 rect ff0969da r0.0
+  317.4 135.8 43.2 27.6 c0 text "that" 24.00px style 4b00 track 0 0969da under
+  360.6 160.3 8.4 1.5 c0 rect ff0969da r0.0
+  369.0 135.8 21.6 27.6 c0 text "is" 24.00px style 4b00 track 0 0969da under
+  390.6 160.3 8.4 1.5 c0 rect ff0969da r0.0
+  399.0 135.8 64.8 27.6 c0 text "plain." 24.00px style 4b00 track 0 0969da under
+  111.0 195.8 175.2 27.6 c0 text "TermDefinition" 24.00px style 4b00 track 0 0969da under
+  111.0 263.6 978.0 6.0 c0 rect ffd1d9e0 r0.0
+  111.0 309.8 52.8 27.6 c0 text "Text" 24.00px style 4b00 track 0 0969da under
+  163.8 334.3 8.4 1.5 c0 rect ff0969da r0.0
+  172.2 309.8 56.4 27.6 c0 text "after" 24.00px style 4b00 track 0 0969da under
+  228.6 334.3 8.4 1.5 c0 rect ff0969da r0.0
+  237.0 309.8 13.2 27.6 c0 text "a" 24.00px style 4b00 track 0 0969da under
+  250.2 334.3 8.4 1.5 c0 rect ff0969da r0.0
+  258.6 309.8 56.4 27.6 c0 text "rule." 24.00px style 4b00 track 0 0969da under
+  133.8 379.3 8.4 8.4 c0 rect ff1f2328 r4.2
+  159.0 369.8 48.0 27.6 c0 text "item" 24.00px style 4b00 track 0 0969da under
+  207.0 394.3 8.4 1.5 c0 rect ff0969da r0.0
+  215.4 369.8 74.4 27.6 c0 text "before" 24.00px style 4b00 track 0 0969da under
+  289.8 394.3 8.4 1.5 c0 rect ff0969da r0.0
+  298.2 369.8 13.2 27.6 c0 text "a" 24.00px style 4b00 track 0 0969da under
+  311.4 394.3 8.4 1.5 c0 rect ff0969da r0.0
+  319.8 369.8 48.0 27.6 c0 text "rule" 24.00px style 4b00 track 0 0969da under
+  111.0 437.6 978.0 6.0 c0 rect ffd1d9e0 r0.0
+  990.0 493.4 99.0 41.4 c0 text "עברית" 36.00px style 4b00 track 0 0969da under
+  977.4 530.1 12.6 2.2 c0 rect ff0969da r0.0
+  858.6 493.4 118.8 41.4 c0 text "ראשונה" 36.00px style 4b00 track 0 0969da under
+  111.0 547.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  1036.2 577.1 52.8 27.6 c0 text "טקסט" 24.00px style 4b00 track 0 0969da under
+  1027.8 601.6 8.4 1.5 c0 rect ff0969da r0.0
+  948.6 577.1 79.2 27.6 c0 text "בעברית" 24.00px style 4b00 track 0 0969da under
+  940.2 601.6 8.4 1.5 c0 rect ff0969da r0.0
+  718.2 577.1 48.0 27.6 c0 text "with" 24.00px style 4b00 track 0 0969da under bidi
+  766.2 601.6 8.4 1.5 c0 rect ff0969da r0.0 bidi
+  774.6 577.1 87.6 27.6 c0 text "English" 24.00px style 4b00 track 0 0969da under bidi
+  862.2 601.6 8.4 1.5 c0 rect ff0969da r0.0 bidi
+  870.6 577.1 69.6 27.6 c0 text "inside" 24.00px style 4b00 track 0 0969da under bidi
+  709.8 601.6 8.4 1.5 c0 rect ff0969da r0.0
+  670.2 577.1 39.6 27.6 c0 text "וגם" 24.00px style 4b00 track 0 0969da under
+  661.8 601.6 8.4 1.5 c0 rect ff0969da r0.0
+  622.2 577.1 39.6 27.6 c0 text "123" 24.00px style 4b00 track 0 0969da under bidi
+  613.8 601.6 8.4 1.5 c0 rect ff0969da r0.0
+  526.2 577.1 87.6 27.6 c0 text "מספרים." 24.00px style 4b00 track 0 0969da under
+  1057.8 646.6 8.4 8.4 c0 rect ff1f2328 r4.2
+  988.2 637.1 52.8 27.6 c0 text "פריט" 24.00px style 4b00 track 0 0969da under
+  979.8 661.6 8.4 1.5 c0 rect ff0969da r0.0
+  913.8 637.1 66.0 27.6 c0 text "ראשון" 24.00px style 4b00 track 0 0969da under
+  1055.1 684.6 19.5 19.5 c0 rect ffd1d1d1 stroke 1.5 ffd1d1d1 r3.0
+  1055.1 684.6 19.5 19.5 c0 poly 3 points ffededed 2.8 fill=false
+  988.2 679.1 52.8 27.6 c0 text "פריט" 24.00px style 4b00 track 0 0969da under
+  979.8 703.6 8.4 1.5 c0 rect ff0969da r0.0
+  940.2 679.1 39.6 27.6 c0 text "שני" 24.00px style 4b00 track 0 0969da under
+  1048.2 739.1 19.2 27.6 c0 text ".1" 24.00px style 0 track 0 1f2328 unsearched
+  988.2 739.1 52.8 27.6 c0 text "פריט" 24.00px style 4b00 track 0 0969da under
+  979.8 763.6 8.4 1.5 c0 rect ff0969da r0.0
+  900.6 739.1 79.2 27.6 c0 text "ממוספר" 24.00px style 4b00 track 0 0969da under
+  111.0 794.9 6.0 36.0 c0 rect ffd1d9e0 r0.0
+  1023.0 799.1 66.0 27.6 c0 text "ציטוט" 24.00px style 4b00 track 0 0969da under
+  1014.6 823.6 8.4 1.5 c0 rect ff0969da r0.0
+  935.4 799.1 79.2 27.6 c0 text "בעברית" 24.00px style 4b00 track 0 0969da under
+  111.0 859.1 87.6 27.6 c0 text "English" 24.00px style 4b00 track 0 0969da under
+  198.6 883.6 8.4 1.5 c0 rect ff0969da r0.0
+  207.0 859.1 21.6 27.6 c0 text "in" 24.00px style 4b00 track 0 0969da under
+  228.6 883.6 8.4 1.5 c0 rect ff0969da r0.0
+  237.0 859.1 13.2 27.6 c0 text "a" 24.00px style 4b00 track 0 0969da under
+  250.2 883.6 8.4 1.5 c0 rect ff0969da r0.0
+  258.6 859.1 69.6 27.6 c0 text "right-" 24.00px style 4b00 track 0 0969da under
+  328.2 859.1 34.8 27.6 c0 text "to-" 24.00px style 4b00 track 0 0969da under
+  363.0 859.1 38.4 27.6 c0 text "left" 24.00px style 4b00 track 0 0969da under
+  401.4 883.6 8.4 1.5 c0 rect ff0969da r0.0
+  409.8 859.1 69.6 27.6 c0 text "block." 24.00px style 4b00 track 0 0969da under
+  133.8 928.6 8.4 8.4 c0 rect ff1f2328 r4.2
+  159.0 919.1 48.0 27.6 c0 text "item" 24.00px style 4b00 track 0 0969da under
+  111.0 979.1 25.2 27.6 c0 text "中" 24.00px style 4b00 track 0 0969da under
+  136.2 979.1 25.2 27.6 c0 text "文" 24.00px style 4b00 track 0 0969da under
+  161.4 979.1 25.2 27.6 c0 text "段" 24.00px style 4b00 track 0 0969da under
+  186.6 979.1 25.2 27.6 c0 text "落" 24.00px style 4b00 track 0 0969da under
+  211.8 979.1 25.2 27.6 c0 text "和" 24.00px style 4b00 track 0 0969da under
+  237.0 979.1 25.2 27.6 c0 text "日" 24.00px style 4b00 track 0 0969da under
+  262.2 979.1 25.2 27.6 c0 text "本" 24.00px style 4b00 track 0 0969da under
+  287.4 979.1 25.2 27.6 c0 text "語" 24.00px style 4b00 track 0 0969da under
+  312.6 979.1 25.2 27.6 c0 text "の" 24.00px style 4b00 track 0 0969da under
+  337.8 979.1 25.2 27.6 c0 text "テ" 24.00px style 4b00 track 0 0969da under
+  363.0 979.1 25.2 27.6 c0 text "キ" 24.00px style 4b00 track 0 0969da under
+  388.2 979.1 25.2 27.6 c0 text "ス" 24.00px style 4b00 track 0 0969da under
+  413.4 979.1 25.2 27.6 c0 text "ト" 24.00px style 4b00 track 0 0969da under
+  438.6 979.1 25.2 27.6 c0 text "，" 24.00px style 4b00 track 0 0969da under
+  463.8 979.1 25.2 27.6 c0 text "混" 24.00px style 4b00 track 0 0969da under
+  489.0 979.1 25.2 27.6 c0 text "排" 24.00px style 4b00 track 0 0969da under
+  514.2 1003.6 8.4 1.5 c0 rect ff0969da r0.0
+  522.6 979.1 25.2 27.6 c0 text "粗" 24.00px style 4b00 track 0 0969da under
+  547.8 979.1 25.2 27.6 c0 text "体" 24.00px style 4b00 track 0 0969da under
+  573.0 1003.6 8.4 1.5 c0 rect ff0969da r0.0
+  581.4 979.1 51.6 27.6 c0 text "text." 24.00px style 4b00 track 0 0969da under
+  111.0 1048.7 171.0 41.4 c0 text "Footnotes" 36.00px style 4b00 track 0 0969da under
+  111.0 1102.7 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  111.0 1132.4 61.2 27.6 c0 text "First" 24.00px style 4b00 track 0 0969da under
+  172.2 1128.2 27.0 20.7 c0 text "[1]" 18.00px style 0 track 0 0969da under
+  199.2 1132.4 8.4 27.6 c0 text "," 24.00px style 4b00 track 0 0969da under
+  207.6 1156.9 8.4 1.5 c0 rect ff0969da r0.0
+  216.0 1132.4 70.8 27.6 c0 text "named" 24.00px style 4b00 track 0 0969da under
+  286.8 1128.2 27.0 20.7 c0 text "[2]" 18.00px style 0 track 0 0969da under
+  313.8 1132.4 8.4 27.6 c0 text "," 24.00px style 4b00 track 0 0969da under
+  322.2 1156.9 8.4 1.5 c0 rect ff0969da r0.0
+  330.6 1132.4 39.6 27.6 c0 text "and" 24.00px style 4b00 track 0 0969da under
+  370.2 1156.9 8.4 1.5 c0 rect ff0969da r0.0
+  378.6 1132.4 51.6 27.6 c0 text "first" 24.00px style 4b00 track 0 0969da under
+  430.2 1156.9 8.4 1.5 c0 rect ff0969da r0.0
+  438.6 1132.4 61.2 27.6 c0 text "again" 24.00px style 4b00 track 0 0969da under
+  499.8 1128.2 27.0 20.7 c0 text "[1]" 18.00px style 0 track 0 0969da under
+  526.8 1132.4 8.4 27.6 c0 text "." 24.00px style 4b00 track 0 0969da under
+  111.0 1200.2 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  139.2 1227.4 14.4 20.7 c0 text "1." 18.00px style 0 track 0 1f2328 unsearched
+  159.0 1227.3 33.3 20.7 c0 text "The" 18.00px style 4b00 track 0 0969da under
+  192.3 1245.7 6.3 1.1 c0 rect ff0969da r0.0
+  198.6 1227.3 38.7 20.7 c0 text "first" 18.00px style 4b00 track 0 0969da under
+  237.3 1245.7 6.3 1.1 c0 rect ff0969da r0.0
+  243.6 1227.3 42.3 20.7 c0 text "note." 18.00px style 4b00 track 0 0969da under
+  285.9 1245.7 5.4 1.1 c0 rect ff0969da r0.0
+  291.3 1227.3 9.0 20.7 c0 text "↩" 18.00px style 0 track 0 0969da under
+  139.2 1260.4 14.4 20.7 c0 text "2." 18.00px style 0 track 0 1f2328 unsearched
+  159.0 1260.3 13.5 20.7 c0 text "A" 18.00px style 4b00 track 0 0969da under
+  172.5 1278.7 6.3 1.1 c0 rect ff0969da r0.0
+  178.8 1260.3 53.1 20.7 c0 text "named" 18.00px style 4b00 track 0 0969da under
+  231.9 1278.7 6.3 1.1 c0 rect ff0969da r0.0
+  238.2 1260.3 42.3 20.7 c0 text "note." 18.00px style 4b00 track 0 0969da under
+  159.0 1311.3 36.0 20.7 c0 text "With" 18.00px style 4b00 track 0 0969da under
+  195.0 1329.7 6.3 1.1 c0 rect ff0969da r0.0
+  201.3 1311.3 9.9 20.7 c0 text "a" 18.00px style 4b00 track 0 0969da under
+  211.2 1329.7 6.3 1.1 c0 rect ff0969da r0.0
+  217.5 1311.3 59.4 20.7 c0 text "second" 18.00px style 4b00 track 0 0969da under
+  276.9 1329.7 6.3 1.1 c0 rect ff0969da r0.0
+  283.2 1311.3 95.4 20.7 c0 text "paragraph." 18.00px style 4b00 track 0 0969da under
+  378.6 1329.7 5.4 1.1 c0 rect ff0969da r0.0
+  384.0 1311.3 9.0 20.7 c0 text "↩" 18.00px style 0 track 0 0969da under
+  54.6 21.2 32.4 20.7 c0 text "227" 18.00px style 14 track 0 59636e unsearched
+  54.6 81.2 32.4 20.7 c0 text "229" 18.00px style 14 track 0 59636e unsearched
+  54.6 141.2 32.4 20.7 c0 text "231" 18.00px style 14 track 0 59636e unsearched
+  54.6 201.2 32.4 20.7 c0 text "233" 18.00px style 14 track 0 59636e unsearched
+  54.6 258.2 32.4 20.7 c0 text "235" 18.00px style 14 track 0 59636e unsearched
+  54.6 315.2 32.4 20.7 c0 text "237" 18.00px style 14 track 0 59636e unsearched
+  54.6 375.2 32.4 20.7 c0 text "239" 18.00px style 14 track 0 59636e unsearched
+  54.6 432.2 32.4 20.7 c0 text "241" 18.00px style 14 track 0 59636e unsearched
+  54.6 509.6 32.4 20.7 c0 text "243" 18.00px style 14 track 0 59636e unsearched
+  54.6 582.5 32.4 20.7 c0 text "245" 18.00px style 14 track 0 59636e unsearched
+  54.6 642.5 32.4 20.7 c0 text "247" 18.00px style 14 track 0 59636e unsearched
+  54.6 684.5 32.4 20.7 c0 text "248" 18.00px style 14 track 0 59636e unsearched
+  54.6 744.5 32.4 20.7 c0 text "250" 18.00px style 14 track 0 59636e unsearched
+  54.6 804.5 32.4 20.7 c0 text "252" 18.00px style 14 track 0 59636e unsearched
+  54.6 864.5 32.4 20.7 c0 text "256" 18.00px style 14 track 0 59636e unsearched
+  54.6 924.5 32.4 20.7 c0 text "258" 18.00px style 14 track 0 59636e unsearched
+  54.6 984.5 32.4 20.7 c0 text "262" 18.00px style 14 track 0 59636e unsearched
+  54.6 1064.9 32.4 20.7 c0 text "264" 18.00px style 14 track 0 59636e unsearched
+  54.6 1137.8 32.4 20.7 c0 text "266" 18.00px style 14 track 0 59636e unsearched
+  54.6 1227.3 32.4 20.7 c0 text "268" 18.00px style 14 track 0 59636e unsearched
+  54.6 1260.3 32.4 20.7 c0 text "269" 18.00px style 14 track 0 59636e unsearched
+  54.6 1311.3 32.4 20.7 c0 text "271" 18.00px style 14 track 0 59636e unsearched
+  link 262.2 0.0 244.8 47.6 https://example.com/in
+  link 245.4 71.6 136.8 36.0 https://example.com
+  link 111.0 131.6 352.8 36.0 https://example.com
+  link 111.0 191.6 175.2 36.0 https://example.com
+  link 111.0 305.6 204.0 36.0 https://example.com
+  link 159.0 365.6 208.8 36.0 https://example.com
+  link 858.6 491.6 230.4 45.0 https://example.com
+  link 526.2 572.9 562.8 36.0 https://example.com
+  link 913.8 632.9 127.2 36.0 https://example.com
+  link 940.2 674.9 100.8 36.0 https://example.com
+  link 900.6 734.9 140.4 36.0 https://example.com
+  link 935.4 794.9 153.6 36.0 https://example.com
+  link 111.0 854.9 368.4 36.0 https://example.com
+  link 159.0 914.9 48.0 36.0 https://example.com
+  link 111.0 974.9 522.0 36.0 https://example.com
+  link 111.0 1046.9 171.0 45.0 https://example.com
+  link 111.0 1128.2 61.2 36.0 https://example.com
+  link 172.2 1128.2 27.0 36.0 #fn-1
+  link 199.2 1128.2 87.6 36.0 https://example.com
+  link 286.8 1128.2 27.0 36.0 #fn-note
+  link 313.8 1128.2 186.0 36.0 https://example.com
+  link 499.8 1128.2 27.0 36.0 #fn-1
+  link 526.8 1128.2 8.4 36.0 https://example.com
+  link 159.0 1224.2 126.9 27.0 https://example.com
+  link 285.9 1224.2 14.4 27.0 #fnref-1
+  link 159.0 1257.2 121.5 27.0 https://example.com
+  link 159.0 1308.2 219.6 27.0 https://example.com
+  link 378.6 1308.2 14.4 27.0 #fnref-note
+  head 2 491.6 "עברית ראשונה"
+  head 2 1046.9 "Footnotes"
+  number 227 37.4
+  number 229 97.4
+  number 231 157.4
+  number 233 217.4
+  number 235 274.4
+  number 237 331.4
+  number 239 391.4
+  number 241 448.4
+  number 243 525.8
+  number 245 598.7
+  number 247 658.7
+  number 248 700.7
+  number 250 760.7
+  number 252 820.7
+  number 256 880.7
+  number 258 940.7
+  number 262 1000.7
+  number 264 1081.1
+  number 266 1154.0
+  number 268 1243.5
+  number 269 1276.5
+  number 271 1327.5
+  anchor fn-1 1224.2
+  anchor fn-note 1257.2
+  anchor fnref-1 1128.2
+  anchor fnref-note 1128.2
+  anchor footnotes 1046.9
+  anchor עברית-ראשונה 491.6
+
+end 1317.6
+copy "/// Doc comment.\nfn main() -> Result<(), String> {\n    let x: u32 = 0xff + 12; // a comment\n\tprintln!(\"a \\\"string\\\" {x}\");\n}"
+copy "no language, and a line that is far too long for the page, so it needs to scroll sideways and to have a scroll bar under it, which takes its own room"
+copy "- old\n+ new"
+copy "puts :sym, /re+/, \"a#{b}\", nil"
+copy "{\"key\": [1, true, null, \"s\"]}"
+copy "indented code\n  keeps its spaces and \\$5\n$$\nx"
+copy "$$"

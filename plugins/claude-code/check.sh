@@ -16,6 +16,9 @@ fi
 cat >"$tmp/tsconfig.json" <<JSON
 { "extends": "$PWD/tsconfig.json", "include": ["$api", "$PWD/hooks", "$PWD/types", "$PWD/tests"] }
 JSON
-npx --yes -p typescript@5.9.3 tsc -p "$tmp/tsconfig.json"
+npx --yes -p typescript@5.9.3 tsc -p "$tmp/tsconfig.json" --listFiles >"$tmp/checked" || { grep -v '^/' "$tmp/checked"; exit 1; }
+for f in $(find "$PWD" -name node_modules -prune -o \( -name '*.ts' -o -name '*.tsx' \) -print); do
+  grep -qxF "$f" "$tmp/checked" || { echo "plugins/claude-code/check.sh: tsc doesn't check $f" >&2; exit 1; }
+done
 claude plugin validate .
 claude plugin test .

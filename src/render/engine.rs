@@ -237,6 +237,7 @@ impl Engine {
         let kept = scrolled.len() == st.page.hscroll.len();
         st.ov.hoff = st.page.hscroll.iter().enumerate().map(|(i, h)| if kept { (h.start + scrolled[i]).clamp(0.0, h.max) } else { h.start }).collect();
         st.sel = None;
+        st.ov.expanded = None;
         // Button and scroll-bar indices point into the old page.
         st.ov.hover_btn = None;
         st.ov.copied_btn = None;
@@ -435,6 +436,11 @@ impl Engine {
         vec![self.css((0.0, e.y, st.page.w, e.h))]
     }
 
+    #[cfg(debug_assertions)]
+    pub fn expanded(&self) -> bool {
+        self.st.borrow().ov.expanded.is_some()
+    }
+
     /// The full rows a button is on: its label is drawn beside it.
     fn btn_rect(&self, st: &State, b: usize) -> Rect {
         let s = self.scale() as f32;
@@ -617,10 +623,15 @@ impl Engine {
         vec![self.btn_rect(&st, b)]
     }
 
+    /// Like a browser, looks for `id` as the link spells it, then with `%XX` decoded.
     pub fn anchor_y(&self, id: &str) -> Option<f64> {
         let st = self.st.borrow();
-        let id = id.to_lowercase();
-        let y = st.page.anchors.get(&id).copied().or_else(|| st.page.anchors.get(&doc::slug(&id)).copied())?;
+        let find = |id: &str| st.page.anchors.get(id).copied();
+        let raw = id.to_lowercase();
+        let y = find(&raw).or_else(|| {
+            let id = crate::render::media::percent_decode(id).map_or(raw, |id| id.to_lowercase());
+            find(&id).or_else(|| find(&doc::slug(&id)))
+        })?;
         Some(f64::from(y) / self.scale()).filter(|y| *y >= 0.0)
     }
 

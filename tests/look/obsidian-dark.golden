@@ -1,0 +1,505 @@
+img 188x33 [1f, 6f, eb, ff]
+img 24x24 [00, 00, 00, 00]
+img 24x24 [06, 0e, 0e, 10]
+img 24x24 [e9, 97, 3f, ff]
+img 60x11 [f0, 88, 3e, ff]
+img 75x13 [1f, 6f, eb, ff]
+poly 2 points ff8e8e8e 1.4 fill=false
+poly 2 points ff8e8e8e 1.6 fill=false
+poly 2 points ff8e8e8e 2.4 fill=false
+poly 3 points ff1c1c1c 3.0 fill=false
+poly 3 points ff8e8e8e 1.4 fill=false
+poly 3 points ff8e8e8e 1.6 fill=false
+poly 3 points ff8e8e8e 2.4 fill=false
+poly 3 points ffdadada 1.0 fill=true
+poly 8 points ff8e8e8e 1.4 fill=false
+poly 8 points ff8e8e8e 1.6 fill=false
+poly 8 points ff8e8e8e 2.4 fill=false
+rect 00000000 stroke 1.5 ff646464 r6.0
+rect ff192533 r6.0
+rect ff22302f r6.0
+rect ff232323 r0.0
+rect ff232323 r6.0
+rect ff232323 stroke 1.5 ff333333 r6.0
+rect ff312820 r6.0
+rect ff333333 r0.0
+rect ff373737 r0.0
+rect ff646464 r3.6
+rect ff8a5cf5 r0.0
+rect ff8a5cf5 stroke 1.5 ff8a5cf5 r6.0
+rect ffa68af9 r0.0
+rect ffb3b3b3 r0.0
+rect ffdadada r0.0
+text "    " 21.00px style 4 track 0 dadada
+text "  keeps its spaces and \\$5" 21.00px style 4 track 0 dadada
+text " " 21.00px style 4 track 0 dadada
+text " + " 21.00px style 4 track 0 dadada
+text " = " 21.00px style 4 track 0 dadada
+text " x: " 21.00px style 4 track 0 dadada
+text " {x}\"" 21.00px style 4 track 0 44cf6e
+text "#{" 21.00px style 4 track 0 dadada
+text "$" 24.00px style 8 track 0 dadada
+text "$$" 21.00px style 4 track 0 dadada
+text "$$" 24.00px style 0 track 0 dadada
+text "$5" 24.00px style 0 track 0 dadada
+text "$5," 24.00px style 0 track 0 dadada
+text "(" 21.00px style 4 track 0 dadada
+text "() -> " 21.00px style 4 track 0 dadada
+text ");" 21.00px style 4 track 0 dadada
+text "*stars*," 24.00px style 0 track 0 dadada
+text "+ new" 21.00px style 4 track 0 44cf6e
+text "+" 24.00px style 0 track 0 dadada
+text "+" 24.00px style 8 track 0 dadada
+text "+" 27.62px style 8 track 0 dadada
+text ", " 21.00px style 4 track 0 dadada
+text "," 24.00px style 0 track 0 dadada
+text "," 24.00px style 4b00 track 0 a68af9 under
+text "," 24.00px style 8 track 0 dadada
+text "- old" 21.00px style 4 track 0 fb464c
+text "." 24.00px style 0 track 0 dadada
+text "." 24.00px style 4b00 track 0 a68af9 under
+text ".1" 24.00px style 10 track 0 646464 unsearched
+text "// a comment" 21.00px style 4 track 0 666666
+text "/// Doc comment." 21.00px style 4 track 0 666666
+text "/re+/" 21.00px style 4 track 0 44cf6e
+text "0" 19.31px style 8 track 0 dadada
+text "0xff" 21.00px style 4 track 0 a882ff
+text "1" 16.81px style 8 track 0 dadada
+text "1" 19.19px style 8 track 0 dadada
+text "1" 19.31px style 8 track 0 dadada
+text "1" 21.00px style 4 track 0 a882ff
+text "1" 27.62px style 8 track 0 dadada
+text "1." 21.00px style 10 track 0 646464 unsearched
+text "1." 24.00px style 10 track 0 646464 unsearched
+text "10" 19.31px style 8 track 0 dadada
+text "11" 19.31px style 8 track 0 dadada
+text "12" 19.31px style 8 track 0 dadada
+text "12" 21.00px style 4 track 0 a882ff
+text "123" 24.00px style 4b00 track 0 a68af9 under
+text "13" 19.31px style 8 track 0 dadada
+text "14" 19.31px style 8 track 0 dadada
+text "15" 19.31px style 8 track 0 dadada
+text "16" 19.31px style 8 track 0 dadada
+text "17" 19.31px style 8 track 0 dadada
+text "18" 19.31px style 8 track 0 dadada
+text "19" 19.31px style 8 track 0 dadada
+text "2" 16.81px style 8 track 0 dadada
+text "2" 18.00px style 0 track 0 dadada
+text "2" 19.19px style 8 track 0 dadada
+text "2" 19.31px style 8 track 0 dadada
+text "2" 27.62px style 8 track 0 dadada
+text "2." 21.00px style 10 track 0 646464 unsearched
+text "2." 24.00px style 10 track 0 646464 unsearched
+text "20" 19.31px style 8 track 0 dadada
+text "21" 19.31px style 8 track 0 dadada
+text "22" 19.31px style 8 track 0 dadada
+text "23" 19.31px style 8 track 0 dadada
+text "24" 19.31px style 8 track 0 dadada
+text "25" 19.31px style 8 track 0 dadada
+text "26" 19.31px style 8 track 0 dadada
+text "27" 19.31px style 8 track 0 dadada
+text "28" 19.31px style 8 track 0 dadada
+text "29" 19.31px style 8 track 0 dadada
+text "3" 19.31px style 8 track 0 dadada
+text "3" 24.00px style 0 track 0 dadada
+text "30" 19.31px style 8 track 0 dadada
+text "31" 19.31px style 8 track 0 dadada
+text "32" 19.31px style 8 track 0 dadada
+text "4" 19.31px style 8 track 0 dadada
+text "5" 19.31px style 8 track 0 dadada
+text "6" 19.31px style 8 track 0 dadada
+text "6" 24.00px style 8 track 0 dadada
+text "7" 19.31px style 8 track 0 dadada
+text "7." 24.00px style 10 track 0 646464 unsearched
+text "8" 19.31px style 8 track 0 dadada
+text "8." 24.00px style 10 track 0 646464 unsearched
+text "9" 19.31px style 8 track 0 dadada
+text ": [" 21.00px style 4 track 0 dadada
+text ":sym" 21.00px style 4 track 0 44cf6e
+text ":tada:." 24.00px style 0 track 0 dadada
+text "; " 21.00px style 4 track 0 dadada
+text "<(), " 21.00px style 4 track 0 dadada
+text "<script>alert(\"shown" 24.00px style 0 track 0 dadada
+text "<style>p" 24.00px style 0 track 0 dadada
+text "=" 24.00px style 8 track 0 dadada
+text "=" 27.62px style 8 track 0 dadada
+text "==Marked==" 24.00px style 0 track 0 dadada
+text "> {" 21.00px style 4 track 0 dadada
+text "A" 21.00px style 4b00 track 0 a68af9 under
+text "A" 24.00px style 0 track 0 dadada
+text "A" 24.00px style 4b00 track 0 53dfdd
+text "A" 24.00px style 4b00 track 0 a68af9 under
+text "A" 24.00px style 4b00 track 0 dadada
+text "After" 24.00px style 0 track 0 dadada
+text "An" 24.00px style 0 track 0 dadada
+text "C" 21.00px style 4 track 0 dadada
+text "Caution" 24.00px style 0 track 0 dadada
+text "Caution" 24.00px style 4b00 track 0 e9973f
+text "Center" 24.00px style 4b00 track 0 dadada
+text "Centered" 24.00px style 0 track 0 dadada
+text "Centered" 35.06px style 5500 track -11 dadada
+text "Closed" 24.00px style 0 track 0 dadada
+text "Code" 35.06px style 5500 track -11 dadada
+text "Ctrl" 21.00px style 4 track 0 dadada
+text "Deep" 24.00px style 0 track 0 dadada
+text "Deepest" 24.00px style 0 track 0 dadada
+text "Done" 24.00px style 0 track 0 b3b3b3 strike
+text "E" 27.62px style a track 0 dadada
+text "Eight" 24.00px style 0 track 0 dadada
+text "English" 24.00px style 4b00 track 0 a68af9 under
+text "Escapes:" 24.00px style 0 track 0 dadada
+text "Everything" 38.81px style 5780 track -15 dadada
+text "First" 24.00px style 4b00 track 0 a68af9 under
+text "First" 38.81px style 5780 track -15 dadada
+text "Five" 25.81px style 4d80 track -2 dadada
+text "Footnotes" 35.06px style 4b00 track -11 a68af9 under
+text "Four" 28.50px style 5000 track -5 dadada
+text "GitHub." 24.00px style 0 track 0 dadada
+text "H" 24.00px style 0 track 0 dadada
+text "HTML" 24.00px style 0 track 0 dadada
+text "HTML" 35.06px style 5500 track -11 dadada
+text "Header" 24.00px style 4b00 track 0 dadada
+text "Heading" 35.06px style 5500 track -11 dadada
+text "Heading" 38.81px style 5780 track -15 dadada
+text "Images" 35.06px style 5500 track -11 dadada
+text "Important" 24.00px style 0 track 0 dadada
+text "Important" 24.00px style 4b00 track 0 53dfdd
+text "Inline" 24.00px style 0 track 0 dadada
+text "Left" 24.00px style 0 track 0 dadada
+text "Left" 24.00px style 4b00 track 0 dadada
+text "Lists" 35.06px style 5500 track -11 dadada
+text "Look" 24.00px style 0 track 0 dadada
+text "Loose" 24.00px style 0 track 0 b3b3b3 strike
+text "Loose" 24.00px style 0 track 0 dadada
+text "Math" 35.06px style 5500 track -11 dadada
+text "Nested" 24.00px style 0 track 0 b3b3b3 strike
+text "Nested" 24.00px style 0 track 0 dadada
+text "Note" 24.00px style 0 track 0 dadada
+text "Note" 24.00px style 4b00 track 0 027aff
+text "O" 24.00px style 0 track 0 dadada
+text "One" 24.00px style 0 track 0 dadada
+text "Open" 24.00px style 0 track 0 dadada
+text "Plain" 24.00px style 0 track 0 dadada
+text "Plain" 24.00px style 4b00 track 0 dadada
+text "Quote" 24.00px style 0 track 0 dadada
+text "Quotes" 35.06px style 5500 track -11 dadada
+text "Result" 21.00px style 4 track 0 dadada
+text "Right" 24.00px style 4b00 track 0 dadada
+text "Right" 31.62px style 5280 track -8 dadada
+text "Seven" 24.00px style 0 track 0 dadada
+text "Shown." 24.00px style 0 track 0 dadada
+text "Six" 24.00px style 4b00 track 0 dadada
+text "Soft" 24.00px style 0 track 0 dadada
+text "String" 21.00px style 4 track 0 dadada
+text "Tables" 35.06px style 5500 track -11 dadada
+text "TermDefinition" 24.00px style 4b00 track 0 a68af9 under
+text "Text" 24.00px style 0 track 0 dadada
+text "Text" 24.00px style 4b00 track 0 a68af9 under
+text "The" 21.00px style 4b00 track 0 a68af9 under
+text "Three" 31.62px style 5280 track -8 dadada
+text "Tip" 24.00px style 0 track 0 dadada
+text "Tip" 24.00px style 4b00 track 0 53dfdd
+text "Two" 24.00px style 0 track 0 dadada
+text "Warning" 24.00px style 0 track 0 dadada
+text "Warning" 24.00px style 4b00 track 0 e9973f
+text "Web" 24.00px style 0 track 0 a68af9 under
+text "With" 21.00px style 4b00 track 0 a68af9 under
+text "[1]" 18.00px style 0 track 0 a68af9
+text "[2]" 18.00px style 0 track 0 a68af9
+text "[one," 24.00px style 0 track 0 dadada
+text "\"" 21.00px style 4 track 0 44cf6e
+text "\"a " 21.00px style 4 track 0 44cf6e
+text "\"a" 21.00px style 4 track 0 44cf6e
+text "\"key\"" 21.00px style 4 track 0 fb464c
+text "\"quote." 24.00px style 0 track 0 dadada
+text "\"s\"" 21.00px style 4 track 0 44cf6e
+text "\\$" 21.00px style 4 track 0 dadada
+text "\\$x" 24.00px style 0 track 0 dadada
+text "\\\"" 21.00px style 4 track 0 44cf6e
+text "\\text{a}$." 24.00px style 0 track 0 dadada
+text "]}" 21.00px style 4 track 0 dadada
+text "a" 21.00px style 4b00 track 0 a68af9 under
+text "a" 24.00px style 0 track 0 dadada
+text "a" 24.00px style 2 track 0 b3b3b3
+text "a" 24.00px style 4b00 track 0 53dfdd
+text "a" 24.00px style 4b00 track 0 a68af9 under
+text "a" 24.00px style a track 0 dadada
+text "a" 27.62px style a track 0 dadada
+text "a" 35.06px style 5500 track -11 dadada
+text "a" 38.81px style 5780 track -15 dadada
+text "a_very_long_unbreakable_code_span_that_does_not_wrap_anywhere" 21.00px style 4 track 0 dadada
+text "above," 24.00px style 0 track 0 dadada
+text "after" 24.00px style 0 track 0 dadada
+text "after" 24.00px style 4b00 track 0 a68af9 under
+text "again" 24.00px style 0 track 0 dadada
+text "again" 24.00px style 4b00 track 0 a68af9 under
+text "alert" 35.06px style 5500 track -11 dadada
+text "alerts" 24.00px style 0 track 0 dadada
+text "alerts" 35.06px style 5500 track -11 dadada
+text "aligned" 24.00px style 0 track 0 dadada
+text "alt" 24.00px style 2 track 0 b3b3b3
+text "an" 24.00px style 0 track 0 dadada
+text "an" 35.06px style 5500 track -11 dadada
+text "an" 38.81px style 5780 track -15 dadada
+text "and" 24.00px style 0 track 0 a68af9 under
+text "and" 24.00px style 0 track 0 dadada
+text "and" 24.00px style 4b00 track 0 a68af9 under
+text "and" 35.06px style 5500 track -11 dadada
+text "another_very_long_unbreakable_code_span_that_does_not_wrap" 21.00px style 4 track 0 dadada
+text "are" 24.00px style 0 track 0 dadada
+text "as" 24.00px style 0 track 0 dadada
+text "at-" 24.00px style 0 track 0 dadada
+text "b" 21.00px style 4 track 0 e0de71
+text "b" 24.00px style 0 track 0 dadada
+text "b" 24.00px style a track 0 dadada
+text "before" 24.00px style 4b00 track 0 a68af9 under
+text "beside" 24.00px style 0 track 0 dadada
+text "block" 24.00px style 0 track 0 dadada
+text "block." 24.00px style 4b00 track 0 a68af9 under
+text "bold" 21.00px style 4b04 track 0 dadada
+text "bold" 24.00px style 4b00 track 0 a68af9 under
+text "bold" 24.00px style 4b00 track 0 b3b3b3 strike
+text "bold" 24.00px style 4b00 track 0 dadada
+text "both" 24.00px style 4b02 track 0 dadada
+text "box," 24.00px style 0 track 0 dadada
+text "break" 24.00px style 0 track 0 dadada
+text "c" 24.00px style 0 track 0 dadada
+text "c" 24.00px style a track 0 dadada
+text "c" 27.62px style a track 0 dadada
+text "callout" 24.00px style 4b00 track 0 53dfdd
+text "can" 38.81px style 5780 track -15 dadada
+text "cell" 24.00px style 0 track 0 dadada
+text "centered" 24.00px style 0 track 0 dadada
+text "code" 21.00px style 4 track 0 a68af9 under
+text "code" 21.00px style 4 track 0 b3b3b3 strike
+text "code" 21.00px style 4 track 0 dadada
+text "code" 21.00px style 4b04 track 0 dadada
+text "code" 30.69px style 5504 track -11 dadada
+text "code," 24.00px style 0 track 0 dadada
+text "color:" 24.00px style 0 track 0 dadada
+text "compound-" 24.00px style 0 track 0 dadada
+text "d" 24.00px style 0 track 0 dadada
+text "d" 24.00px style a track 0 dadada
+text "d" 27.62px style a track 0 dadada
+text "div" 24.00px style 0 track 0 dadada
+text "done" 24.00px style 0 track 0 b3b3b3 strike
+text "draw" 38.81px style 5780 track -15 dadada
+text "emoji" 24.00px style 0 track 0 dadada
+text "emphasis" 24.00px style 2 track 0 dadada
+text "empty" 24.00px style 0 track 0 dadada
+text "enough" 24.00px style 0 track 0 dadada
+text "even" 24.00px style 0 track 0 dadada
+text "far" 24.00px style 4b00 track 0 dadada
+text "first" 21.00px style 4b00 track 0 a68af9 under
+text "first" 24.00px style 0 track 0 dadada
+text "first" 24.00px style 4b00 track 0 a68af9 under
+text "flag" 24.00px style 0 track 0 dadada
+text "fn" 21.00px style 4 track 0 fa99cd
+text "folded" 24.00px style 4b00 track 0 53dfdd
+text "for" 24.00px style 4b00 track 0 dadada
+text "hard" 24.00px style 0 track 0 dadada
+text "has" 24.00px style 0 track 0 dadada
+text "heading" 24.00px style 0 track 0 a68af9 under
+text "heading" 31.62px style 5280 track -8 dadada
+text "heading" 35.06px style 5500 track -11 dadada
+text "heading" 38.81px style 5780 track -15 dadada
+text "heading." 24.00px style 0 track 0 dadada
+text "height" 24.00px style 0 track 0 dadada
+text "here," 24.00px style 0 track 0 dadada
+text "html" 24.00px style 0 track 0 dadada
+text "https://example.com/a" 24.00px style 0 track 0 a68af9 under
+text "https://example.com/in" 24.00px style 0 track 0 a68af9 under
+text "https://example.com/x?a=1" 24.00px style 0 track 0 a68af9 under
+text "hyphenated-" 24.00px style 0 track 0 dadada
+text "hyphens" 24.00px style 0 track 0 dadada
+text "image." 24.00px style 0 track 0 dadada
+text "in" 24.00px style 0 track 0 dadada
+text "in" 24.00px style 4b00 track 0 a68af9 under
+text "in" 35.06px style 5500 track -11 dadada
+text "in" 38.81px style 5780 track -15 dadada
+text "indented code" 21.00px style 4 track 0 dadada
+text "ins" 24.00px style 0 track 0 dadada under
+text "inside" 24.00px style 0 track 0 dadada
+text "inside" 24.00px style 4b00 track 0 a68af9 under
+text "is" 24.00px style 0 track 0 dadada
+text "is" 24.00px style 4b00 track 0 a68af9 under
+text "is" 24.00px style 4b00 track 0 dadada
+text "it" 24.00px style 0 track 0 dadada
+text "it." 24.00px style 0 track 0 dadada
+text "italic" 24.00px style 2 track 0 dadada
+text "item" 24.00px style 0 track 0 dadada
+text "item" 24.00px style 4b00 track 0 a68af9 under
+text "item" 38.81px style 5780 track -15 dadada
+text "its" 24.00px style 0 track 0 dadada
+text "its-" 24.00px style 0 track 0 dadada
+text "kept" 24.00px style 0 track 0 dadada
+text "left" 24.00px style 4b00 track 0 a68af9 under
+text "let" 21.00px style 4 track 0 fa99cd
+text "line" 24.00px style 0 track 0 dadada
+text "line," 24.00px style 0 track 0 dadada
+text "lines" 24.00px style 0 track 0 dadada
+text "link" 21.00px style 4 track 0 a68af9 under
+text "link" 24.00px style 0 track 0 a68af9 under
+text "link" 24.00px style 0 track 0 a68af9 under strike
+text "link" 35.06px style 5500 track -11 a68af9 under
+text "local" 24.00px style 0 track 0 a68af9 under
+text "long" 24.00px style 0 track 0 dadada
+text "long-" 24.00px style 0 track 0 dadada
+text "loose" 24.00px style 0 track 0 dadada
+text "loose" 24.00px style 4b00 track 0 dadada
+text "m" 27.62px style a track 0 dadada
+text "main" 21.00px style 4 track 0 e0de71
+text "many" 24.00px style 0 track 0 dadada
+text "missing" 24.00px style 2 track 0 b3b3b3
+text "more." 24.00px style 0 track 0 dadada
+text "n" 24.00px style a track 0 dadada
+text "named" 21.00px style 4b00 track 0 a68af9 under
+text "named" 24.00px style 4b00 track 0 a68af9 under
+text "need" 24.00px style 0 track 0 dadada
+text "new" 24.00px style 4b00 track 0 a68af9 under
+text "nil" 21.00px style 4 track 0 a882ff
+text "no language, and a line that is far too long for the page, so it needs to scroll sideways and to have a scroll bar under it, which takes its own room" 21.00px style 4 track 0 dadada
+text "note." 21.00px style 4b00 track 0 a68af9 under
+text "null" 21.00px style 4 track 0 a882ff
+text "of" 24.00px style 0 track 0 dadada
+text "of" 24.00px style 2 track 0 b3b3b3
+text "on" 24.00px style 0 track 0 dadada
+text "one" 24.00px style 0 track 0 dadada
+text "one" 24.00px style 2 track 0 b3b3b3
+text "onto" 24.00px style 0 track 0 dadada
+text "open" 24.00px style 0 track 0 dadada
+text "or" 24.00px style 0 track 0 dadada
+text "padding" 24.00px style 0 track 0 dadada
+text "page" 24.00px style 4b00 track 0 dadada
+text "page" 38.81px style 5780 track -15 dadada
+text "page," 24.00px style 0 track 0 dadada
+text "pair" 24.00px style 0 track 0 dadada
+text "paragraph" 24.00px style 0 track 0 dadada
+text "paragraph" 24.00px style 4b00 track 0 a68af9 under
+text "paragraph." 21.00px style 4b00 track 0 a68af9 under
+text "plain." 24.00px style 4b00 track 0 a68af9 under
+text "println!" 21.00px style 4 track 0 e0de71
+text "puts" 21.00px style 4 track 0 e0de71
+text "q" 27.62px style a track 0 dadada
+text "quote" 24.00px style 0 track 0 dadada
+text "quote" 38.81px style 5780 track -15 dadada
+text "quoted" 24.00px style 0 track 0 dadada
+text "quotes" 24.00px style 0 track 0 dadada
+text "red" 24.00px style 0 track 0 dadada
+text "right" 24.00px style 0 track 0 dadada
+text "right-" 24.00px style 4b00 track 0 a68af9 under
+text "ruby," 24.00px style 0 track 0 dadada
+text "rule" 24.00px style 0 track 0 dadada
+text "rule" 24.00px style 4b00 track 0 a68af9 under
+text "rule." 24.00px style 4b00 track 0 a68af9 under
+text "second" 21.00px style 4b00 track 0 a68af9 under
+text "second" 24.00px style 0 track 0 dadada
+text "short" 24.00px style 0 track 0 dadada
+text "shortcode" 24.00px style 0 track 0 dadada
+text "shows" 24.00px style 0 track 0 dadada
+text "shows." 24.00px style 0 track 0 dadada
+text "side" 24.00px style 0 track 0 dadada
+text "single" 24.00px style 0 track 0 dadada strike
+text "so" 24.00px style 0 track 0 dadada
+text "spaces" 24.00px style 0 track 0 dadada
+text "string" 21.00px style 4 track 0 44cf6e
+text "struck" 24.00px style 0 track 0 dadada strike
+text "summary" 24.00px style 0 track 0 dadada
+text "summary" 24.00px style 4b00 track 0 dadada
+text "table" 24.00px style 4b00 track 0 dadada
+text "tags" 24.00px style 4b00 track 0 dadada
+text "takes" 24.00px style 0 track 0 dadada
+text "tasks" 24.00px style 0 track 0 dadada
+text "text" 24.00px style 0 track 0 dadada
+text "text" 24.00px style 2 track 0 b3b3b3
+text "text." 24.00px style 0 track 0 dadada
+text "text." 24.00px style 4b00 track 0 a68af9 under
+text "text\")</script>" 24.00px style 0 track 0 dadada
+text "that" 24.00px style 0 track 0 dadada
+text "that" 24.00px style 4b00 track 0 a68af9 under
+text "that" 24.00px style 4b00 track 0 dadada
+text "that-" 24.00px style 0 track 0 dadada
+text "the" 24.00px style 0 track 0 dadada
+text "the" 24.00px style 4b00 track 0 dadada
+text "the" 38.81px style 5780 track -15 dadada
+text "then" 24.00px style 0 track 0 dadada
+text "third" 24.00px style 0 track 0 dadada
+text "third_very_long_unbreakable_code_span" 21.00px style 4 track 0 dadada
+text "this" 24.00px style 0 track 0 dadada
+text "three" 24.00px style 0 track 0 dadada
+text "title" 24.00px style 4b00 track 0 53dfdd
+text "title" 24.00px style 4b00 track 0 dadada
+text "to" 24.00px style 0 track 0 dadada
+text "to-" 24.00px style 4b00 track 0 a68af9 under
+text "too" 24.00px style 4b00 track 0 dadada
+text "too." 24.00px style 0 track 0 dadada
+text "top" 24.00px style 0 track 0 a68af9 under
+text "true" 21.00px style 4 track 0 a882ff
+text "two" 24.00px style 0 track 0 dadada
+text "two]" 24.00px style 0 track 0 dadada
+text "u32" 21.00px style 4 track 0 dadada
+text "unclosed" 24.00px style 0 track 0 dadada
+text "under" 24.00px style 0 track 0 dadada
+text "unmatched" 24.00px style 0 track 0 dadada
+text "upper" 24.00px style 0 track 0 a68af9 under
+text "wide" 24.00px style 4b00 track 0 dadada
+text "with" 24.00px style 0 track 0 dadada
+text "with" 24.00px style 4b00 track 0 53dfdd
+text "with" 24.00px style 4b00 track 0 a68af9 under
+text "with" 35.06px style 5502 track -11 dadada
+text "word-" 24.00px style 0 track 0 dadada
+text "words" 24.00px style 0 track 0 dadada
+text "wrap" 24.00px style 0 track 0 dadada
+text "wraps-" 24.00px style 0 track 0 dadada
+text "www.example.org" 24.00px style 0 track 0 a68af9 under
+text "x" 21.00px style 4 track 0 dadada
+text "x" 24.00px style 0 track 0 dadada
+text "x" 24.00px style a track 0 dadada
+text "x" 27.62px style a track 0 dadada
+text "y" 24.00px style a track 0 dadada
+text "y" 27.62px style a track 0 dadada
+text "{" 21.00px style 4 track 0 dadada
+text "{" 24.00px style 0 track 0 dadada
+text "|" 24.00px style 0 track 0 dadada
+text "}" 21.00px style 4 track 0 dadada
+text "}</style>" 24.00px style 0 track 0 dadada
+text "©" 24.00px style 0 track 0 dadada
+text "בעברית" 24.00px style 4b00 track 0 a68af9 under
+text "וגם" 24.00px style 4b00 track 0 a68af9 under
+text "טקסט" 24.00px style 4b00 track 0 a68af9 under
+text "ממוספר" 24.00px style 4b00 track 0 a68af9 under
+text "מספרים." 24.00px style 4b00 track 0 a68af9 under
+text "עברית" 35.06px style 4b00 track -11 a68af9 under
+text "פריט" 24.00px style 4b00 track 0 a68af9 under
+text "פריט" 24.00px style 4b00 track 0 a68af9 under strike
+text "ציטוט" 24.00px style 4b00 track 0 a68af9 under
+text "ראשון" 24.00px style 4b00 track 0 a68af9 under
+text "ראשונה" 35.06px style 4b00 track -11 a68af9 under
+text "שני" 24.00px style 4b00 track 0 a68af9 under strike
+text "→." 24.00px style 0 track 0 dadada
+text "↩" 21.00px style 0 track 0 646464
+text "∫" 44.19px style 8 track 0 dadada
+text "か" 12.00px style 0 track 0 dadada unsearched
+text "の" 24.00px style 4b00 track 0 a68af9 under
+text "ん" 12.00px style 0 track 0 dadada unsearched
+text "キ" 24.00px style 4b00 track 0 a68af9 under
+text "ス" 24.00px style 4b00 track 0 a68af9 under
+text "テ" 24.00px style 4b00 track 0 a68af9 under
+text "ト" 24.00px style 4b00 track 0 a68af9 under
+text "中" 24.00px style 4b00 track 0 a68af9 under
+text "体" 24.00px style 4b00 track 0 a68af9 under
+text "和" 24.00px style 4b00 track 0 a68af9 under
+text "排" 24.00px style 4b00 track 0 a68af9 under
+text "文" 24.00px style 4b00 track 0 a68af9 under
+text "日" 24.00px style 4b00 track 0 a68af9 under
+text "本" 24.00px style 4b00 track 0 a68af9 under
+text "段" 24.00px style 4b00 track 0 a68af9 under
+text "混" 24.00px style 4b00 track 0 a68af9 under
+text "漢" 24.00px style 0 track 0 dadada
+text "粗" 24.00px style 4b00 track 0 a68af9 under
+text "落" 24.00px style 4b00 track 0 a68af9 under
+text "語" 24.00px style 4b00 track 0 a68af9 under
+text "，" 24.00px style 4b00 track 0 a68af9 under
+text "🇫🇷" 24.00px style 0 track 0 dadada
+text "👩\u{200d}👩\u{200d}👧," 24.00px style 0 track 0 dadada
+text "😀" 24.00px style 0 track 0 dadada

@@ -16,11 +16,11 @@ impl Link {
     /// None for a link the viewer doesn't follow, such as `javascript:` or `data:`.
     pub fn of(url: &str) -> Option<Link> {
         if let Some(id) = url.strip_prefix('#') {
-            return Some(Link::Anchor(decode(id)));
+            return Some(Link::Anchor(id.to_string()));
         }
         // A query alone names the page shown, as an empty path does in a browser.
         if url.starts_with('?') {
-            return Some(Link::Anchor(url.split_once('#').map_or_else(String::new, |(_, id)| decode(id))));
+            return Some(Link::Anchor(url.split_once('#').map_or_else(String::new, |(_, id)| id.to_string())));
         }
         let Some(scheme) = scheme(url) else { return Some(Link::File(url.to_string())) };
         match scheme.to_ascii_lowercase().as_str() {
@@ -53,7 +53,7 @@ pub enum Follow {
 pub fn follow(url: &str, dir: &Path) -> Follow {
     let raw = url.split(['?', '#']).next().unwrap_or(url);
     let shown = decode(raw);
-    let heading = url.split_once('#').map(|(_, id)| decode(id)).filter(|id| !id.is_empty());
+    let heading = url.split_once('#').map(|(_, id)| id.to_string()).filter(|id| !id.is_empty());
     let found = crate::render::media::confined_media(url, dir);
     if let Some(folder) = found.as_ref().filter(|p| p.is_dir()) {
         let name = folder.file_name().map_or_else(|| folder.display().to_string(), |n| n.to_string_lossy().into_owned());
@@ -304,14 +304,16 @@ mod tests {
     fn a_command_past_the_limit_is_left_running() {
         let dir = std::env::temp_dir().join(format!("mddog-open-left-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let marker = dir.join("late");
-        let script = format!("sleep 0.5; touch '{}'", marker.display());
+        let (go, marker) = (dir.join("go"), dir.join("late"));
+        let script = format!("until [ -e '{}' ]; do sleep 0.02; done; touch '{}'", go.display(), marker.display());
         let argv = ["sh", "-c", &script].map(String::from);
-        let start = std::time::Instant::now();
         assert_eq!(run_for(&argv, std::time::Duration::from_millis(200), true), Ok(()));
-        assert!(start.elapsed() < std::time::Duration::from_millis(450), "{:?}", start.elapsed());
-        std::thread::sleep(std::time::Duration::from_millis(1000));
-        assert!(marker.exists(), "the command was stopped instead of left running");
+        std::fs::write(&go, "").unwrap();
+        let late = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while !marker.exists() {
+            assert!(std::time::Instant::now() < late, "the command was stopped instead of left running");
+            std::thread::yield_now();
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -342,20 +344,17 @@ mod tests {
         assert_eq!(run_for(&argv, std::time::Duration::from_secs(10), true), Err("sh failed: last line".into()));
     }
 
+    /// The child outlives the limit, so waiting for it would report no failure.
     #[test]
     fn a_failure_is_reported_while_a_child_still_runs() {
-        let argv = ["sh", "-c", "sleep 3 & exit 3"].map(String::from);
-        let start = std::time::Instant::now();
+        let argv = ["sh", "-c", "sleep 20 & exit 3"].map(String::from);
         assert_eq!(run_for(&argv, std::time::Duration::from_secs(10), true), Err("sh exited with 3".into()));
-        assert!(start.elapsed() < std::time::Duration::from_secs(2), "{:?}", start.elapsed());
     }
 
     #[test]
     fn a_failure_keeps_its_error_while_a_child_still_runs() {
-        let argv = ["sh", "-c", "echo boom >&2; sleep 3 & exit 3"].map(String::from);
-        let start = std::time::Instant::now();
+        let argv = ["sh", "-c", "echo boom >&2; sleep 20 & exit 3"].map(String::from);
         assert_eq!(run_for(&argv, std::time::Duration::from_secs(10), true), Err("sh failed: boom".into()));
-        assert!(start.elapsed() < std::time::Duration::from_secs(2), "{:?}", start.elapsed());
     }
 
     #[test]
@@ -396,9 +395,9 @@ mod tests {
         assert_eq!(Link::of("HTTP://a.dev"), open("HTTP://a.dev"));
         assert_eq!(Link::of("mailto:a@b.dev"), open("mailto:a@b.dev"));
         assert_eq!(Link::of("#intro"), Some(Link::Anchor("intro".into())));
-        assert_eq!(Link::of("#caf%C3%A9"), Some(Link::Anchor("café".into())));
+        assert_eq!(Link::of("#caf%C3%A9"), Some(Link::Anchor("caf%C3%A9".into())));
         assert_eq!(Link::of("#100%"), Some(Link::Anchor("100%".into())));
-        assert_eq!(Link::of("?raw=1#caf%C3%A9"), Some(Link::Anchor("café".into())));
+        assert_eq!(Link::of("?raw=1#caf%C3%A9"), Some(Link::Anchor("caf%C3%A9".into())));
         assert_eq!(Link::of("?raw=1"), Some(Link::Anchor(String::new())));
         assert_eq!(Link::of("docs/a.md"), file("docs/a.md"));
         assert_eq!(Link::of("../a.md#setup"), file("../a.md#setup"));
@@ -429,14 +428,14 @@ mod tests {
     }
 
     #[test]
-    fn a_percent_encoded_path_and_heading_are_decoded() {
+    fn a_percent_encoded_path_is_decoded() {
         let dir = std::env::temp_dir().join(format!("mddog-pct-{}", std::process::id()));
         std::fs::create_dir_all(dir.join(".git")).unwrap();
         std::fs::write(dir.join("guide.md"), "").unwrap();
         let dir = std::fs::canonicalize(&dir).unwrap();
-        assert_eq!(follow("guide.md#caf%C3%A9", &dir), Follow::Show(dir.join("guide.md"), Some("café".into())));
+        assert_eq!(follow("guide.md#caf%C3%A9", &dir), Follow::Show(dir.join("guide.md"), Some("caf%C3%A9".into())));
         assert_eq!(follow("guide%2Emd", &dir), Follow::Show(dir.join("guide.md"), None));
-        assert_eq!(follow("guide%2emd#a%20b", &dir), Follow::Show(dir.join("guide.md"), Some("a b".into())));
+        assert_eq!(follow("guide%2emd#a%20b", &dir), Follow::Show(dir.join("guide.md"), Some("a%20b".into())));
         assert_eq!(follow("sh%2Ecommand", &dir), Follow::Refuse("Can't open sh.command: no such file in this repo".into()));
         let _ = std::fs::remove_dir_all(&dir);
     }

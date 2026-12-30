@@ -127,6 +127,12 @@ fn agent_with(lookup: Lookup, allow: Allow) -> ureq::Agent {
 
 pub fn agent() -> &'static ureq::Agent {
     static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
+    // For the pty tests. A released build must never ask this machine for an image.
+    #[cfg(debug_assertions)]
+    if std::env::var_os("MDDOG_TEST_SERVER").is_some() {
+        let lookup: Lookup = |_, _| Ok(std::env::var("MDDOG_TEST_SERVER").unwrap_or_default().to_socket_addrs()?.collect());
+        return AGENT.get_or_init(|| agent_with(lookup, |_| true));
+    }
     AGENT.get_or_init(|| agent_with(system_lookup, |a| !private_ip(a.ip())))
 }
 

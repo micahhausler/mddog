@@ -1,0 +1,32 @@
+a+b-c=d<e
+-x+1
+\frac12
+\frac{a+b}{c}+\dfrac{1}{x}+\tfrac{1}{x}
+\binom{n}{k}
+\sqrt{x}+\sqrt[3]{x+1}
+x_1^2+x^{a^{b}}+x'^2+f''
+\sum_{i=0}^n i \int_0^1 x\,dx
+\sum\nolimits_{i}^n \int\limits_0^1
+\lim_{x\to 0} \max_i \operatorname{argmax}_x \operatorname*{argmin}_x
+\left(\frac{a}{b}\right]\left.\frac{a}{b}\right|
+\big(\Big[\bigg\{\Bigg|
+\begin{pmatrix}a&b\\c&d\end{pmatrix}
+\begin{bmatrix}1\\2\end{bmatrix}\begin{vmatrix}1&2\end{vmatrix}
+\begin{array}{l|cr}a&b&c\\\hline dd&ee&ff\end{array}
+\begin{cases}x&y>0\\-x&\text{otherwise}\end{cases}
+\begin{aligned}a&=b\\c&=d+e\end{aligned}
+\hat{x}\bar{X}\vec{v}\tilde{A}\dot{x}\ddot{x}\widehat{abc}\overline{ab}\underline{ab}\overline{\overline{a}}
+\mathbf{Ab}\mathrm{Ab}\mathit{Ab}\mathbb{ABCNRZ}\mathcal{ABE}\mathfrak{Ab}\mathsf{Ab}\mathtt{Ab}\boldsymbol{\alpha}
+{\rm d}x{\bf v}
+\text{if }x\text{ and \}}
+\overset{!}{=}\underset{x}{y}\stackrel{def}{=}\underbrace{a+b}_{n}\overbrace{a}^{m}
+a\quad b\qquad c\,d\;e\!f\:g\ h~i
+\alpha\beta\Gamma\varepsilon\phi\infty\partial\nabla\cdots\ldots\vdots\ddots
+a\le b\ge c\neq d\approx e\equiv f\to g\Rightarrow h\in A\subset B\cup C\cap D\times E\cdot F\pm G
+\forall x\exists y\neg z\land w\lor v\mid u\parallel t
+\phantom{ab}x\boxed{x}\cancel{x}
+\color{red}x \textcolor{blue}{y}
+\xrightarrow{f} \mathop{x}\limits_a \not=
+\unknowncommand{x}
+\langle a,b\rangle\lfloor x\rfloor\lceil x\rceil\|x\|
+f(x)=\sin x+\log_2 y

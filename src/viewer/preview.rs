@@ -299,7 +299,9 @@ fn work(shared: &Shared, tx: &Sender<Done>, wake: &Sender<Event>) {
         crate::trace::mark("preview start");
         let drawn = draw(&mut engine, &job);
         crate::trace::mark("preview drawn");
-        shared.q.lock().unwrap_or_else(std::sync::PoisonError::into_inner).busy = None;
+        // Under one lock, so an idle worker means its previews have been sent.
+        let mut q = shared.q.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        q.busy = None;
         if tx.send(Done { key: job.key, scale: job.scale, drawn }).is_err() || wake.send(Event::Previewed).is_err() {
             return;
         }
@@ -349,6 +351,11 @@ impl Preview {
 
     pub fn wanted(&self) -> Option<&Key> {
         self.wanted.as_ref()
+    }
+
+    pub fn pending(&self) -> bool {
+        let q = self.shared.q.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        !q.jobs.is_empty() || q.busy.is_some() || self.wanted.as_ref().is_some_and(|w| !self.holds(w))
     }
 
     fn index(&self, key: &Key) -> Option<usize> {
@@ -728,7 +735,7 @@ mod tests {
         let (mut bytes, mut cmds) = (vec![], String::new());
         for k in &keys {
             p.want(vec![k.clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-            events.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
+            settle(&p, &events);
             assert!(p.receive(Some(k), &mut bytes, &mut cmds));
         }
         // 170 px in one tile, and the first file evicted to keep KEEP.
@@ -750,7 +757,7 @@ mod tests {
         let th = crate::theme::builtin("github-light").unwrap();
         let k = key("/nonexistent/a.md");
         p.want(vec![k.clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-        events.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
+        settle(&p, &events);
         let (mut bytes, mut cmds) = (vec![], String::new());
         assert!(p.receive(Some(&k), &mut bytes, &mut cmds));
         assert!(bytes.is_empty());
@@ -771,16 +778,21 @@ mod tests {
         (dir, keys)
     }
 
-    /// Takes every preview that arrives within `wait` of the last, and returns the files drawn, in order.
-    fn arrivals(p: &mut Preview, events: &Receiver<Event>, wait: Duration) -> Vec<PathBuf> {
-        let mut got = vec![];
-        // A loaded CI runner can take far longer than `wait` to draw one preview.
-        while events.recv_timeout(wait.max(Duration::from_secs(1))).is_ok() {
-            let before: Vec<Key> = p.held.iter().map(|e| e.key.clone()).collect();
-            p.receive(None, &mut vec![], &mut String::new());
-            got.extend(p.held.iter().filter(|e| !before.contains(&e.key)).map(|e| e.key.path.clone()));
+    fn settle(p: &Preview, events: &Receiver<Event>) -> usize {
+        let (late, mut arrived) = (Instant::now() + Duration::from_secs(60), 0);
+        let idle = |q: &Queue| q.jobs.is_empty() && q.busy.is_none();
+        while !idle(&p.shared.q.lock().unwrap()) {
+            assert!(Instant::now() < late, "the preview worker never finished");
+            arrived += usize::from(events.recv_timeout(Duration::from_millis(5)).is_ok());
         }
-        got
+        arrived + events.try_iter().count()
+    }
+
+    fn arrivals(p: &mut Preview, events: &Receiver<Event>) -> Vec<PathBuf> {
+        settle(p, events);
+        let before: Vec<Key> = p.held.iter().map(|e| e.key.clone()).collect();
+        p.receive(None, &mut vec![], &mut String::new());
+        p.held.iter().filter(|e| !before.contains(&e.key)).map(|e| e.key.path.clone()).collect()
     }
 
     #[test]
@@ -790,9 +802,8 @@ mod tests {
         let mut p = Preview::new(wake, Medium::Direct, 300 << 20, 1, true);
         let th = crate::theme::builtin("github-light").unwrap();
         p.want(keys.clone(), (2.0, th, true, false), &mut String::new(), Instant::now());
-        events.recv_timeout(Duration::from_secs(10)).unwrap();
+        assert_eq!(settle(&p, &events), 1, "no neighbor drawn ahead");
         assert!(p.receive(Some(&keys[0]), &mut vec![], &mut String::new()));
-        assert!(events.recv_timeout(REST * 2).is_err(), "no neighbor drawn ahead");
         assert_eq!(p.held.len(), 1);
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -804,7 +815,7 @@ mod tests {
         let mut p = Preview::new(wake, Medium::Shm, 300 << 20, 1, true);
         let th = crate::theme::builtin("github-light").unwrap();
         p.want(keys.clone(), (2.0, th, true, false), &mut String::new(), Instant::now());
-        let got = arrivals(&mut p, &events, Duration::from_millis(500));
+        let got = arrivals(&mut p, &events);
         assert_eq!(got, keys.iter().map(|k| k.path.clone()).collect::<Vec<_>>());
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -816,10 +827,10 @@ mod tests {
         let mut p = Preview::new(wake, Medium::Shm, 300 << 20, 1, true);
         let th = crate::theme::builtin("github-light").unwrap();
         p.want(keys.clone(), (2.0, th, true, false), &mut String::new(), Instant::now());
-        assert_eq!(arrivals(&mut p, &events, Duration::from_millis(500)).len(), 1);
+        assert_eq!(arrivals(&mut p, &events).len(), 1);
         assert!(p.lost(p.held[0].tiles[0].0, &mut String::new()));
         p.want(keys.clone(), (2.0, th, true, false), &mut String::new(), Instant::now());
-        assert_eq!(arrivals(&mut p, &events, Duration::from_millis(500)), vec![keys[0].path.clone()]);
+        assert_eq!(arrivals(&mut p, &events), vec![keys[0].path.clone()]);
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -830,7 +841,7 @@ mod tests {
         let mut p = Preview::new(wake, Medium::Shm, 300 << 20, 1, true);
         let th = crate::theme::builtin("github-light").unwrap();
         p.want(vec![keys[0].clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-        arrivals(&mut p, &events, Duration::from_millis(500));
+        arrivals(&mut p, &events);
         let area = Area { col: 0, row: 3, cols: 50, rows: 10 };
         let mut out = String::new();
         p.place(Some(&keys[0]), 0, area, &mut out);
@@ -859,7 +870,7 @@ mod tests {
         for (i, k) in (0u32..).zip(&keys) {
             p.want(vec![k.clone()], (2.0, th, true, false), &mut String::new(), t0 + Duration::from_millis(30) * i);
         }
-        let got = arrivals(&mut p, &events, REST * 3);
+        let got = arrivals(&mut p, &events);
         assert!(got.contains(&keys[4].path), "the resting file draws: {got:?}");
         assert!(keys[1..4].iter().all(|k| !got.contains(&k.path)), "the files passed don't: {got:?}");
         std::fs::remove_dir_all(&dir).ok();
@@ -873,10 +884,10 @@ mod tests {
         let th = crate::theme::builtin("github-light").unwrap();
         let t0 = Instant::now();
         p.want(vec![keys[0].clone()], (2.0, th, true, false), &mut String::new(), t0);
-        arrivals(&mut p, &events, REST * 2);
+        arrivals(&mut p, &events);
         p.want(vec![keys[1].clone()], (2.0, th, true, false), &mut String::new(), t0 + REST * 2);
         assert!(p.shared.q.lock().unwrap().rest_until.is_none(), "no wait after a pause");
-        assert_eq!(arrivals(&mut p, &events, REST), vec![keys[1].path.clone()]);
+        assert_eq!(arrivals(&mut p, &events), vec![keys[1].path.clone()]);
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -895,7 +906,7 @@ mod tests {
                 p.want(around.clone(), (2.0, th, true, false), &mut String::new(), t0 + Duration::from_millis(60) * i as u32);
             }
         }
-        let got = arrivals(&mut p, &events, REST * 3);
+        let got = arrivals(&mut p, &events);
         let tail: Vec<PathBuf> = got.iter().rev().take(3).rev().cloned().collect();
         assert_eq!(tail, vec![keys[6].path.clone(), keys[7].path.clone(), keys[5].path.clone()], "{got:?}");
         std::fs::remove_dir_all(&dir).ok();
@@ -911,7 +922,7 @@ mod tests {
         p.free_all(&mut String::new());
         assert!(p.shared.q.lock().unwrap().jobs.is_empty(), "queued jobs dropped");
         // A job already drawing still finishes: the closed list drains it without sending anything.
-        while events.recv_timeout(REST * 2).is_ok() {}
+        settle(&p, &events);
         let mut bytes = vec![];
         p.discard();
         assert!(p.held.is_empty() && bytes.is_empty());
@@ -947,7 +958,7 @@ mod tests {
         let mut p = Preview::new(wake, Medium::Shm, 300 << 20, 1, true);
         let th = crate::theme::builtin("github-light").unwrap();
         p.want(vec![k.clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-        arrivals(&mut p, &events, REST * 2);
+        arrivals(&mut p, &events);
         let ids: Vec<u32> = p.held[0].tiles.iter().map(|t| t.0).collect();
         assert_eq!(ids.len(), 2);
         let mut out = String::new();
@@ -955,7 +966,7 @@ mod tests {
         assert!(out.contains(&format!("a=d,d=I,i={},", ids[1])), "the sibling is freed: {out}");
         // Dropped once, as a screen clear does, it is drawn again.
         p.want(vec![k.clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-        events.recv_timeout(REST * 4).unwrap();
+        settle(&p, &events);
         let mut bytes = vec![];
         assert!(p.receive(Some(&k), &mut bytes, &mut String::new()));
         assert!(!bytes.is_empty() && !p.failed(&k));
@@ -965,7 +976,7 @@ mod tests {
         assert!(p.lost(id, &mut String::new()));
         assert!(p.failed(&k));
         p.want(vec![k.clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-        assert!(events.recv_timeout(REST * 2).is_err(), "not drawn again");
+        assert_eq!(settle(&p, &events), 0, "not drawn again");
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -976,7 +987,7 @@ mod tests {
         let mut p = Preview::new(wake, Medium::Shm, 300 << 20, 1, false);
         let th = crate::theme::builtin("github-light").unwrap();
         p.want(keys.clone(), (2.0, th, true, false), &mut String::new(), Instant::now());
-        assert_eq!(arrivals(&mut p, &events, REST * 2), vec![keys[0].path.clone()]);
+        assert_eq!(arrivals(&mut p, &events), vec![keys[0].path.clone()]);
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -995,14 +1006,14 @@ mod tests {
         let queued: Vec<PathBuf> = p.shared.q.lock().unwrap().jobs.iter().map(|j| j.key.path.clone()).collect();
         assert!(!queued.contains(&keys[2].path) && !queued.contains(&keys[3].path), "{queued:?}");
         assert!(queued.ends_with(&[keys[4].path.clone(), keys[5].path.clone()]), "{queued:?}");
-        while events.recv_timeout(REST * 2).is_ok() {}
+        settle(&p, &events);
         p.receive(None, &mut vec![], &mut String::new());
         let area = Area { col: 0, row: 3, cols: 20, rows: 10 };
         p.place(Some(&keys[0]), 0, area, &mut String::new());
         // Fill the cache past KEEP while keys[0] stays on screen, then place nothing new.
         for k in &keys[6..] {
             p.want(vec![keys[0].clone(), k.clone()], job, &mut String::new(), Instant::now());
-            while events.recv_timeout(REST).is_ok() {}
+            settle(&p, &events);
             p.receive(None, &mut vec![], &mut String::new());
         }
         assert!(p.holds(&keys[0]), "the preview on screen stays");
@@ -1018,12 +1029,11 @@ mod tests {
         let th = crate::theme::builtin("github-light").unwrap();
         let area = Area { col: 0, row: 3, cols: 20, rows: 10 };
         p.want(vec![keys[0].clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-        while events.recv_timeout(REST * 2).is_ok() {}
+        settle(&p, &events);
         p.receive(Some(&keys[0]), &mut vec![], &mut String::new());
         p.place(Some(&keys[0]), 0, area, &mut String::new());
-        std::thread::sleep(REST);
-        p.want(vec![keys[1].clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-        while events.recv_timeout(REST * 2).is_ok() {}
+        p.want(vec![keys[1].clone()], (2.0, th, true, false), &mut String::new(), Instant::now() + REST);
+        settle(&p, &events);
         let mut cmds = String::new();
         assert!(p.receive(Some(&keys[1]), &mut vec![], &mut cmds));
         assert!(!p.holds(&keys[0]) && p.holds(&keys[1]), "only one fits");
@@ -1038,7 +1048,7 @@ mod tests {
         let mut p = Preview::new(wake, Medium::Shm, 400 * 170 * 4, 1, true);
         let th = crate::theme::builtin("github-light").unwrap();
         p.want(vec![keys[0].clone(), keys[1].clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-        while events.recv_timeout(REST * 2).is_ok() {}
+        settle(&p, &events);
         p.receive(Some(&keys[0]), &mut vec![], &mut String::new());
         p.place(Some(&keys[0]), 0, Area { col: 0, row: 3, cols: 20, rows: 10 }, &mut String::new());
         assert!(p.holds(&keys[0]) && !p.holds(&keys[1]) && !p.failed(&keys[1]));
@@ -1063,7 +1073,7 @@ mod tests {
     }
 
     fn arrive(p: &mut Preview, events: &Receiver<Event>, current: &Key) -> String {
-        events.recv_timeout(Duration::from_secs(10)).unwrap();
+        settle(p, events);
         let mut cmds = String::new();
         assert!(p.receive(Some(current), &mut vec![], &mut cmds));
         cmds
@@ -1393,15 +1403,13 @@ mod tests {
         let mut p = Preview::new(wake, Medium::Shm, 300 << 20, 1, true);
         let th = crate::theme::builtin("github-light").unwrap();
         p.want(vec![missing.clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-        while events.recv_timeout(REST * 2).is_ok() {}
+        settle(&p, &events);
         p.receive(Some(&missing), &mut vec![], &mut String::new());
         assert!(p.failed(&missing));
         std::fs::write(&missing.path, "# Now here\n").unwrap();
-        std::thread::sleep(REST);
-        p.want(vec![keys[1].clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-        std::thread::sleep(REST);
-        p.want(vec![missing.clone()], (2.0, th, true, false), &mut String::new(), Instant::now());
-        while events.recv_timeout(REST * 2).is_ok() {}
+        p.want(vec![keys[1].clone()], (2.0, th, true, false), &mut String::new(), Instant::now() + REST);
+        p.want(vec![missing.clone()], (2.0, th, true, false), &mut String::new(), Instant::now() + REST * 2);
+        settle(&p, &events);
         p.receive(Some(&missing), &mut vec![], &mut String::new());
         assert!(!p.failed(&missing) && p.holds(&missing));
         std::fs::remove_dir_all(&dir).ok();

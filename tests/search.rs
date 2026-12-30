@@ -135,6 +135,23 @@ fn m2_anchor_y() {
 }
 
 #[test]
+fn an_anchor_is_found_however_the_link_spells_it() {
+    let e = page("# Café au lait\n\na[^100%25] b[^100%]\n\n[^100%25]: first\n[^100%]: second\n", 600.0);
+    let y = |id: &str| e.anchor_y(id).unwrap_or_else(|| panic!("no {id}"));
+    assert!(y("fn-100%25") < y("fn-100%"));
+    assert_eq!(y("caf%C3%A9-au-lait"), y("café-au-lait"));
+    assert_eq!(y("Caf%C3%A9%20au%20lait"), y("café-au-lait"));
+}
+
+/// Layout and the walks over the page call themselves for each level.
+#[test]
+fn a_page_nested_10_000_deep_still_draws() {
+    for open in ["> ", "- ", "> - ", "<div align=center>", "<details open>", "<h2 dir=rtl>", "<ul><li>", "<b>", "*a ", "[", "![", "$\\frac{a}{", "$\\sqrt{"] {
+        assert_eq!(count(&format!("{}end\n", open.repeat(10_000)), 600.0, "end"), 1, "{open}");
+    }
+}
+
+#[test]
 fn s0_half_pixel_tile_matches_whole() {
     // With an odd cell height at scale 2, every other tile starts on a half CSS pixel. Its pixels must be the
     // same rows as a snapshot from the whole pixel above, not a shifted or re-rasterized copy.

@@ -6,6 +6,8 @@ pub mod bidi;
 mod canvas;
 pub mod doc;
 pub mod engine;
+#[cfg(test)]
+mod golden;
 pub mod highlight;
 pub mod icons;
 pub mod images;

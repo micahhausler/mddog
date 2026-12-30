@@ -1,0 +1,493 @@
+<pre>
+
+lines 1-3 gap 36.0 height 36.0 "\\$5 and αβ\n"
+  111.0 4.2 36.0 27.6 c0 text "\\$5" 24.00px style 0 track 0 1f2328
+  154.2 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  197.4 4.2 12.0 27.6 c0 text "α" 24.00px style a track 0 1f2328
+  213.5 4.2 12.0 27.6 c0 text "β" 24.00px style a track 0 1f2328
+  number 1 25.8
+
+lines 4-4 gap 0.0 height 36.0 "then $5 and αβ\n"
+  111.0 4.2 43.2 27.6 c0 text "then" 24.00px style 0 track 0 1f2328
+  161.4 4.2 24.0 27.6 c0 text "$5" 24.00px style 0 track 0 1f2328
+  192.6 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  235.8 4.2 12.0 27.6 c0 text "α" 24.00px style a track 0 1f2328
+  251.9 4.2 12.0 27.6 c0 text "β" 24.00px style a track 0 1f2328
+  number 4 25.8
+
+end 24.0
+===
+<!-- \$5 $\alpha$
+
+lines 1-3 gap 36.0 height 36.0 "after it alpha,beta\n"
+  111.0 4.2 50.4 27.6 c0 text "after" 24.00px style 0 track 0 1f2328
+  168.6 4.2 14.4 27.6 c0 text "it" 24.00px style 0 track 0 1f2328
+  190.2 4.2 12.0 27.6 c0 text "a" 24.00px style a track 0 1f2328
+  202.2 4.2 7.2 27.6 c0 text "l" 24.00px style a track 0 1f2328
+  209.4 4.2 12.0 27.6 c0 text "p" 24.00px style a track 0 1f2328
+  221.4 4.2 12.0 27.6 c0 text "h" 24.00px style a track 0 1f2328
+  233.4 4.2 12.0 27.6 c0 text "a" 24.00px style a track 0 1f2328
+  245.4 4.2 7.2 27.6 c0 text "," 24.00px style 8 track 0 1f2328
+  256.6 4.2 12.0 27.6 c0 text "b" 24.00px style a track 0 1f2328
+  268.6 4.2 12.0 27.6 c0 text "e" 24.00px style a track 0 1f2328
+  280.6 4.2 7.2 27.6 c0 text "t" 24.00px style a track 0 1f2328
+  287.8 4.2 12.0 27.6 c0 text "a" 24.00px style a track 0 1f2328
+  number 1 25.8
+
+end 24.0
+===
+<script>
+
+lines 1-5 gap 36.0 height 36.0 "<script> \\$5 and αβ still in the script x </script>\n"
+  111.0 4.2 86.4 27.6 c0 text "<script>" 24.00px style 0 track 0 1f2328
+  204.6 4.2 36.0 27.6 c0 text "\\$5" 24.00px style 0 track 0 1f2328
+  247.8 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  291.0 4.2 12.0 27.6 c0 text "α" 24.00px style a track 0 1f2328
+  307.1 4.2 12.0 27.6 c0 text "β" 24.00px style a track 0 1f2328
+  326.3 4.2 40.8 27.6 c0 text "still" 24.00px style 0 track 0 1f2328
+  374.3 4.2 19.2 27.6 c0 text "in" 24.00px style 0 track 0 1f2328
+  400.7 4.2 31.2 27.6 c0 text "the" 24.00px style 0 track 0 1f2328
+  439.1 4.2 62.4 27.6 c0 text "script" 24.00px style 0 track 0 1f2328
+  508.7 4.2 12.0 27.6 c0 text "x" 24.00px style a track 0 1f2328
+  527.9 4.2 98.4 27.6 c0 text "</script>" 24.00px style 0 track 0 1f2328
+  number 1 25.8
+
+lines 7-9 gap 0.0 height 36.0 "<style> \\$5 and αβ </style>\n"
+  111.0 4.2 74.4 27.6 c0 text "<style>" 24.00px style 0 track 0 1f2328
+  192.6 4.2 36.0 27.6 c0 text "\\$5" 24.00px style 0 track 0 1f2328
+  235.8 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  279.0 4.2 12.0 27.6 c0 text "α" 24.00px style a track 0 1f2328
+  295.1 4.2 12.0 27.6 c0 text "β" 24.00px style a track 0 1f2328
+  314.3 4.2 86.4 27.6 c0 text "</style>" 24.00px style 0 track 0 1f2328
+  number 7 25.8
+
+lines 11-13 gap 0.0 height 36.0 "<textarea> \\$5 and αβ </textarea>\n"
+  111.0 4.2 110.4 27.6 c0 text "<textarea>" 24.00px style 0 track 0 1f2328
+  228.6 4.2 36.0 27.6 c0 text "\\$5" 24.00px style 0 track 0 1f2328
+  271.8 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  315.0 4.2 12.0 27.6 c0 text "α" 24.00px style a track 0 1f2328
+  331.1 4.2 12.0 27.6 c0 text "β" 24.00px style a track 0 1f2328
+  350.3 4.2 122.4 27.6 c0 text "</textarea>" 24.00px style 0 track 0 1f2328
+  number 11 25.8
+
+end 24.0
+===
+<div>
+
+lines 1-3 gap 36.0 height 36.0 "\\$5 and αβ\n"
+  111.0 4.2 36.0 27.6 c0 text "\\$5" 24.00px style 0 track 0 1f2328
+  154.2 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  197.4 4.2 12.0 27.6 c0 text "α" 24.00px style a track 0 1f2328
+  213.5 4.2 12.0 27.6 c0 text "β" 24.00px style a track 0 1f2328
+  number 1 25.8
+
+lines 5-7 gap 0.0 height 36.0 "\\$5 and αβ\n"
+  111.0 4.2 39.6 27.6 c0 text "\\$5" 24.00px style 4b00 track 0 1f2328
+  159.0 4.2 39.6 27.6 c0 text "and" 24.00px style 4b00 track 0 1f2328
+  207.0 4.2 12.0 27.6 c0 text "α" 24.00px style a track 0 1f2328
+  223.1 4.2 12.0 27.6 c0 text "β" 24.00px style a track 0 1f2328
+  number 5 25.8
+
+end 24.0
+===
+$a
+
+lines 1-1 gap 36.0 height 36.0 "$a\n"
+  111.0 4.2 24.0 27.6 c0 text "$a" 24.00px style 0 track 0 1f2328
+  number 1 25.8
+
+lines 3-4 gap 24.0 height 36.0 "b$ and $c d$ and $5 off, $6 on\n"
+  111.0 4.2 24.0 27.6 c0 text "b$" 24.00px style 0 track 0 1f2328
+  142.2 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  185.4 4.2 24.0 27.6 c0 text "$c" 24.00px style 0 track 0 1f2328
+  216.6 4.2 24.0 27.6 c0 text "d$" 24.00px style 0 track 0 1f2328
+  247.8 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  291.0 4.2 24.0 27.6 c0 text "$5" 24.00px style 0 track 0 1f2328
+  322.2 4.2 33.6 27.6 c0 text "off," 24.00px style 0 track 0 1f2328
+  363.0 4.2 24.0 27.6 c0 text "$6" 24.00px style 0 track 0 1f2328
+  394.2 4.2 24.0 27.6 c0 text "on" 24.00px style 0 track 0 1f2328
+  number 3 25.8
+
+end 24.0
+===
+$$
+
+lines 1-2 gap 36.0 height 36.0 "$$ x\n"
+  111.0 4.2 24.0 27.6 c0 text "$$" 24.00px style 0 track 0 1f2328
+  142.2 4.2 12.0 27.6 c0 text "x" 24.00px style 0 track 0 1f2328
+  number 1 25.8
+
+lines 4-4 gap 24.0 height 36.0 "$$\n"
+  111.0 0.0 6.0 36.0 c0 rect ffd1d9e0 r0.0
+  141.0 4.2 24.0 27.6 c0 text "$$" 24.00px style 0 track 0 59636e
+  number 4 25.8
+
+lines 6-6 gap 24.0 height 36.0 "$$\n"
+  111.0 4.2 24.0 27.6 c0 text "$$" 24.00px style 0 track 0 1f2328
+  number 6 25.8
+
+end 24.0
+===
+> $$
+
+lines 1-2 gap 36.0 height 36.0 "$$ \\alpha,\\beta\n"
+  111.0 0.0 6.0 36.0 c0 rect ffd1d9e0 r0.0
+  141.0 4.2 24.0 27.6 c0 text "$$" 24.00px style 0 track 0 59636e
+  172.2 4.2 129.6 27.6 c0 text "\\alpha,\\beta" 24.00px style 0 track 0 59636e
+  number 1 25.8
+
+lines 4-4 gap 24.0 height 36.0 "$$\n"
+  111.0 4.2 24.0 27.6 c0 text "$$" 24.00px style 0 track 0 1f2328
+  number 4 25.8
+
+lines 6-6 gap 24.0 height 36.0 "after\n"
+  111.0 4.2 50.4 27.6 c0 text "after" 24.00px style 0 track 0 1f2328
+  number 6 25.8
+
+end 24.0
+===
+> ```
+
+lines 1-2 gap 36.0 height 77.6 "$$\n"
+  111.0 0.0 6.0 77.6 c0 rect ffd1d9e0 r0.0
+  141.0 0.0 948.0 77.6 c0 rect fff6f8fa r9.0
+  165.0 27.1 24.4 23.4 c0 text "$$" 20.38px style 4 track 0 1f2328
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 2 45.4
+
+lines 4-6 gap 24.0 height 53.0 "αβ\n"
+  583.8 9.2 13.8 31.8 c0 text "α" 27.62px style a track 0 1f2328
+  602.3 9.2 13.8 31.8 c0 text "β" 27.62px style a track 0 1f2328
+  number 4 34.1
+
+end 24.0
+copy "$$"
+===
+$a\|b$ and $\{x\}$
+
+lines 1-1 gap 36.0 height 36.0 "a‖b and {x}\n"
+  111.0 4.2 12.0 27.6 c0 text "a" 24.00px style a track 0 1f2328
+  123.0 4.2 12.0 27.6 c0 text "‖" 24.00px style 8 track 0 1f2328
+  135.0 4.2 12.0 27.6 c0 text "b" 24.00px style a track 0 1f2328
+  154.2 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  197.4 4.2 12.0 27.6 c0 text "{" 24.00px style 8 track 0 1f2328
+  209.4 4.2 12.0 27.6 c0 text "x" 24.00px style a track 0 1f2328
+  221.4 4.2 12.0 27.6 c0 text "}" 24.00px style 8 track 0 1f2328
+  number 1 25.8
+
+lines 2-4 gap 24.0 height 112.5 "a|b\t{x}\n‖c‖\td\n"
+  111.0 0.0 154.5 1.5 c0 rect ffd1d9e0 r0.0
+  130.5 14.7 12.0 27.6 c0 text "a" 24.00px style a track 0 1f2328
+  142.5 14.7 12.0 27.6 c0 text "|" 24.00px style 8 track 0 1f2328
+  154.5 14.7 12.0 27.6 c0 text "b" 24.00px style a track 0 1f2328
+  207.0 14.7 12.0 27.6 c0 text "{" 24.00px style 8 track 0 1f2328
+  219.0 14.7 12.0 27.6 c0 text "x" 24.00px style a track 0 1f2328
+  231.0 14.7 12.0 27.6 c0 text "}" 24.00px style 8 track 0 1f2328
+  111.0 56.0 154.5 1.5 c0 rect ffd1d9e0 r0.0
+  130.5 70.2 12.0 27.6 c0 text "‖" 24.00px style 8 track 0 1f2328
+  142.5 70.2 12.0 27.6 c0 text "c" 24.00px style a track 0 1f2328
+  154.5 70.2 12.0 27.6 c0 text "‖" 24.00px style 8 track 0 1f2328
+  207.0 70.2 12.0 27.6 c0 text "d" 24.00px style 0 track 0 1f2328
+  111.0 111.0 154.5 1.5 c0 rect ffd1d9e0 r0.0
+  111.0 0.0 1.5 112.5 c0 rect ffd1d9e0 r0.0
+  188.0 0.0 1.5 112.5 c0 rect ffd1d9e0 r0.0
+  264.0 0.0 1.5 112.5 c0 rect ffd1d9e0 r0.0
+  number 2 36.3
+  number 4 91.8
+
+end 24.0
+===
+> Quoted `\$` and `$x$`
+
+lines 1-3 gap 36.0 height 137.6 "Quoted \\$ and $x$\n\\$5\n"
+  111.0 0.0 6.0 137.6 c0 rect ffd1d9e0 r0.0
+  220.2 5.4 40.8 27.5 c0 rect ffeff1f3 r9.0
+  311.4 5.4 53.0 27.5 c0 rect ffeff1f3 r9.0
+  141.0 4.2 72.0 27.6 c0 text "Quoted" 24.00px style 0 track 0 59636e
+  228.4 7.5 24.5 23.4 c0 text "\\$" 20.38px style 4 track 0 59636e
+  268.2 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 59636e
+  319.5 7.5 36.7 23.4 c0 text "$x$" 20.38px style 4 track 0 59636e
+  141.0 60.0 948.0 77.6 c0 rect fff6f8fa r9.0
+  165.0 87.1 36.7 23.4 c0 text "\\$5" 20.38px style 4 track 0 1f2328
+  button CopyCode 1035.0 72.0 42.0 42.0
+  number 1 25.8
+  number 3 105.4
+
+end 24.0
+copy "\\$5"
+===
+$\$$ and $$\$$$ and $5\$$
+
+lines 1-1 gap 36.0 height 36.0 "$ and $ and 5$\n"
+  111.0 4.2 12.0 27.6 c0 text "$" 24.00px style 8 track 0 1f2328
+  130.2 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  173.4 4.2 12.0 27.6 c0 text "$" 24.00px style 8 track 0 1f2328
+  192.6 4.2 36.0 27.6 c0 text "and" 24.00px style 0 track 0 1f2328
+  235.8 4.2 12.0 27.6 c0 text "5" 24.00px style 8 track 0 1f2328
+  247.8 4.2 12.0 27.6 c0 text "$" 24.00px style 8 track 0 1f2328
+  number 1 25.8
+
+end 24.0
+===
+[\$5](https://example.com/\$5 "\$5") ![\$5](missing.png) <img src="missing.png" alt="\$5"> <a href="#\$5">\$5</a>
+
+lines 1-1 gap 36.0 height 36.0 "$5 $5 \\$5 $5\n"
+  111.0 4.2 24.0 27.6 c0 text "$5" 24.00px style 0 track 0 0969da under
+  142.2 4.2 24.0 27.6 c0 text "$5" 24.00px style 2 track 0 59636e
+  173.4 4.2 36.0 27.6 c0 text "\\$5" 24.00px style 2 track 0 59636e
+  216.6 4.2 24.0 27.6 c0 text "$5" 24.00px style 0 track 0 0969da under
+  link 111.0 0.0 24.0 36.0 https://example.com/$5
+  link 216.6 0.0 24.0 36.0 #\$5
+  number 1 25.8
+
+end 24.0
+===
+![will not draw](broken.svg) beside text
+
+lines 1-1 gap 36.0 height 36.0 "will not draw beside text\n"
+  111.0 4.2 38.4 27.6 c0 text "will" 24.00px style 2 track 0 59636e
+  156.6 4.2 31.2 27.6 c0 text "not" 24.00px style 2 track 0 59636e
+  195.0 4.2 52.8 27.6 c0 text "draw" 24.00px style 2 track 0 59636e
+  255.0 4.2 67.2 27.6 c0 text "beside" 24.00px style 0 track 0 1f2328
+  329.4 4.2 38.4 27.6 c0 text "text" 24.00px style 0 track 0 1f2328
+  number 1 25.8
+
+end 24.0
+===
+```mermaid
+
+lines 1-3 gap 36.0 height 77.6 "not a diagram\n"
+  111.0 0.0 978.0 77.6 c0 rect fff6f8fa r9.0
+  135.0 27.1 158.9 23.4 c0 text "not a diagram" 20.38px style 4 track 0 1f2328
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 2 45.4
+
+end 24.0
+copy "not a diagram"
+===
+Text.
+
+lines 1-1 gap 36.0 height 36.0 "Text.\n"
+  111.0 4.2 55.2 27.6 c0 text "Text." 24.00px style 0 track 0 1f2328
+  number 1 25.8
+
+lines 3-3 gap 24.0 height 87.9 "A heading\n"
+  111.0 14.4 36.0 55.2 c0 text "A" 48.00px style 4b00 track 0 1f2328
+  163.8 14.4 175.2 55.2 c0 text "heading" 48.00px style 4b00 track 0 1f2328
+  111.0 86.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 12.0 "A heading"
+  number 3 57.6
+  anchor a-heading 12.0
+
+lines 5-5 gap 24.0 height 87.9 "First in a quote\n"
+  111.0 0.0 6.0 87.9 c0 rect ffd1d9e0 r0.0
+  141.0 14.4 122.4 55.2 c0 text "First" 48.00px style 4b00 track 0 1f2328
+  280.2 14.4 43.2 55.2 c0 text "in" 48.00px style 4b00 track 0 1f2328
+  340.2 14.4 26.4 55.2 c0 text "a" 48.00px style 4b00 track 0 1f2328
+  383.4 14.4 122.4 55.2 c0 text "quote" 48.00px style 4b00 track 0 1f2328
+  141.0 86.4 948.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 12.0 "First in a quote"
+  number 5 57.6
+  anchor first-in-a-quote 12.0
+
+lines 7-7 gap 24.0 height 87.9 "A heading\n"
+  111.0 14.4 36.0 55.2 c0 text "A" 48.00px style 4b00 track 0 1f2328
+  163.8 14.4 175.2 55.2 c0 text "heading" 48.00px style 4b00 track 0 1f2328
+  111.0 86.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 12.0 "A heading"
+  number 7 57.6
+  anchor a-heading-1 12.0
+
+lines 9-10 gap 24.0 height 159.9 "Note\nFirst in an alert\n"
+  111.0 0.0 6.0 159.9 c0 rect ff0969da r0.0
+  141.0 12.0 24.0 24.0 c0 img 24x24 [09, 69, da, ff]
+  177.0 10.2 48.0 27.6 c0 text "Note" 24.00px style 3e80 track 0 0969da
+  141.0 74.4 122.4 55.2 c0 text "First" 48.00px style 4b00 track 0 1f2328
+  280.2 74.4 43.2 55.2 c0 text "in" 48.00px style 4b00 track 0 1f2328
+  340.2 74.4 52.8 55.2 c0 text "an" 48.00px style 4b00 track 0 1f2328
+  409.8 74.4 112.8 55.2 c0 text "alert" 48.00px style 4b00 track 0 1f2328
+  141.0 146.4 948.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 72.0 "First in an alert"
+  number 9 31.8
+  number 10 117.6
+  anchor first-in-an-alert 72.0
+
+lines 12-12 gap 24.0 height 87.9 "A heading\n"
+  111.0 14.4 36.0 55.2 c0 text "A" 48.00px style 4b00 track 0 1f2328
+  163.8 14.4 175.2 55.2 c0 text "heading" 48.00px style 4b00 track 0 1f2328
+  111.0 86.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 12.0 "A heading"
+  number 12 57.6
+  anchor a-heading-2 12.0
+
+lines 14-14 gap 24.0 height 87.9 "First in an item\n"
+  133.8 13.7 8.4 8.4 c0 rect ff1f2328 r4.2
+  159.0 14.4 122.4 55.2 c0 text "First" 48.00px style 4b00 track 0 1f2328
+  298.2 14.4 43.2 55.2 c0 text "in" 48.00px style 4b00 track 0 1f2328
+  358.2 14.4 52.8 55.2 c0 text "an" 48.00px style 4b00 track 0 1f2328
+  427.8 14.4 96.0 55.2 c0 text "item" 48.00px style 4b00 track 0 1f2328
+  159.0 86.4 930.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 12.0 "First in an item"
+  number 14 57.6
+  anchor first-in-an-item 12.0
+
+end 24.0
+===
+```nix
+
+lines 1-3 gap 36.0 height 77.6 "{ a = \"b\"; }\n"
+  111.0 0.0 978.0 77.6 c0 rect fff6f8fa r9.0
+  135.0 27.1 24.4 23.4 c0 text "{ " 20.38px style 4 track 0 1f2328
+  159.4 27.1 12.2 23.4 c0 text "a" 20.38px style 4 track 0 0550ae
+  171.7 27.1 36.7 23.4 c0 text " = " 20.38px style 4 track 0 1f2328
+  208.4 27.1 36.7 23.4 c0 text "\"b\"" 20.38px style 4 track 0 0a3069
+  245.0 27.1 36.7 23.4 c0 text "; }" 20.38px style 4 track 0 1f2328
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 2 45.4
+
+lines 5-7 gap 24.0 height 77.6 "const a = 1\n"
+  111.0 0.0 978.0 77.6 c0 rect fff6f8fa r9.0
+  135.0 27.1 61.1 23.4 c0 text "const" 20.38px style 4 track 0 cf222e
+  196.1 27.1 12.2 23.4 c0 text " " 20.38px style 4 track 0 1f2328
+  208.4 27.1 12.2 23.4 c0 text "a" 20.38px style 4 track 0 1f2328
+  220.6 27.1 12.2 23.4 c0 text " " 20.38px style 4 track 0 1f2328
+  232.8 27.1 12.2 23.4 c0 text "=" 20.38px style 4 track 0 0550ae
+  245.0 27.1 12.2 23.4 c0 text " " 20.38px style 4 track 0 1f2328
+  257.2 27.1 12.2 23.4 c0 text "1" 20.38px style 4 track 0 0550ae
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 6 45.4
+
+lines 9-11 gap 24.0 height 77.6 "def a(): pass\n"
+  111.0 0.0 978.0 77.6 c0 rect fff6f8fa r9.0
+  135.0 27.1 36.7 23.4 c0 text "def" 20.38px style 4 track 0 cf222e
+  171.7 27.1 12.2 23.4 c0 text " " 20.38px style 4 track 0 1f2328
+  183.9 27.1 12.2 23.4 c0 text "a" 20.38px style 4 track 0 6639ba
+  196.1 27.1 48.9 23.4 c0 text "(): " 20.38px style 4 track 0 1f2328
+  245.0 27.1 48.9 23.4 c0 text "pass" 20.38px style 4 track 0 cf222e
+  button CopyCode 1035.0 12.0 42.0 42.0
+  number 10 45.4
+
+end 24.0
+copy "{ a = \"b\"; }"
+copy "const a = 1"
+copy "def a(): pass"
+===
+Text first.
+
+lines 1-1 gap 36.0 height 36.0 "Text first.\n"
+  111.0 4.2 48.0 27.6 c0 text "Text" 24.00px style 0 track 0 1f2328
+  166.2 4.2 52.8 27.6 c0 text "first." 24.00px style 0 track 0 1f2328
+  number 1 25.8
+
+lines 3-3 gap 24.0 height 30.0 "\n"
+  111.0 12.0 978.0 6.0 c0 rect ffd1d9e0 r0.0
+  number 3 22.8
+
+lines 4-5 gap 24.0 height 69.3 "title: not front matter\n"
+  111.0 13.8 82.8 41.4 c0 text "title:" 36.00px style 4b00 track 0 1f2328
+  206.4 13.8 52.2 41.4 c0 text "not" 36.00px style 4b00 track 0 1f2328
+  271.2 13.8 84.6 41.4 c0 text "front" 36.00px style 4b00 track 0 1f2328
+  368.4 13.8 111.6 41.4 c0 text "matter" 36.00px style 4b00 track 0 1f2328
+  111.0 67.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 2 12.0 "title: not front matter"
+  number 4 46.2
+  anchor title-not-front-matter 12.0
+
+end 24.0
+===
+<details open dir="rtl"><summary>Summary</summary>First.<br>Second.</details>
+
+lines 1-1 gap 36.0 height 120.0 "Summary First.\nSecond.\n"
+  1071.0 15.0 12.0 12.0 c0 poly 3 points ff1f2328 1.0 fill=true
+  952.2 4.2 106.8 27.6 c0 text "Summary" 24.00px style 1 track 0 1f2328 bidi
+  1033.8 52.2 55.2 27.6 c0 text "First" 24.00px style 0 track 0 1f2328 bidi
+  1026.6 52.2 7.2 27.6 c0 text "." 24.00px style 0 track 0 1f2328
+  1012.2 88.2 76.8 27.6 c0 text "Second" 24.00px style 0 track 0 1f2328 bidi
+  1005.0 88.2 7.2 27.6 c0 text "." 24.00px style 0 track 0 1f2328
+  toggle 1 111.0 0.0 978.0 36.0
+  number 1 25.8
+
+lines 3-3 gap 24.0 height 69.3 "Heading\n"
+  950.4 13.8 138.6 41.4 c0 text "Heading" 36.00px style 4b00 track 0 1f2328 bidi
+  111.0 67.8 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 2 12.0 "Heading"
+  number 3 46.2
+  anchor heading 12.0
+
+lines 5-5 gap 24.0 height 72.0 "one two\nthree four\n"
+  111.0 4.2 36.0 27.6 c0 text "one" 24.00px style 0 track 0 1f2328
+  154.2 4.2 39.6 27.6 c0 text "two" 24.00px style 4b00 track 0 1f2328
+  111.0 40.2 55.2 27.6 c0 text "three" 24.00px style 0 track 0 1f2328
+  173.4 56.8 30.0 5.0 c0 img 30x5 [1f, 6f, eb, ff]
+  210.6 40.2 43.2 27.6 c0 text "four" 24.00px style 0 track 0 1f2328
+  number 5 25.8
+
+end 24.0
+===
+# Ünïcode *and* `code` 2.0!
+
+lines 1-1 gap 36.0 height 75.9 "Ünïcode and code 2.0!\n"
+  408.6 4.8 138.8 55.1 c0 rect ffeff1f3 r9.0
+  111.0 2.4 184.8 55.2 c0 text "Ünïcode" 48.00px style 4b00 track 0 1f2328
+  312.6 2.4 79.2 55.2 c0 text "and" 48.00px style 4b02 track 0 1f2328
+  424.9 8.9 106.1 46.9 c0 text "code" 40.81px style 4b04 track 0 1f2328
+  564.2 2.4 96.0 55.2 c0 text "2.0!" 48.00px style 4b00 track 0 1f2328
+  111.0 74.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 0.0 "Ünïcode and code 2.0!"
+  number 1 45.6
+  anchor ünïcode-and-code-20 0.0
+
+lines 2-2 gap 24.0 height 87.9 "Ünïcode and code 2.0!\n"
+  408.6 16.8 138.8 55.1 c0 rect ffeff1f3 r9.0
+  111.0 14.4 184.8 55.2 c0 text "Ünïcode" 48.00px style 4b00 track 0 1f2328
+  312.6 14.4 79.2 55.2 c0 text "and" 48.00px style 4b02 track 0 1f2328
+  424.9 20.9 106.1 46.9 c0 text "code" 40.81px style 4b04 track 0 1f2328
+  564.2 14.4 96.0 55.2 c0 text "2.0!" 48.00px style 4b00 track 0 1f2328
+  111.0 86.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 12.0 "Ünïcode and code 2.0!"
+  number 2 57.6
+  anchor ünïcode-and-code-20-1 12.0
+
+lines 3-3 gap 24.0 height 87.9 "हिन\u{94d}दी शीर\u{94d}षक\n"
+  111.0 14.4 132.0 55.2 c0 text "हिन\u{94d}दी" 48.00px style 4b00 track 0 1f2328
+  259.8 14.4 132.0 55.2 c0 text "शीर\u{94d}षक" 48.00px style 4b00 track 0 1f2328
+  111.0 86.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 12.0 "हिन\u{94d}दी शीर\u{94d}षक"
+  number 3 57.6
+  anchor हिन्दी-शीर्षक 12.0
+
+lines 4-4 gap 24.0 height 87.9 "ภาษาไทย ท\u{e35}\u{e48}น\u{e35}\u{e48}\n"
+  111.0 14.4 184.8 55.2 c0 text "ภาษาไทย" 48.00px style 4b00 track 0 1f2328
+  312.6 14.4 52.8 55.2 c0 text "ท\u{e35}\u{e48}น\u{e35}\u{e48}" 48.00px style 4b00 track 0 1f2328
+  111.0 86.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 12.0 "ภาษาไทย ท\u{e35}\u{e48}น\u{e35}\u{e48}"
+  number 4 57.6
+  anchor ภาษาไทย-ที่นี่ 12.0
+
+lines 5-5 gap 24.0 height 87.9 "x² + y₂\n"
+  111.0 14.4 52.8 55.2 c0 text "x²" 48.00px style 4b00 track 0 1f2328
+  180.6 14.4 26.4 55.2 c0 text "+" 48.00px style 4b00 track 0 1f2328
+  223.8 14.4 52.8 55.2 c0 text "y₂" 48.00px style 4b00 track 0 1f2328
+  111.0 86.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 12.0 "x² + y₂"
+  number 5 57.6
+  anchor x--y 12.0
+
+lines 6-6 gap 24.0 height 87.9 "a_b-c d\n"
+  111.0 14.4 105.6 55.2 c0 text "a_b-" 48.00px style 4b00 track 0 1f2328
+  216.6 14.4 26.4 55.2 c0 text "c" 48.00px style 4b00 track 0 1f2328
+  259.8 14.4 26.4 55.2 c0 text "d" 48.00px style 4b00 track 0 1f2328
+  111.0 86.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 12.0 "a_b-c  d"
+  number 6 57.6
+  anchor a_b-c--d 12.0
+
+lines 7-7 gap 24.0 height 87.9 "😀 emoji\n"
+  111.0 14.4 50.4 55.2 c0 text "😀" 48.00px style 4b00 track 0 1f2328
+  178.2 14.4 122.4 55.2 c0 text "emoji" 48.00px style 4b00 track 0 1f2328
+  111.0 86.4 978.0 1.5 c0 rect ffd1d9e0 r0.0
+  head 1 12.0 "😀 emoji"
+  number 7 57.6
+  anchor -emoji 12.0
+
+end 24.0

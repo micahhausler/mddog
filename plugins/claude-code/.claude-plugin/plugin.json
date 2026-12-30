@@ -1,6 +1,6 @@
 {
   "name": "mddog",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Preview a Markdown file with mddog in a pane beside the chat, refreshed as the file changes",
   "author": {
     "name": "Quan Nguyen"
